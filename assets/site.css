@@ -1963,6 +1963,38 @@ p, li, dd { text-wrap: pretty; }
 }
 
 /* =========================================================
+   13b. PÁGINA 404
+   404.html: el mismo aviso en español y en inglés, uno debajo del
+   otro, con los botones y la tipografía del resto de la web.
+   ========================================================= */
+.notfound {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(2.5rem, 6vw, 4rem);
+  padding-block: clamp(3rem, 8vw, 6rem);
+}
+.notfound-brand {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  align-self: flex-start;
+}
+.notfound-brand:hover { color: var(--accent); }
+.notfound-block + .notfound-block {
+  padding-top: clamp(2.5rem, 6vw, 4rem);
+  border-top: 1px solid var(--line);
+}
+.notfound-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  margin-top: var(--s5);
+}
+
+/* =========================================================
    14. MOVIMIENTO REDUCIDO
    Se apagan animaciones y transiciones, pero ningún contenido
    depende del movimiento para poder leerse.
