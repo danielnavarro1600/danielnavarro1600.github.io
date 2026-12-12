@@ -1658,6 +1658,29 @@ p, li, dd { text-wrap: pretty; }
   margin-bottom: var(--s3);
 }
 .edu-note { font-size: var(--fs-xs); color: var(--ink-2); margin-top: auto; }
+/* La nota, en grande: es la prueba más rápida de leer de cada titulación. */
+.edu-grade {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+  padding-top: var(--s4);
+  margin-bottom: var(--s4);
+  border-top: 1px solid var(--line);
+}
+.edu-grade b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3rem, 4.6vw, 4rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+.edu-grade span {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--ink-2);
+}
 
 .langs {
   display: flex;
@@ -1693,6 +1716,25 @@ p, li, dd { text-wrap: pretty; }
 /* =========================================================
    10. CERTIFICACIONES (índice filtrable)
    ========================================================= */
+/* Total de certificaciones en grande, junto a los itinerarios */
+.cert-big {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  margin-bottom: var(--s6);
+}
+.cert-big b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(5rem, 11vw, 9rem);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+.cert-big-l { max-width: 34ch; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.5; padding-bottom: var(--s1); }
+.cert-big-l strong { display: block; color: var(--ink); font-size: var(--fs-h3); font-weight: 700; }
+
 .cert-toolbar {
   display: flex;
   flex-wrap: wrap;

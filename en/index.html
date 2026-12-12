@@ -955,8 +955,9 @@
         <h3>Universitat Pompeu Fabra</h3>
         <p class="edu-degree">BSc in Economics</p>
         <p class="edu-place">Barcelona</p>
+        <p class="edu-grade"><b>9.7</b> <span>out of 10</span></p>
         <span class="edu-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-star"/></svg> Award-winning, published thesis</span>
-        <p class="edu-note">Thesis on the distributional implications of a carbon tax. Grade: 9.7/10.</p>
+        <p class="edu-note">Thesis on the distributional implications of a carbon tax.</p>
       </li>
 
       <li class="card edu-card reveal">
@@ -964,7 +965,8 @@
         <h3>Università Milano-Bicocca</h3>
         <p class="edu-degree">Erasmus — International Business Economics</p>
         <p class="edu-place">Milan, Italy</p>
-        <span class="edu-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 29/30 · Magna Cum Laude</span>
+        <p class="edu-grade"><b>29/30</b></p>
+        <span class="edu-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> <span lang="la">Magna Cum Laude</span></span>
         <p class="edu-note">Courses: Global Management, Behavioral Economics, Data-Driven Decision Making.</p>
       </li>
 
@@ -973,7 +975,7 @@
         <h3>Steinbeis University Berlin</h3>
         <p class="edu-degree">MSc in Business and Organisational Psychology</p>
         <p class="edu-place">Schools of Next Practices, Berlin</p>
-        <span class="edu-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-award"/></svg> Grade 1.3 (A)</span>
+        <p class="edu-grade"><b>1.3</b> <span>grade A</span></p>
         <p class="edu-note">Thesis: the impact of AI chatbots on employee engagement and wellbeing.</p>
       </li>
 
@@ -1033,6 +1035,10 @@
 
     <!-- La barra de filtros la activa el JS: sin JS no aparecen controles
          muertos y el índice completo se ve igualmente. -->
+    <!-- Total en grande. El JS lo recalcula desde el índice, igual que la
+         cifra del hero; el 34 y el 7 escritos aquí son el valor sin JS. -->
+    <p class="cert-big reveal"><b id="certBig">34</b> <span class="cert-big-l"><strong>certifications</strong> <span><span id="certIssuers">7</span> issuers · three tracks: artificial intelligence, Oracle Cloud and management</span></span></p>
+
     <div class="cert-toolbar reveal" id="certToolbar" hidden>
       <button type="button" class="filter" data-filter="all" aria-pressed="true">All <i></i></button>
       <button type="button" class="filter" data-filter="ia" aria-pressed="false">Artificial intelligence <i></i></button>

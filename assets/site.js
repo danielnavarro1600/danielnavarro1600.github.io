@@ -279,6 +279,11 @@ window.addEventListener('afterprint', () => {
   });
   if (heroTotal) heroTotal.textContent = items.length;
   if (heroAi) heroAi.textContent = items.filter(item => matches(item, 'ia')).length;
+  // El total grande de la sección y el número de emisores (un grupo por emisor).
+  const big = document.getElementById('certBig');
+  const issuers = document.getElementById('certIssuers');
+  if (big) big.textContent = items.length;
+  if (issuers) issuers.textContent = groups.length;
 
   function apply(filter) {
     filters.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.filter === filter)));

@@ -954,8 +954,9 @@
         <h3>Universitat Pompeu Fabra</h3>
         <p class="edu-degree">Grado en Economía</p>
         <p class="edu-place">Barcelona</p>
+        <p class="edu-grade"><b>9,7</b> <span>sobre 10</span></p>
         <span class="edu-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-star"/></svg> TFG premiado y publicado</span>
-        <p class="edu-note">Tesis sobre las implicaciones distributivas de un impuesto al carbono. Nota: 9,7/10.</p>
+        <p class="edu-note">Tesis sobre las implicaciones distributivas de un impuesto al carbono.</p>
       </li>
 
       <li class="card edu-card reveal">
@@ -963,7 +964,8 @@
         <h3>Università Milano-Bicocca</h3>
         <p class="edu-degree">Erasmus — <span lang="en">International Business Economics</span></p>
         <p class="edu-place">Milán, Italia</p>
-        <span class="edu-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 29/30 · Magna Cum Laude</span>
+        <p class="edu-grade"><b>29/30</b></p>
+        <span class="edu-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> <span lang="la">Magna Cum Laude</span></span>
         <p class="edu-note">Materias: <span lang="en">Global Management, Behavioral Economics, Data-Driven Decision Making</span>.</p>
       </li>
 
@@ -972,7 +974,7 @@
         <h3>Steinbeis University Berlin</h3>
         <p class="edu-degree">Máster en Psicología Empresarial y Organizativa</p>
         <p class="edu-place" lang="en">Schools of Next Practices, Berlín</p>
-        <span class="edu-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-award"/></svg> Nota 1,3 — A</span>
+        <p class="edu-grade"><b>1,3</b> <span>nota A</span></p>
         <p class="edu-note">Tesis: impacto de los chatbots de IA en el compromiso y el bienestar de los empleados.</p>
       </li>
 
@@ -1032,6 +1034,10 @@
 
     <!-- La barra de filtros la activa el JS: sin JS no aparecen controles
          muertos y el índice completo se ve igualmente. -->
+    <!-- Total en grande. El JS lo recalcula desde el índice, igual que la
+         cifra del hero; el 34 y el 7 escritos aquí son el valor sin JS. -->
+    <p class="cert-big reveal"><b id="certBig">34</b> <span class="cert-big-l"><strong>certificaciones</strong> <span><span id="certIssuers">7</span> emisores · tres itinerarios: inteligencia artificial, <span lang="en">Oracle Cloud</span> y gestión</span></span></p>
+
     <div class="cert-toolbar reveal" id="certToolbar" hidden>
       <button type="button" class="filter" data-filter="all" aria-pressed="true">Todas <i></i></button>
       <button type="button" class="filter" data-filter="ia" aria-pressed="false">Inteligencia artificial <i></i></button>
