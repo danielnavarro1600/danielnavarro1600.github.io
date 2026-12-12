@@ -25,6 +25,9 @@ if (location.protocol === 'file:') {
 const navbar = document.getElementById('navbar');
 const navProgress = document.getElementById('navProgress');
 const hero = document.getElementById('hero');
+// La cinta de cifras continúa el hero (también es oscura): la barra sigue
+// en tinta hasta que se deja atrás la cinta.
+const heroEnd = document.querySelector('.ledger-band') || hero;
 
 // Un solo listener de scroll para las dos cosas que dependen de él, y el
 // trabajo real aplazado a un frame: leer scrollY en cada evento es barato,
@@ -71,7 +74,7 @@ let heroSwitchPoint = 0;
 
 function setNavHeight() {
   document.documentElement.style.setProperty('--nav-h', navbar.offsetHeight + 'px');
-  heroSwitchPoint = hero ? Math.max(hero.offsetHeight - navbar.offsetHeight, 0) : 0;
+  heroSwitchPoint = heroEnd ? Math.max(heroEnd.offsetTop + heroEnd.offsetHeight - navbar.offsetHeight, 0) : 0;
   navbar.classList.toggle('over-hero', window.scrollY < heroSwitchPoint);
 }
 setNavHeight();

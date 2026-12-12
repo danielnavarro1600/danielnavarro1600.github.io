@@ -90,6 +90,7 @@
   --wrap: 1220px;
   --gutter: clamp(1.25rem, 5vw, 3.5rem);
   --nav-h: 72px;
+  --ledger-room: 10rem;
 }
 
 [data-theme="dark"] {
@@ -517,9 +518,11 @@ p, li, dd { text-wrap: pretty; }
 /* =========================================================
    5. HERO
    ========================================================= */
-.hero {
+.hero,
+.ledger-band {
   /* Oscuro en los dos temas, igual que la banda de cierre: la pagina
-     abre y cierra sobre tinta y el contenido queda en medio. */
+     abre y cierra sobre tinta y el contenido queda en medio. La cinta de
+     cifras continúa el hero y comparte sus colores. */
   --bg: var(--band-bg);
   --bg-alt: var(--band-bg);
   --surface: #16161e;
@@ -537,81 +540,70 @@ p, li, dd { text-wrap: pretty; }
   --wash: rgba(196,128,48,0.12);
   background: var(--band-bg);
   color: var(--band-ink);
-
+}
+.hero {
   position: relative;
   overflow: hidden;
-  min-height: 100vh;
-  min-height: 100svh;
+  /* El hero y la cinta de cifras caben juntos en la primera pantalla:
+     el hero deja sitio abajo para la cinta (unos 10 rem). */
+  min-height: calc(100vh - var(--ledger-room));
+  min-height: calc(100svh - var(--ledger-room));
   display: flex;
   flex-direction: column;
   padding-block: calc(var(--nav-h) + clamp(1.25rem, 3.5vh, 2.75rem)) clamp(0.75rem, 2vh, 1.75rem);
 }
 .hero > .wrap { display: flex; flex-direction: column; flex: 1 1 auto; }
 
-/* Fondo: rejilla fina + dos lavados suaves. Todo decorativo. */
+/* Fondo: un valle al atardecer dibujado en SVG, el mismo paisaje que el
+   mundo 3D. El río dorado lleva el dato de su origen a la decisión, y
+   sus cuatro rótulos son las cuatro etapas del flujo de «Capacidades».
+   El SVG va dentro de cada página porque sus rótulos cambian con el
+   idioma. Todo es decorativo (aria-hidden). */
 .hero-bg {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
 }
-.hero-grid {
+/* El paisaje no se estira: mide siempre 1600×1000, va centrado y
+   apoyado en el borde inferior, y se desborda a los lados (overflow
+   visible) en pantallas más anchas. Así el río y sus rótulos quedan en
+   el mismo sitio respecto al texto y al retrato a cualquier ancho. */
+.hero-scene {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1600px;
+  height: 1000px;
+  max-width: none;
+  margin-left: -800px;
+  overflow: visible;
+}
+/* Velo de tinta a la izquierda: el texto se lee sobre el cielo, no sobre
+   el paisaje, a cualquier ancho. */
+.hero-bg::after {
+  content: "";
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(to right, var(--line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-  background-size: 76px 76px;
-  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 60% 25%, #000 0%, transparent 78%);
-  mask-image: radial-gradient(ellipse 90% 70% at 60% 25%, #000 0%, transparent 78%);
-  opacity: 0.85;
+  background:
+    linear-gradient(90deg, rgba(10,10,15,0.86) 0%, rgba(10,10,15,0.55) 36%, rgba(10,10,15,0) 56%),
+    linear-gradient(180deg, rgba(10,10,15,0.35) 0%, rgba(10,10,15,0) 22%);
 }
-.hero-wash {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(90px);
-  will-change: transform;
+/* El agua corre despacio por el centro del río. */
+.hs-flow { animation: hs-flow 2.6s linear infinite; }
+/* Los rótulos del río solo caben junto a un hero a dos columnas ancho. */
+@media (max-width: 1180px), (max-height: 820px) { .hs-labels { display: none; } }
+/* En una columna el texto ocupa todo el ancho: el río se retira, el sol
+   se asoma por la derecha y el velo oscurece de arriba abajo. */
+@media (max-width: 840px) {
+  .hs-river { display: none; }
+  .hero-scene { left: calc(82% - 1180px); margin-left: 0; }
+  .hero-bg::after {
+    background: linear-gradient(180deg, rgba(10,10,15,0.25) 0%, rgba(10,10,15,0.7) 55%, rgba(10,10,15,0.5) 100%);
+  }
 }
-.hero-wash-1 {
-  width: 46vw; height: 46vw; max-width: 620px; max-height: 620px;
-  top: -12%; right: -8%;
-  background: var(--tint-2);
-  animation: drift 22s ease-in-out infinite alternate;
-}
-.hero-wash-2 {
-  width: 38vw; height: 38vw; max-width: 500px; max-height: 500px;
-  bottom: -18%; left: -10%;
-  background: var(--wash);
-  animation: drift 28s ease-in-out infinite alternate-reverse;
-}
-@keyframes drift {
-  from { transform: translate3d(0,0,0) scale(1); }
-  to   { transform: translate3d(-28px, 34px, 0) scale(1.08); }
-}
-
-/* Línea trazada tipo forecast, muy tenue: conecta el fondo con el
-   tema de la página (datos financieros) sin robar atención. */
-.hero-plot {
-  position: absolute;
-  left: 0; right: 0; bottom: 8%;
-  width: 100%; height: 240px;
-  opacity: 0.9;
-}
-.hero-plot path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-dasharray: 6 10;
-  opacity: 0.6;
-  animation: trace 26s linear infinite;
-}
-.hero-plot .plot-solid {
-  stroke-dasharray: none;
-  opacity: 0.34;
-  animation: none;
-}
-@keyframes trace { to { stroke-dashoffset: -320; } }
+.hs-dash { animation: hs-flow 9s linear infinite; }
+@keyframes hs-flow { to { stroke-dashoffset: -32; } }
 
 .hero-inner {
   position: relative;
@@ -898,34 +890,32 @@ p, li, dd { text-wrap: pretty; }
   color: var(--ink-2);
 }
 
-/* Cinta de cifras: una línea reglada, como el resumen de un modelo. */
-.ledger {
+/* Cinta de cifras: una franja oscura bajo el hero, separada del paisaje
+   por un filo dorado, como el resumen al pie de un modelo. Las cifras
+   van en la serif de los titulares: son lo primero que se lee. */
+.ledger-band {
   position: relative;
-  z-index: 1;
+  border-top: 1px solid rgba(242,201,76,0.28);
+}
+.ledger {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0;
-  flex: 0 0 auto;
-  margin-top: auto;
-  padding-top: clamp(1.25rem, 3vh, 2.25rem);
-  border-top: 1px solid var(--line-2);
-  border-bottom: 1px solid var(--line);
 }
 .ledger li {
-  padding: clamp(0.6rem, 1.6vh, 1rem) var(--s4) clamp(0.6rem, 1.6vh, 1rem) 0;
+  padding: clamp(0.9rem, 2.4vh, 1.6rem) var(--s5) clamp(1rem, 2.8vh, 1.8rem);
   border-left: 1px solid var(--line);
-  padding-left: var(--s4);
 }
 .ledger li:first-child { border-left: 0; padding-left: 0; }
 .ledger-num {
-  font-family: var(--font-mono);
-  font-size: clamp(1.5rem, min(3.4vw, 4.6vh), 2.6rem);
-  font-weight: 500;
-  line-height: 1;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, min(4.6vw, 7vh), 4.4rem);
+  font-weight: 400;
+  line-height: 0.9;
   letter-spacing: -0.02em;
   color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  margin-bottom: var(--s2);
+  font-variant-numeric: lining-nums;
+  margin-bottom: var(--s3);
 }
 .ledger-label {
   font-size: var(--fs-sm);
@@ -1813,7 +1803,6 @@ p, li, dd { text-wrap: pretty; }
   .hero-role { margin-bottom: clamp(0.4rem, 1vh, 0.7rem); }
   .hero-lede { font-size: var(--fs-body); }
   .hero-ctas { margin-bottom: clamp(0.5rem, 1.4vh, 0.9rem); }
-  .ledger { padding-top: clamp(0.6rem, 1.8vh, 1.2rem); }
   .ledger li { padding-block: 0.45rem; }
   .ledger-label { font-size: var(--fs-xs); line-height: 1.35; }
   .hero-figure { max-width: min(340px, 52svh); }
@@ -2002,7 +1991,7 @@ p, li, dd { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .hero-wash-1, .hero-wash-2, .hero-plot path, .hero-status b { animation: none; }
+  .hs-flow, .hs-dash, .hero-status b { animation: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
