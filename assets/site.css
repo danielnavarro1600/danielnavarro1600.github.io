@@ -1295,7 +1295,7 @@ p, li, dd { text-wrap: pretty; }
 .case-vis-k ~ .case-vis-k { margin-top: var(--s5); }
 .case-vis-cap { font-size: var(--fs-xs); color: var(--band-ink-2); margin-top: var(--s3); }
 .case-vis-cap b { color: var(--band-ink); font-weight: 600; }
-.vis-domains { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.vis-domains { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
 .vis-domains li {
   aspect-ratio: 1.6;
   display: grid;
@@ -1309,8 +1309,9 @@ p, li, dd { text-wrap: pretty; }
 }
 /* El primer dominio, de donde partió la herramienta, en papel */
 .vis-domains li:first-child { background: var(--band-ink); }
-.vis-levers { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.vis-levers { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
 .vis-levers li {
+  overflow-wrap: anywhere;
   padding: 0.6rem 0.4rem;
   text-align: center;
   font-size: var(--fs-xs);
@@ -1318,7 +1319,7 @@ p, li, dd { text-wrap: pretty; }
   border: 1px solid var(--band-line-2);
   border-radius: var(--r-sm);
 }
-.vis-levels { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.vis-levels { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .vis-levels li {
   padding: 0.55rem 0;
   text-align: center;
@@ -1330,7 +1331,7 @@ p, li, dd { text-wrap: pretty; }
 .vis-levels li:nth-child(1) { background: rgba(212,160,23,0.12); }
 .vis-levels li:nth-child(2) { background: rgba(212,160,23,0.24); }
 .vis-levels li:nth-child(3) { background: rgba(212,160,23,0.4); }
-.vis-levels li:nth-child(4) { background: rgba(212,160,23,0.62); color: #14100a; }
+.vis-levels li:nth-child(4) { background: rgba(212,160,23,0.78); color: #14100a; }
 .vis-levels li:nth-child(5) { background: #e8b820; color: #14100a; }
 
 .vis-bar { display: grid; gap: 5px; margin-bottom: var(--s4); }
@@ -1549,7 +1550,8 @@ p, li, dd { text-wrap: pretty; }
   border: 1px solid var(--tint-2);
   border-bottom: 0;
   border-radius: var(--r-md) var(--r-md) 0 0;
-  background: linear-gradient(180deg, var(--tint-2), var(--tint) 60%, transparent);
+  /* Tinte suave (10 %): el texto pequeño mantiene el contraste AA. */
+  background: linear-gradient(180deg, var(--tint), transparent 75%);
   overflow: hidden;
 }
 .step-1 { flex: 6 1 0; height: 36%; }
