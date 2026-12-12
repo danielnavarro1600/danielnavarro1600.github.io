@@ -311,7 +311,7 @@ body.ready .w-load { opacity: 0; }
   background: var(--gold);
   box-shadow: 0 0 0 4px rgba(212,160,23,0.25);
 }
-.w-marker:hover, .w-marker.current { border-color: var(--gold); color: var(--gold-hi); }
+.w-marker:hover, .w-marker.hover, .w-marker.current { border-color: var(--gold); color: var(--gold-hi); }
 
 /* ---- Pista de controles ---- */
 .w-hint {
@@ -382,6 +382,28 @@ body.started.hint-done .w-hint { opacity: 0; }
 @media (max-width: 960px) {
   .w-brand { display: none; }
 }
+
+/* ---- Botón de la noche ----
+   Pulsado (aria-pressed), el oro se enciende como un farol. En pantallas
+   estrechas solo queda la luna: el texto sigue ahí para los lectores. */
+.w-btn--night .icon { width: 1em; height: 1em; }
+.w-btn--night[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold-hi);
+  background: rgba(212,160,23,0.14);
+  box-shadow: 0 0 18px rgba(232,184,32,0.25);
+}
+.w-btn--night[aria-pressed="true"] .icon { fill: currentColor; }
+@media (max-width: 560px) {
+  .w-btn--night { padding-inline: 0.7rem; }
+  .w-btn--night .w-btn-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+
+/* Con ratón, sobre un edificio: la mano dice que se puede ir allí. */
+#world.can-pick { cursor: pointer; }
 
 /* Móvil en horizontal: poca altura, así que barra y panel más compactos. */
 @media (max-height: 500px) and (min-width: 721px) {
