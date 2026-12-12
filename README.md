@@ -46,7 +46,7 @@ Features:
 - Vanilla JavaScript
 - Inline SVG icons (no icon library)
 - Three.js r149, vendored, only for the 3D world
-- Google Fonts
+- Self-hosted fonts (Instrument Serif, Manrope, JetBrains Mono; SIL Open Font License)
 - GitHub Pages
 
 ## Project structure
@@ -61,6 +61,8 @@ danielnavarro1600.github.io/
 ├── robots.txt
 ├── sitemap.xml           (the four public pages, with hreflang)
 ├── assets/
+│   ├── fonts.css         (@font-face for the self-hosted fonts)
+│   ├── fonts/            (woff2 files and their OFL licences)
 │   ├── site.css          (all styles, shared by both pages)
 │   ├── site.js           (all interactivity, shared by both pages)
 │   ├── world.css         (3D world interface)
@@ -115,7 +117,7 @@ Before making substantial changes, create a Git branch or a backup copy of the f
 
 ## External resources
 
-The pages load their fonts from Google Fonts. The 3D world also uses Three.js, which is stored in the repository (`assets/vendor/`) rather than loaded from a CDN. Icons are inline SVG defined in a sprite at the top of each page's `<body>`, and all images (profile photo, favicon and social preview) are hosted locally in `img/`. Without an internet connection the page still works; only the typefaces fall back to system fonts.
+The site loads nothing from third parties. The fonts are self-hosted in `assets/fonts/` and declared in `assets/fonts.css`, with their licences alongside. The 3D world also uses Three.js, which is stored in the repository (`assets/vendor/`) rather than loaded from a CDN. Icons are inline SVG defined in a sprite at the top of each page's `<body>`, and all images (profile photo, favicon and social preview) are hosted locally in `img/`. The whole site therefore works offline.
 
 ## Deployment
 
@@ -123,7 +125,6 @@ The website is designed for static hosting with GitHub Pages. Publishing is hand
 
 ## Potential improvements
 
-- Self-host the fonts to remove the last CDN dependency
 - Add automated checks only if the project grows beyond the current static setup
 
 ## Author
