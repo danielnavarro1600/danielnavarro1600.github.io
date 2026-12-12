@@ -693,7 +693,7 @@
   // Losas gigantes que flotan sobre el valle: el toque surrealista.
   (function buildFloaters() {
     // Sobre las cumbres, lejos de los lugares: se ven en la bruma, sin tapar nada.
-    const spots = [[-430, 250, -300], [430, 285, -330], [-540, 240, 60], [520, 265, 130], [-400, 300, 430], [330, 270, 560]];
+    const spots = [[-430, 250, -300], [520, 250, -250], [-540, 240, 60], [520, 265, 130], [-400, 300, 430], [330, 270, 560]];
     spots.forEach(([x, y, z], i) => {
       const g = new T.Group();
       g.position.set(x, y, z);
@@ -1554,7 +1554,9 @@
     const quad = new T.Mesh(geo); quad.frustumCulled = false;
     const fsScene = new T.Scene(); fsScene.add(quad);
     const fsCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const sceneRT = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: LITE ? 0 : 4 });
+    // Antialiasing x4; x2 en pantallas muy grandes (la memoria crece con los píxeles).
+    const big = window.screen.width * window.screen.height * Math.pow(Math.min(window.devicePixelRatio || 1, 1.5), 2) > 4.5e6;
+    const sceneRT = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: LITE ? 0 : big ? 2 : 4 });
     const LEVELS = LITE ? 5 : 6;
     const mips = Array.from({ length: LEVELS }, () => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false }));
     const shaftRT = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false });
