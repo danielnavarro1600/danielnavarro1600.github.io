@@ -6,6 +6,8 @@ This is a lightweight, bilingual single-page portfolio deployed with GitHub Page
 
 The explorable 3D world ("El valle del dato" / "The valley of data") lives in `explora/index.html` (Spanish) and `en/explore/index.html` (English), linked from the hero next to the CV download. Both pages share `assets/world.js` and `assets/world.css` and load Three.js r149 from `assets/vendor/three.min.js` (vendored, MIT licence alongside); no other page loads it. The script holds no visible text: each page carries the content of the ten places in its `#worldData` JSON block, with the same place ids in both languages. That JSON summarises the website, so when a role, figure or certification changes on the website, update both world pages too.
 
+The two 3D pages load `assets/world-boot.js` instead of linking Three.js and `world.js` directly: it downloads the engine with `fetch` to show real progress (stage and percentage in `#loader`, the top bar and the main button), then injects `world.js`. To test it, throttle the network in the browser dev tools (e.g. "Slow 4G") and check that the percentage climbs, that the buttons enable at the end and that the line under them returns to "10 lugares · unos 3 minutos". Without WebGL the engine is not downloaded; opened from `file://` it falls back to plain script tags.
+
 Navigation anchors and their matching sections must remain aligned: `#hero`, `#skills`, `#projects`, `#experience`, `#education`, `#certifications`, `#approach`, and `#contact`. The navbar links five of them; the rest are reached by scrolling. Keep every existing anchor id even if a section is renamed, so external deep links do not break.
 
 ## Build, Test, and Development Commands
