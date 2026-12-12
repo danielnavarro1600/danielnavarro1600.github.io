@@ -1309,9 +1309,9 @@ p, li, dd { text-wrap: pretty; }
 }
 /* El primer dominio, de donde partió la herramienta, en papel */
 .vis-domains li:first-child { background: var(--band-ink); }
-.vis-levers { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+.vis-levers { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s2); }
 .vis-levers li {
-  overflow-wrap: anywhere;
+  flex: 1 1 auto;
   padding: 0.6rem 0.4rem;
   text-align: center;
   font-size: var(--fs-xs);
@@ -2331,7 +2331,9 @@ p, li, dd { text-wrap: pretty; }
    Un recruiter que imprima la página debe obtener algo legible.
    ========================================================= */
 @media print {
-  .nav, .skip-link, .hero-bg, .hero-figure, .cert-toolbar, .nav-progress, .reel { display: none !important; }
+  .nav, .skip-link, .hero-bg, .hero-figure, .cert-toolbar, .nav-progress, .reel,
+  .case-vis, .steps, .contact-copy, .contact-extra { display: none !important; }
+  .ledger-band, .flow-block { background: #fff !important; color: #000 !important; }
   body { background: #fff; color: #000; font-size: 11pt; }
   .hero, .band { min-height: 0; display: block; }
   .band, .footer { background: #fff !important; color: #000 !important; }
