@@ -325,7 +325,13 @@ window.addEventListener('afterprint', () => {
       e.preventDefault();
       if (!video.getAttribute('src')) {
         video.poster = video.dataset.poster;
-        video.src = video.dataset.src;
+        // En pantallas pequeñas o con ahorro de datos se sirve la versión
+        // de 720p a 30 fps (unos 1,6 MB en lugar de 13,5 MB): en un móvil
+        // la diferencia no se ve, pero la descarga es ocho veces menor.
+        const light = video.dataset.srcSmall &&
+          (window.matchMedia('(max-width: 900px)').matches ||
+           (navigator.connection && navigator.connection.saveData));
+        video.src = light ? video.dataset.srcSmall : video.dataset.src;
       }
       dialog.showModal();
       // Igual que con el menú: la página no se desplaza por detrás.
