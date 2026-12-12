@@ -264,6 +264,7 @@ window.addEventListener('afterprint', () => {
   const filters = [...toolbar.querySelectorAll('.filter')];
   const counter = document.getElementById('certCount');
   const heroTotal = document.getElementById('certTotalHero');
+  const heroAi = document.getElementById('certAiHero');
 
   const tracksOf = (el) => (el.dataset.track || '').split(/\s+/).filter(Boolean);
   const matches = (el, filter) => filter === 'all' || tracksOf(el).includes(filter);
@@ -274,6 +275,7 @@ window.addEventListener('afterprint', () => {
     btn.querySelector('i').textContent = n;
   });
   if (heroTotal) heroTotal.textContent = items.length;
+  if (heroAi) heroAi.textContent = items.filter(item => matches(item, 'ia')).length;
 
   function apply(filter) {
     filters.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.filter === filter)));

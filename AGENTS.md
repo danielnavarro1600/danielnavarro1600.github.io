@@ -24,7 +24,7 @@ Use two-space indentation in HTML, CSS, and JavaScript, and preserve the current
 
 Keep light and dark theme values synchronized between `:root` and `[data-theme="dark"]`; theme preferences are stored in `localStorage`. The closing band uses its own always-dark `--band-*` tokens and is not themed.
 
-To add or remove a certification, edit only `#certIndex`, in both pages: give the entry a `data-track` value (`ia`, `oracle`, `gestion`, or several separated by spaces). Filter counts, per-issuer totals, and the hero figure are derived from the DOM, so no number needs updating by hand.
+To add or remove a certification, edit only `#certIndex`, in both pages: give the entry a `data-track` value (`ia`, `oracle`, `gestion`, or several separated by spaces). Filter counts, per-issuer totals, and the hero figures (total and AI count) are derived from the DOM, so no number needs updating by hand.
 
 ## Testing Guidelines
 

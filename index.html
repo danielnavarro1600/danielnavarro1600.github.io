@@ -280,8 +280,9 @@
     <!-- Cifras: cada una se sostiene con lo que aparece más abajo en la página.
          VERIFICAR: 34 es el total sin duplicar de las certificaciones listadas en
          #certifications (20 IA + 10 Oracle + 10 gestión, con 6 certificaciones
-         Oracle de IA contadas en dos itinerarios). El JS lo recalcula desde el
-         índice al cargar, así que basta con añadir o quitar entradas allí. -->
+         Oracle de IA contadas en dos itinerarios). El JS recalcula el total y las
+         de IA desde el índice al cargar, así que basta con añadir o quitar
+         entradas allí (el 34 y el 20 escritos aquí son el valor sin JS). -->
     <ul class="ledger">
       <li>
         <div class="ledger-num">3</div>
@@ -293,7 +294,7 @@
       </li>
       <li>
         <div class="ledger-num" id="certTotalHero">34</div>
-        <div class="ledger-label"><b>Certificaciones</b> 20 de ellas en inteligencia artificial</div>
+        <div class="ledger-label"><b>Certificaciones</b> <span id="certAiHero">20</span> de ellas en inteligencia artificial</div>
       </li>
       <li>
         <div class="ledger-num">3</div>
