@@ -1041,6 +1041,9 @@
       const p = pad('caso2'), g = new T.Group(); g.position.set(p.x, p.h, p.z); scene.add(g);
       g.rotation.y = Math.PI / 2; // la fachada de las reglas mira al oeste, al sol del atardecer
       block(g, MAT.stoneDark, 52, 52, 52, 0, 26, 8);
+      // Aristas de luz: de noche, la bóveda se dibuja contra el cielo
+      [[52.6, 0.6, 0.6, 0, 52, -18], [52.6, 0.6, 0.6, 0, 52, 34], [0.6, 0.6, 52.6, -26, 52, 8], [0.6, 0.6, 52.6, 26, 52, 8],
+        [0.6, 52, 0.6, -26, 26, 34], [0.6, 52, 0.6, 26, 26, 34]].forEach(([w, h, d, x, y, z]) => { block(g, MAT.lamp, w, h, d, x, y, z).castShadow = false; });
       const slots = [], bright = [];
       for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) {
         (rnd() < 0.3 ? bright : slots).push({ p: [-19.8 + i * 4.4, 6.2 + j * 4.4, -18.2], s: [3.1, 3.1, 0.8] });
