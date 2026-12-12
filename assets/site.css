@@ -2338,7 +2338,8 @@ p, li, dd { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .hs-flow, .hs-dash, .hs-tw circle, .hs-shoot, .hero-status b { animation: none; }
+  .hs-flow, .hs-dash, .hero-status b,
+  [data-theme="dark"] .hs-tw circle, [data-theme="dark"] .hs-shoot { animation: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
