@@ -31,7 +31,7 @@ Features:
 - Spanish and English versions, linked by an EN / ES switch and `hreflang` alternates
 - Light and dark themes with no flash on reload, following the system preference until the visitor chooses
 - Filterable certification index whose counts are derived from the DOM
-- A 15-second showreel (original animation and music) that opens from the hero portrait in an accessible modal and only downloads when played
+- A one-minute showreel in each language (original animation and music, generated from the site's own data by `tools/showreel/`) that opens from the hero portrait in an accessible modal and only downloads when played
 - An explorable 3D world, "The valley of data", in both languages: a sunset valley where each structure is a real part of my work, with a guided tour, free exploration and a text fallback
 - Full keyboard navigation, visible focus states and AA contrast in both themes
 - Scroll-based reveals that respect `prefers-reduced-motion`
@@ -85,9 +85,15 @@ danielnavarro1600.github.io/
 │   ├── foto-perfil-300.webp, -400.webp, -528.webp  (pre-cropped 4:5 portrait)
 │   ├── og-image.jpg      (social preview, Spanish)
 │   ├── og-image-en.jpg   (social preview, English)
-│   └── showreel-poster.jpg
+│   ├── showreel-poster.webp     (showreel poster, Spanish)
+│   └── showreel-poster-en.webp  (showreel poster, English)
+├── tools/
+│   └── showreel/         (source that generates the showreel; not loaded by any page)
 ├── video/
-│   └── showreel.mp4      (15 s showreel, shared by both pages)
+│   ├── showreel.mp4      (1-minute showreel, Spanish, 1080p)
+│   ├── showreel-720.mp4  (light version for phones)
+│   ├── showreel-en.mp4   (1-minute showreel, English, 1080p)
+│   └── showreel-en-720.mp4
 └── index.html            (Spanish page)
 ```
 

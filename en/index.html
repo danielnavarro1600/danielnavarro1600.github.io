@@ -309,12 +309,12 @@
           </picture>
           <!-- Showreel: toda la foto abre el vídeo. Sin JS, el enlace abre el
                MP4 tal cual; con JS, se reproduce en la ventana #reel. -->
-          <a class="hero-reel" href="../video/showreel.mp4" data-reel>
+          <a class="hero-reel" href="../video/showreel-en.mp4" data-reel>
             <span class="hero-reel-badge">
               <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>
               <span class="hero-reel-label">Watch showreel</span>
-              <span class="hero-reel-meta" aria-hidden="true">0:15</span>
-              <span class="sr-only">(15-second video with sound, in Spanish)</span>
+              <span class="hero-reel-meta" aria-hidden="true">1:00</span>
+              <span class="sr-only">(one-minute video with sound)</span>
             </span>
           </a>
         </div>
@@ -1414,9 +1414,9 @@
       <!-- Dos formas más de conocer el trabajo -->
       <ul class="contact-extra reveal">
         <li>
-          <a class="contact-feature" href="../video/showreel.mp4" data-reel>
+          <a class="contact-feature" href="../video/showreel-en.mp4" data-reel>
             <span class="contact-feature-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg></span>
-            <span><b>Showreel · 0:15</b><small>My work, in 15 seconds and with sound.</small></span>
+            <span><b>Showreel · 1:00</b><small>My work, in one minute and with sound.</small></span>
           </a>
         </li>
         <li>
@@ -1448,7 +1448,7 @@
 <dialog class="reel" id="reel" aria-labelledby="reelTitle" aria-describedby="reelDesc">
   <div class="reel-inner">
     <div class="reel-head">
-      <p class="reel-title" id="reelTitle">Showreel <span class="reel-meta">0:15</span></p>
+      <p class="reel-title" id="reelTitle">Showreel <span class="reel-meta">1:00</span></p>
       <form method="dialog">
         <button class="reel-close" type="submit" aria-label="Close the video">
           <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
@@ -1457,8 +1457,8 @@
     </div>
     <video class="reel-video" id="reelVideo" controls playsinline preload="none"
            width="1920" height="1080"
-           data-src="../video/showreel.mp4" data-src-small="../video/showreel-720.mp4" data-poster="../img/showreel-poster.jpg"></video>
-    <p class="reel-desc" id="reelDesc">My work in 15 seconds, with sound (in Spanish). Animation and music made with code and AI.</p>
+           data-src="../video/showreel-en.mp4" data-src-small="../video/showreel-en-720.mp4" data-poster="../img/showreel-poster-en.webp"></video>
+    <p class="reel-desc" id="reelDesc">My work in one minute, with sound. Animation and music made with code and AI.</p>
   </div>
 </dialog>
 
