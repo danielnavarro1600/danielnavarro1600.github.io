@@ -25,6 +25,9 @@ if (location.protocol === 'file:') {
 const navbar = document.getElementById('navbar');
 const navProgress = document.getElementById('navProgress');
 const hero = document.getElementById('hero');
+// La cinta de cifras continúa el hero (también es oscura): la barra sigue
+// en tinta hasta que se deja atrás la cinta.
+const heroEnd = document.querySelector('.ledger-band') || hero;
 
 // Un solo listener de scroll para las dos cosas que dependen de él, y el
 // trabajo real aplazado a un frame: leer scrollY en cada evento es barato,
@@ -71,7 +74,7 @@ let heroSwitchPoint = 0;
 
 function setNavHeight() {
   document.documentElement.style.setProperty('--nav-h', navbar.offsetHeight + 'px');
-  heroSwitchPoint = hero ? Math.max(hero.offsetHeight - navbar.offsetHeight, 0) : 0;
+  heroSwitchPoint = heroEnd ? Math.max(heroEnd.offsetTop + heroEnd.offsetHeight - navbar.offsetHeight, 0) : 0;
   navbar.classList.toggle('over-hero', window.scrollY < heroSwitchPoint);
 }
 setNavHeight();
@@ -276,6 +279,11 @@ window.addEventListener('afterprint', () => {
   });
   if (heroTotal) heroTotal.textContent = items.length;
   if (heroAi) heroAi.textContent = items.filter(item => matches(item, 'ia')).length;
+  // El total grande de la sección y el número de emisores (un grupo por emisor).
+  const big = document.getElementById('certBig');
+  const issuers = document.getElementById('certIssuers');
+  if (big) big.textContent = items.length;
+  if (issuers) issuers.textContent = groups.length;
 
   function apply(filter) {
     filters.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.filter === filter)));
@@ -351,5 +359,26 @@ window.addEventListener('afterprint', () => {
   // <dialog> viene del fondo oscuro, y también cierra.
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close();
+  });
+})();
+
+// ---- COPIAR EL CORREO ----
+// El botón nace oculto: sin JS o sin portapapeles no haría nada. Los textos
+// (Copiar / Copiado / error) vienen de sus atributos data-, en cada idioma.
+(function initCopyMail() {
+  const btn = document.getElementById('copyMail');
+  if (!btn || !navigator.clipboard || !window.isSecureContext) return;
+  const label = btn.querySelector('span');
+  let timer = 0;
+  btn.hidden = false;
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy);
+      label.textContent = btn.dataset.labelDone;
+    } catch (e) {
+      label.textContent = btn.dataset.labelFail;
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { label.textContent = btn.dataset.label; }, 2200);
   });
 })();
