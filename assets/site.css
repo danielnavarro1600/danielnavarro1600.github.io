@@ -2305,6 +2305,74 @@ p, li, dd { text-wrap: pretty; }
 }
 
 /* =========================================================
+   13b. GRÁFICOS QUE SE DIBUJAN AL APARECER
+   Cuando un bloque .reveal recibe .visible (al entrar en pantalla), sus
+   gráficos se construyen una sola vez, contando lo mismo que el texto:
+   el flujo se recorre del origen a la decisión, los nueve dominios se
+   encienden desde el primero, las barras del caso 02 bajan de 100 a su
+   cifra y la escalera sube peldaño a peldaño. Sin JS nunca llega
+   .visible y se ven ya completos; con movimiento reducido, la regla
+   global los deja directamente en su estado final.
+   ========================================================= */
+@keyframes draw-right { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes draw-down  { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes draw-up    { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes pop        { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes rise       { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes light-up   { from { filter: saturate(0) brightness(0.32); } to { filter: none; } }
+@keyframes from-full  { from { width: 100%; } }
+
+/* Del dato de origen a la decisión: el riel se dibuja y cada etapa se enciende al llegar */
+.flow-block.visible .flow::before { animation: draw-right 1.5s var(--ease) 0.25s both; }
+.flow-block.visible .flow-step::after { animation: pop 0.45s var(--ease) both; }
+.flow-block.visible .flow-step:nth-child(1)::after { animation-delay: 0.2s; }
+.flow-block.visible .flow-step:nth-child(2)::after { animation-delay: 0.6s; }
+.flow-block.visible .flow-step:nth-child(3)::after { animation-delay: 1s; }
+.flow-block.visible .flow-step:nth-child(4)::after { animation-delay: 1.4s; }
+
+/* Caso 01: del primer dominio a nueve; después, las tres palancas y la escala de madurez */
+.case-vis.visible .vis-domains li:not(:first-child) { animation: light-up 0.5s var(--ease) both; }
+.case-vis.visible .vis-domains li:nth-child(2) { animation-delay: 0.45s; }
+.case-vis.visible .vis-domains li:nth-child(3) { animation-delay: 0.55s; }
+.case-vis.visible .vis-domains li:nth-child(4) { animation-delay: 0.65s; }
+.case-vis.visible .vis-domains li:nth-child(5) { animation-delay: 0.75s; }
+.case-vis.visible .vis-domains li:nth-child(6) { animation-delay: 0.85s; }
+.case-vis.visible .vis-domains li:nth-child(7) { animation-delay: 0.95s; }
+.case-vis.visible .vis-domains li:nth-child(8) { animation-delay: 1.05s; }
+.case-vis.visible .vis-domains li:nth-child(9) { animation-delay: 1.15s; }
+.case-vis.visible .vis-levers li { animation: rise 0.5s var(--ease) both; }
+.case-vis.visible .vis-levers li:nth-child(1) { animation-delay: 1.3s; }
+.case-vis.visible .vis-levers li:nth-child(2) { animation-delay: 1.4s; }
+.case-vis.visible .vis-levers li:nth-child(3) { animation-delay: 1.5s; }
+.case-vis.visible .vis-levels li { animation: draw-up 0.5s var(--ease) both; }
+.case-vis.visible .vis-levels li:nth-child(1) { animation-delay: 1.6s; }
+.case-vis.visible .vis-levels li:nth-child(2) { animation-delay: 1.7s; }
+.case-vis.visible .vis-levels li:nth-child(3) { animation-delay: 1.8s; }
+.case-vis.visible .vis-levels li:nth-child(4) { animation-delay: 1.9s; }
+.case-vis.visible .vis-levels li:nth-child(5) { animation-delay: 2s; }
+
+/* Caso 02: cada barra parte de 100 (antes) y baja hasta su cifra; luego, los resultados */
+.case-vis.visible .vis-before { animation: draw-right 0.7s var(--ease) 0.3s both; }
+.case-vis.visible .vis-after { animation: from-full 1.3s var(--ease) 0.9s both; }
+.case-vis.visible .vis-bar + .vis-bar .vis-after { animation-delay: 1.15s; }
+.case-vis.visible .vis-kpis > div { animation: rise 0.5s var(--ease) both; }
+.case-vis.visible .vis-kpis > div:nth-child(1) { animation-delay: 1.9s; }
+.case-vis.visible .vis-kpis > div:nth-child(2) { animation-delay: 2s; }
+.case-vis.visible .vis-kpis > div:nth-child(3) { animation-delay: 2.1s; }
+.case-vis.visible .vis-kpis > div:nth-child(4) { animation-delay: 2.2s; }
+
+/* Trayectoria: la escalera sube peldaño a peldaño */
+.steps.visible .steps-bars li { animation: draw-up 0.7s var(--ease) both; }
+.steps.visible .steps-bars li:nth-child(2) { animation-delay: 0.25s; }
+.steps.visible .steps-bars li:nth-child(3) { animation-delay: 0.5s; }
+.steps.visible .steps-bars li:nth-child(4) { animation-delay: 0.75s; }
+
+@media (max-width: 720px) {
+  .flow-block.visible .flow::before { animation-name: draw-down; }
+  .steps.visible .steps-bars li { animation-name: draw-right; }
+}
+
+/* =========================================================
    14. MOVIMIENTO REDUCIDO
    Se apagan animaciones y transiciones, pero ningún contenido
    depende del movimiento para poder leerse.
@@ -2317,6 +2385,7 @@ p, li, dd { text-wrap: pretty; }
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
   }
   /* ::details-content no es ::before ni ::after: la regla de arriba no
      la alcanza. */
