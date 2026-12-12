@@ -36,7 +36,8 @@ Features:
 - Full keyboard navigation, visible focus states and AA contrast in both themes
 - Scroll-based reveals that respect `prefers-reduced-motion`
 - Readable print stylesheet
-- Metadata and structured data for search engines and social previews
+- Metadata and structured data for search engines and social previews, plus `robots.txt` and `sitemap.xml`
+- A bilingual 404 page that leads back to both versions
 
 ## Technologies
 
@@ -53,9 +54,12 @@ Features:
 ```text
 danielnavarro1600.github.io/
 ├── .github/workflows/static.yml
+├── 404.html              (bilingual "page not found")
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
+├── robots.txt
+├── sitemap.xml           (the four public pages, with hreflang)
 ├── assets/
 │   ├── site.css          (all styles, shared by both pages)
 │   ├── site.js           (all interactivity, shared by both pages)

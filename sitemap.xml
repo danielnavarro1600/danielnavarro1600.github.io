@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Páginas públicas de la web, con su versión en el otro idioma. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://danielnavarro1600.github.io/</loc>
+    <lastmod>2026-09-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://danielnavarro1600.github.io/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://danielnavarro1600.github.io/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://danielnavarro1600.github.io/" />
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://danielnavarro1600.github.io/en/</loc>
+    <lastmod>2026-09-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://danielnavarro1600.github.io/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://danielnavarro1600.github.io/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://danielnavarro1600.github.io/" />
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://danielnavarro1600.github.io/explora/</loc>
+    <lastmod>2026-09-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://danielnavarro1600.github.io/explora/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://danielnavarro1600.github.io/en/explore/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://danielnavarro1600.github.io/explora/" />
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://danielnavarro1600.github.io/en/explore/</loc>
+    <lastmod>2026-09-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://danielnavarro1600.github.io/explora/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://danielnavarro1600.github.io/en/explore/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://danielnavarro1600.github.io/explora/" />
+    <priority>0.5</priority>
+  </url>
+</urlset>

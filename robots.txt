@@ -1,0 +1,5 @@
+# Todo el sitio se puede indexar. / The whole site may be indexed.
+User-agent: *
+Allow: /
+
+Sitemap: https://danielnavarro1600.github.io/sitemap.xml

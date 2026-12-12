@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    /* El mismo arranque del tema que las demás páginas: aplica el oscuro
+       antes de pintar si el visitante lo eligió o si su sistema lo usa. */
+    (function () {
+      try {
+        var stored = localStorage.getItem('theme');
+        var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- GitHub Pages sirve esta página para cualquier dirección que no
+       existe, a cualquier profundidad: por eso todas las rutas son
+       absolutas (/assets/…, /img/…). Está en los dos idiomas porque no
+       se sabe desde qué versión llega el visitante. -->
+  <title>Página no encontrada · Page not found — Daniel Navarro Delgado</title>
+  <meta name="robots" content="noindex" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0a0f" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" href="/img/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/assets/site.css" />
+</head>
+
+<body>
+
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></symbol>
+</svg>
+
+<main class="notfound wrap" id="main">
+  <a class="notfound-brand" href="/">Daniel Navarro Delgado</a>
+
+  <section class="notfound-block" aria-labelledby="nf-es">
+    <p class="eyebrow">Error 404</p>
+    <h1 class="title" id="nf-es">Esta página <em>no existe</em></h1>
+    <p class="lede">Puede que el enlace esté mal escrito o que la página haya cambiado de sitio. Todo el contenido está en la página principal.</p>
+    <p class="notfound-links">
+      <a class="btn btn--solid" href="/">Ir a la página principal <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a>
+      <a class="btn btn--ghost" href="/explora/">Explorar en 3D</a>
+    </p>
+  </section>
+
+  <section class="notfound-block" lang="en" aria-labelledby="nf-en">
+    <p class="eyebrow">Error 404</p>
+    <h2 class="title" id="nf-en">This page <em>doesn’t exist</em></h2>
+    <p class="lede">The link may be mistyped, or the page may have moved. Everything is on the home page.</p>
+    <p class="notfound-links">
+      <a class="btn btn--solid" href="/en/">Go to the home page <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a>
+      <a class="btn btn--ghost" href="/en/explore/">Explore in 3D</a>
+    </p>
+  </section>
+</main>
+
+</body>
+</html>
