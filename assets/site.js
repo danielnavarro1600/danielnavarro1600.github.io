@@ -355,3 +355,24 @@ window.addEventListener('afterprint', () => {
     if (e.target === dialog) dialog.close();
   });
 })();
+
+// ---- COPIAR EL CORREO ----
+// El botón nace oculto: sin JS o sin portapapeles no haría nada. Los textos
+// (Copiar / Copiado / error) vienen de sus atributos data-, en cada idioma.
+(function initCopyMail() {
+  const btn = document.getElementById('copyMail');
+  if (!btn || !navigator.clipboard || !window.isSecureContext) return;
+  const label = btn.querySelector('span');
+  let timer = 0;
+  btn.hidden = false;
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy);
+      label.textContent = btn.dataset.labelDone;
+    } catch (e) {
+      label.textContent = btn.dataset.labelFail;
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { label.textContent = btn.dataset.label; }, 2200);
+  });
+})();

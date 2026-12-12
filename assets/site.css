@@ -1023,46 +1023,67 @@ p, li, dd { text-wrap: pretty; }
 /* Flujo: de dónde vienen los datos hasta la decisión. Texto real y
    maquetado con CSS, para que se reordene en vertical en móvil. */
 .flow-block {
-  border: 1px solid var(--line);
+  /* Oscuro en los dos temas: es el mismo río dorado del hero, ahora
+     explicado paso a paso. */
+  --ink: var(--band-ink);
+  --ink-2: #a39b90;
+  --line: var(--band-line);
+  --line-2: var(--band-line-2);
+  --accent: var(--band-accent);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--band-bg);
+  border: 1px solid rgba(242,201,76,0.18);
   border-radius: var(--r-lg);
-  background: var(--surface-2);
-  padding: clamp(1.4rem, 3vw, 2.4rem);
+  padding: clamp(1.6rem, 4vw, 3.25rem);
   margin-bottom: clamp(3rem, 6vw, 5rem);
 }
+.flow-block::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -40%; right: -10%;
+  width: 70%; height: 140%;
+  background: radial-gradient(closest-side, rgba(212,160,23,0.18), transparent);
+}
 .flow-title {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: var(--fs-micro);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  margin-bottom: var(--s5);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 3.4vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  max-width: 22ch;
+  margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
 }
 .flow {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--s5);
 }
-.flow-step { position: relative; padding-top: var(--s5); }
-.flow-step::before {
-  /* Riel horizontal + nodo */
+/* Un solo riel dorado que se ilumina hacia la decisión */
+.flow::before {
   content: "";
   position: absolute;
-  top: 5px; left: 0; right: calc(var(--s5) * -1);
-  height: 1px;
-  background: var(--line-2);
+  top: 9px; left: 9px; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #8a6410, #d4a017 40%, #f2c94c 80%, #fff3c8);
+  box-shadow: 0 0 18px rgba(242,201,76,0.45);
 }
-.flow-step:last-child::before { right: 0; }
+.flow-step { position: relative; padding-top: calc(var(--s6) + 4px); }
 .flow-step::after {
   content: "";
   position: absolute;
   top: 0; left: 0;
-  width: 11px; height: 11px;
+  width: 20px; height: 20px;
   border-radius: 50%;
-  background: var(--bg-alt);
-  border: 2px solid var(--accent);
+  background: var(--band-bg);
+  border: 2px solid #f2c94c;
+  box-shadow: 0 0 0 5px rgba(212,160,23,0.15);
 }
-.section:not(.section--alt) .flow-step::after { background: var(--surface-2); }
+.flow-step:last-child::after { background: #f2c94c; }
 .flow-step h4 {
   font-family: var(--font-sans);
   font-size: 1.06rem;
@@ -1085,13 +1106,15 @@ p, li, dd { text-wrap: pretty; }
   display: flex;
   align-items: flex-start;
   gap: var(--s3);
-  margin-top: var(--s5);
-  padding-top: var(--s5);
-  border-top: 1px dashed var(--line-2);
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+  padding: var(--s4) var(--s5);
+  border: 1px dashed rgba(242,201,76,0.45);
+  border-radius: var(--r-md);
+  background: rgba(212,160,23,0.06);
   font-size: var(--fs-sm);
-  color: var(--ink-2);
+  color: #d9d3c9;
 }
-.flow-layer .icon { color: var(--accent); margin-top: 3px; }
+.flow-layer .icon { color: #f2c94c; margin-top: 3px; }
 .flow-layer b { color: var(--ink); font-weight: 700; }
 
 /* Stack: índice reglado en columnas, sin barras de porcentaje. */
@@ -1946,6 +1969,69 @@ p, li, dd { text-wrap: pretty; }
 }
 .contact-mail:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212,160,23,0.26); }
 
+/* Copiar el correo: discreto, junto al botón principal. El texto que
+   cambia (Copiado) se anuncia porque el propio botón tiene el foco. */
+.contact-copy {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: var(--s2);
+  padding: 0 1.1rem;
+  border: 1px solid var(--band-line-2);
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  font-size: var(--fs-xs);
+  color: var(--band-ink);
+  vertical-align: middle;
+  transition: border-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.contact-copy[hidden] { display: none; }
+.contact-copy:hover { border-color: var(--band-accent); color: var(--band-accent); }
+.contact-copy span { pointer-events: none; }
+@media (max-width: 480px) { .contact-copy { margin: var(--s3) 0 0; } }
+
+/* Showreel y mundo 3D: dos accesos grandes al final, para quien ha
+   llegado hasta aquí y quiere ver más. */
+.contact-extra {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+.contact-feature {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  height: 100%;
+  padding: var(--s5);
+  border: 1px solid rgba(242,201,76,0.3);
+  border-radius: var(--r-lg);
+  background: linear-gradient(120deg, rgba(212,160,23,0.16), rgba(212,160,23,0.04));
+  color: var(--band-ink);
+  text-decoration: none;
+  transition: transform var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
+}
+.contact-feature:hover { transform: translateY(-3px); border-color: #f2c94c; }
+.contact-feature-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--band-accent);
+  color: #14100a;
+}
+.contact-feature b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+  line-height: 1.1;
+}
+.contact-feature small { display: block; margin-top: var(--s1); font-size: var(--fs-xs); color: #c9c2b8; line-height: 1.5; }
+@media (max-width: 720px) { .contact-extra { grid-template-columns: 1fr; } }
+
 .contact-links { display: grid; gap: 0; }
 .contact-link {
   display: flex;
@@ -2169,7 +2255,8 @@ p, li, dd { text-wrap: pretty; }
   .pillars, .method { grid-template-columns: 1fr; }
   .contact-inner { grid-template-columns: 1fr; }
   .flow { grid-template-columns: 1fr; row-gap: var(--s5); }
-  .flow-step::before { right: 0; }
+  .flow::before { top: 0; bottom: 0; left: 9px; right: auto; width: 2px; height: auto; background: linear-gradient(180deg, #8a6410, #f2c94c, #fff3c8); }
+  .flow-step { padding: 0 0 0 var(--s7); }
   .work-facts div { grid-template-columns: 1fr; gap: var(--s1); }
   .footer .wrap { flex-direction: column; align-items: flex-start; }
 }
