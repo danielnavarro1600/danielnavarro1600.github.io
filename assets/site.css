@@ -2333,7 +2333,7 @@ p, li, dd { text-wrap: pretty; }
 @media print {
   .nav, .skip-link, .hero-bg, .hero-figure, .cert-toolbar, .nav-progress, .reel,
   .case-vis, .steps, .contact-copy, .contact-extra { display: none !important; }
-  .ledger-band, .flow-block { background: #fff !important; color: #000 !important; }
+  .ledger-band, .flow-block { --ink: #000; --ink-2: #333; --accent: #7d5c07; background: #fff !important; color: #000 !important; }
   body { background: #fff; color: #000; font-size: 11pt; }
   .hero, .band { min-height: 0; display: block; }
   .band, .footer { background: #fff !important; color: #000 !important; }
