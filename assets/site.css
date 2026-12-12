@@ -599,7 +599,7 @@ p, li, dd { text-wrap: pretty; }
   .hs-river { display: none; }
   .hero-scene { left: calc(82% - 1180px); margin-left: 0; }
   .hero-bg::after {
-    background: linear-gradient(180deg, rgba(10,10,15,0.25) 0%, rgba(10,10,15,0.7) 55%, rgba(10,10,15,0.5) 100%);
+    background: linear-gradient(180deg, rgba(10,10,15,0.1) 0%, rgba(10,10,15,0.5) 55%, rgba(10,10,15,0.3) 100%);
   }
 }
 .hs-dash { animation: hs-flow 9s linear infinite; }
@@ -1225,6 +1225,137 @@ p, li, dd { text-wrap: pretty; }
 .case-facts dd { font-size: 1.02rem; color: var(--ink-2); line-height: 1.6; }
 .case-facts dd b { color: var(--ink); font-weight: 600; }
 
+/* Panel visual del caso: oscuro en los dos temas, como el hero y la
+   banda de cierre. En escritorio va a la derecha de los hechos; en
+   pantallas estrechas, debajo del titular. */
+@media (min-width: 1001px) {
+  .work-card--feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+    align-content: start;
+  }
+  .work-card--feature > * { grid-column: 1; }
+  .work-card--feature > .work-top,
+  .work-card--feature > .case-more,
+  .work-card--feature > .tags { grid-column: 1 / -1; }
+  .work-card--feature > .case-vis { grid-column: 2; grid-row: 2 / span 3; align-self: start; margin-bottom: var(--s5); }
+  .work-card--feature .case-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.case-vis {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--band-bg);
+  color: var(--band-ink);
+  border: 1px solid rgba(242,201,76,0.18);
+  border-radius: var(--r-lg);
+  padding: clamp(1.25rem, 2.6vw, 2rem);
+  margin-bottom: var(--s5);
+}
+.case-vis::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -30%; bottom: -45%;
+  width: 90%; height: 90%;
+  background: radial-gradient(closest-side, rgba(212,160,23,0.2), transparent);
+}
+.case-vis-k {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--band-accent);
+  margin: 0 0 var(--s3);
+}
+.case-vis-k ~ .case-vis-k { margin-top: var(--s5); }
+.case-vis-cap { font-size: var(--fs-xs); color: var(--band-ink-2); margin-top: var(--s3); }
+.case-vis-cap b { color: var(--band-ink); font-weight: 600; }
+.vis-domains { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.vis-domains li {
+  aspect-ratio: 1.6;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+  line-height: 1;
+  color: #14100a;
+  background: linear-gradient(140deg, #f2c94c, #d4a017 70%, #a67a0c);
+}
+/* El primer dominio, de donde partió la herramienta, en papel */
+.vis-domains li:first-child { background: var(--band-ink); }
+.vis-levers { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.vis-levers li {
+  padding: 0.6rem 0.4rem;
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  border: 1px solid var(--band-line-2);
+  border-radius: var(--r-sm);
+}
+.vis-levels { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.vis-levels li {
+  padding: 0.55rem 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  border-radius: var(--r-sm);
+  color: var(--band-ink);
+}
+.vis-levels li:nth-child(1) { background: rgba(212,160,23,0.12); }
+.vis-levels li:nth-child(2) { background: rgba(212,160,23,0.24); }
+.vis-levels li:nth-child(3) { background: rgba(212,160,23,0.4); }
+.vis-levels li:nth-child(4) { background: rgba(212,160,23,0.62); color: #14100a; }
+.vis-levels li:nth-child(5) { background: #e8b820; color: #14100a; }
+
+.vis-bar { display: grid; gap: 5px; margin-bottom: var(--s4); }
+.vis-bar p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s3);
+  font-size: var(--fs-xs);
+  color: #d9d3c9;
+}
+.vis-bar p b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  line-height: 1;
+  color: #f2c94c;
+}
+.vis-before, .vis-after {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--s2);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.vis-before { background: rgba(255,255,255,0.1); color: var(--band-ink-2); }
+.vis-after { background: linear-gradient(90deg, #d4a017, #f2c94c); color: #14100a; }
+.vis-w20 { width: 20%; }
+.vis-w10 { width: 10%; }
+.vis-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+  margin-top: var(--s5);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--band-line);
+}
+.vis-kpis dt {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 2.8vw, 2.3rem);
+  line-height: 1;
+  color: #f2c94c;
+}
+.vis-kpis dd { font-size: var(--fs-micro); line-height: 1.45; color: var(--band-ink-2); margin-top: var(--s1); }
+
 .case-more { border-top: 1px solid var(--line); padding-top: var(--s4); }
 .case-more summary {
   display: flex;
@@ -1375,6 +1506,65 @@ p, li, dd { text-wrap: pretty; }
   opacity: 0.7;
 }
 .tl-list li strong { color: var(--ink); font-weight: 600; }
+
+/* Escalera de la trayectoria: cada peldaño, tan ancho como duró y más
+   alto que el anterior. El actual, en oro pleno. */
+.steps { margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+.steps-bars {
+  list-style: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 280px;
+  border-bottom: 1px solid var(--line-2);
+}
+.steps-bars li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s4);
+  border: 1px solid var(--tint-2);
+  border-bottom: 0;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  background: linear-gradient(180deg, var(--tint-2), var(--tint) 60%, transparent);
+  overflow: hidden;
+}
+.step-1 { flex: 6 1 0; height: 36%; }
+.step-2 { flex: 6 1 0; height: 54%; }
+.step-3 { flex: 12 1 0; height: 76%; }
+.step-4 { flex: 6 1 0; height: 100%; }
+.steps-bars .step-now {
+  background: linear-gradient(180deg, #e8b820, #b8860b);
+  border-color: #d4a017;
+  color: #14100a;
+}
+.step-when { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent); }
+.steps-bars b { font-size: var(--fs-sm); line-height: 1.25; font-weight: 700; }
+.steps-bars li > span:last-child { font-size: var(--fs-micro); color: var(--ink-2); line-height: 1.35; }
+.steps-bars .step-now .step-when,
+.steps-bars .step-now > span:last-child { color: #3a2a05; }
+/* Eje: las marcas caen en el inicio de cada año y en hoy (0, 20, 60 y 100 %
+   de los 30 meses). */
+.steps-axis {
+  position: relative;
+  height: 1.2rem;
+  margin-top: var(--s2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--ink-2);
+}
+.steps-axis span { position: absolute; top: 0; }
+.steps-axis span:nth-child(1) { left: 0; }
+.steps-axis span:nth-child(2) { left: 20%; transform: translateX(-50%); }
+.steps-axis span:nth-child(3) { left: 60%; transform: translateX(-50%); }
+.steps-axis span:nth-child(4) { right: 0; }
+/* En móvil la escalera se tumba: peldaños apilados, cada uno más largo. */
+@media (max-width: 720px) {
+  .steps-bars { flex-direction: column; align-items: stretch; height: auto; border: 0; gap: var(--s2); }
+  .steps-bars li { flex: none; height: auto; border: 1px solid var(--tint-2); border-left: 3px solid var(--accent); border-radius: 0 var(--r-md) var(--r-md) 0; }
+  .step-1 { width: 64%; } .step-2 { width: 76%; } .step-3 { width: 88%; } .step-4 { width: 100%; }
+  .steps-axis { display: none; }
+}
 
 /* Varios puestos en la misma empresa: una sola entrada, con los puestos
    unidos por un riel con nodos, el mismo lenguaje que el flujo de
