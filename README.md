@@ -79,7 +79,8 @@ danielnavarro1600.github.io/
 │   └── index.html        (3D world, Spanish)
 ├── img/
 │   ├── favicon.png
-│   ├── foto-perfil.jpg
+│   ├── foto-perfil.jpg   (original portrait, fallback and structured data)
+│   ├── foto-perfil-300.webp, -400.webp, -528.webp  (pre-cropped 4:5 portrait)
 │   ├── og-image.jpg      (social preview, Spanish)
 │   ├── og-image-en.jpg   (social preview, English)
 │   └── showreel-poster.jpg
@@ -122,7 +123,6 @@ The website is designed for static hosting with GitHub Pages. Publishing is hand
 
 ## Potential improvements
 
-- Serve a smaller, pre-cropped portrait to reduce the image payload
 - Self-host the fonts to remove the last CDN dependency
 - Add automated checks only if the project grows beyond the current static setup
 

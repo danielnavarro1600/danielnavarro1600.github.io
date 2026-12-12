@@ -246,12 +246,20 @@
 
       <figure class="hero-figure">
         <div class="hero-photo">
-          <img
-            src="img/foto-perfil.jpg"
-            alt="Retrato de Daniel Navarro Delgado"
-            width="528" height="660"
-            fetchpriority="high"
-            decoding="async" />
+          <!-- Retrato ya recortado a 4:5 en WebP, en tres anchos: el navegador
+               elige el más pequeño que se ve nítido (unos 15 KB en móvil). El
+               JPEG original queda para los navegadores sin WebP. -->
+          <picture>
+            <source type="image/webp"
+              srcset="img/foto-perfil-300.webp 300w, img/foto-perfil-400.webp 400w, img/foto-perfil-528.webp 528w"
+              sizes="(max-width: 840px) 150px, 340px" />
+            <img
+              src="img/foto-perfil.jpg"
+              alt="Retrato de Daniel Navarro Delgado"
+              width="528" height="660"
+              fetchpriority="high"
+              decoding="async" />
+          </picture>
           <!-- Showreel: toda la foto abre el vídeo. Sin JS, el enlace abre el
                MP4 tal cual; con JS, se reproduce en la ventana #reel. -->
           <a class="hero-reel" href="video/showreel.mp4" data-reel>
