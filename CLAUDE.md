@@ -40,22 +40,25 @@ No hay build, gestor de paquetes ni tests automatizados. La web son dos páginas
 - Trabajar únicamente con los archivos locales del repositorio actual.
 - No utilizar herramientas MCP, con una excepción: el navegador integrado de la app (herramientas `mcp__Claude_Browser__*`), solo para previsualizar y comprobar la web, tanto la copia local como la publicada en GitHub Pages.
 - No acceder a Canva, Gmail, Google Calendar ni Google Drive.
-- Antes de modificar archivos, presentar un plan breve: archivos afectados, resultado esperado y riesgos.
-- No realizar ningún cambio hasta que el usuario apruebe expresamente el plan.
-- Realizar una sola tarea aprobada cada vez. Una tarea puede incluir varios cambios estrechamente relacionados si se detallan previamente en el plan.
-- No hacer cambios adicionales no solicitados.
-- Explicar cada cambio con lenguaje sencillo.
-- Después de cada cambio, indicar cómo comprobarlo y cómo deshacerlo.
+- Todo cambio va en una rama propia (`claude/…`) creada desde `main`, con un pull request hacia `main`. Nunca hacer push directo a `main`.
+- Una tarea por pull request. No hacer cambios adicionales no solicitados.
+- Explicar cada cambio con lenguaje sencillo e indicar siempre cómo comprobarlo y cómo deshacerlo.
+
+### Dos tipos de cambio
+
+- **Mejoras técnicas** (SEO, rendimiento, accesibilidad, metadatos, erratas, enlaces rotos y documentación del repositorio): no necesitan aprobación previa. Claude puede hacer el merge de su pull request después de pasar las comprobaciones manuales de `AGENTS.md`, y debe confirmar después que el despliegue de Pages sale en verde. Hacer merge es publicar.
+- **Cambios de diseño o de contenido** (secciones nuevas, textos sobre Daniel, estructura, colores o tipografías): antes de tocar nada, presentar un plan breve (archivos afectados, resultado esperado y riesgos) y esperar la aprobación expresa. Esos pull requests los mergea Daniel.
 
 ## Protecciones
 
-- No modificar persistencia, autenticación, repositorio remoto ni configuración de GitHub Pages sin autorización expresa.
-- No hacer push, merge, rebase, reset, force push, publicación ni despliegue sin autorización expresa.
-- No cambiar de rama.
+- No modificar persistencia, autenticación, repositorio remoto ni configuración de GitHub Pages (incluido `.github/workflows/static.yml`) sin autorización expresa.
+- No hacer rebase, reset, force push ni merge de cambios de diseño o de contenido sin autorización expresa. El único merge permitido sin pedirlo es el de las mejoras técnicas descritas arriba.
+- No cambiar a ramas ajenas: trabajar solo en la rama propia de la tarea.
 - No instalar paquetes, dependencias, plugins ni herramientas sin autorización.
-- No borrar ni renombrar archivos sin autorización.
+- No borrar ni renombrar archivos de contenido sin autorización.
 - No incluir ni solicitar claves, tokens, contraseñas o credenciales.
-- No usar información corporativa ni de clientes.
+- No usar información corporativa ni de clientes que no esté ya publicada en la web.
+- No inventar datos personales, cifras, puestos, logros ni certificaciones: si falta un dato, preguntar.
 - No añadir frameworks si la web actual no los necesita.
 - No reescribir por completo `index.html` salvo autorización expresa.
 
@@ -69,13 +72,10 @@ No hay build, gestor de paquetes ni tests automatizados. La web son dos páginas
 - Evitar animaciones excesivas, ruido visual y elementos innecesarios.
 - Mantener el rendimiento y evitar dependencias innecesarias.
 
-## Flujo obligatorio
+## Flujo de trabajo
 
-1. Analizar el estado actual.
-2. Explicar los hallazgos.
-3. Proponer un plan pequeño.
-4. Esperar aprobación expresa.
-5. Aplicar únicamente lo aprobado.
-6. Mostrar un resumen exacto de los cambios.
-7. Indicar cómo probarlos.
-8. Recomendar revisar `git diff` antes de guardar nada.
+1. Analizar el estado actual y explicar los hallazgos.
+2. Si es un cambio de diseño o de contenido, proponer un plan pequeño y esperar la aprobación expresa.
+3. Crear la rama, aplicar solo lo necesario para la tarea y abrir el pull request con un resumen exacto de los cambios, las comprobaciones de `AGENTS.md` y capturas del antes y el después si el cambio es visual.
+4. Indicar cómo probar el cambio y cómo deshacerlo.
+5. Mejoras técnicas: hacer el merge y comprobar que el despliegue de Pages sale en verde. Cambios de diseño o de contenido: dejar el merge a Daniel.
