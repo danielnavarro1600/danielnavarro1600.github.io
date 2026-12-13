@@ -54,11 +54,14 @@ Cada vídeo de 1080p tarda unos 15 minutos. Para la versión vertical
 ## Teaser de 15 segundos
 
 Seis tramos del mismo vídeo (nombre, caso 02, caso 01, certificaciones,
-mundo 3D y cierre). Cada uno empieza en un compás, así que la música
-sigue a tempo en los cortes. No va en la web: es para redes.
+mundo 3D y cierre). Cada uno empieza en un tiempo de la música (múltiplo
+de 0,625 s), así que el ritmo sigue en los cortes. Los dos casos empiezan
+un tiempo más tarde para que sus cifras terminen de contar (−80 %, −90 %
+y 9 dominios) antes del corte: si cambian los tiempos de esas escenas,
+revisa el último fotograma de cada tramo. No va en la web: es para redes.
 
 ```bash
-CUTS="5:2.5,17.5:2.5,27.5:2.5,42.5:2.5,50:2.5,55:3"
+CUTS="5:2.5,18.125:2.5,28.125:2.5,42.5:2.5,50:2.5,55:3"
 node tools/showreel/render.js es h /tmp/teaser-es.mp4 --fps 30 --cuts "$CUTS" --world /tmp/world-h --audio /tmp/music.wav
 node tools/showreel/render.js es v /tmp/teaser-vertical-es.mp4 --fps 30 --cuts "$CUTS" --world /tmp/world-v --audio /tmp/music.wav
 ```
