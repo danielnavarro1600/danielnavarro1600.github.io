@@ -73,7 +73,8 @@ danielnavarro1600.github.io/
 │       └── three-LICENSE.txt
 ├── cv/
 │   ├── cv-daniel-navarro-delgado.pdf
-│   └── cv-daniel-navarro-delgado-en.pdf
+│   ├── cv-daniel-navarro-delgado-en.pdf
+│   └── daniel-navarro-delgado.vcf  (contact card: “Save contact”)
 ├── en/
 │   ├── explore/
 │   │   └── index.html    (3D world, English)
