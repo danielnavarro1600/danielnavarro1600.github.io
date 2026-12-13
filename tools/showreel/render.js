@@ -3,6 +3,9 @@
 //
 // Uso (desde la raíz del repositorio):
 //   node tools/showreel/render.js es h salida.mp4 [--fps 60] [--world carpeta] [--audio musica.wav] [--from s --to s]
+// Teaser: --cuts "5:2.5,17.5:2.5,..." junta esos tramos (inicio:duración, en
+// segundos) con su música; cada tramo empieza en un compás, así que los
+// cortes caen a tempo.
 // Necesita Node con Playwright y ffmpeg instalados (no son parte de la web).
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
@@ -20,17 +23,32 @@ const path = require('path');
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: W, height: H } });
   p.on('pageerror', e => console.log('pageerror:', e.message));
-  await p.goto('file://' + path.join(__dirname, 'reel.html') + `?lang=${lang}&fmt=${fmt}`);
+  const cuts = opt('cuts', null);
+  await p.goto('file://' + path.join(__dirname, 'reel.html') + `?lang=${lang}&fmt=${fmt}` + (cuts ? '&teaser' : ''));
   await p.evaluate(() => window.reelReady);
   const R = await p.evaluate(() => window.REEL);
   const from = parseFloat(opt('from', '0')), to = parseFloat(opt('to', String(R.DURATION)));
-  const n = Math.round((to - from) * fps);
+  // Lista de instantes a grabar: un tramo continuo o los cortes del teaser
+  const segs = cuts ? cuts.split(',').map(c => c.split(':').map(Number)) : [[from, to - from]];
+  const times = [];
+  segs.forEach(([s, d]) => { for (let k = 0; k < Math.round(d * fps); k++) times.push(s + k / fps); });
+  const n = times.length, total = n / fps;
   const cdp = await p.context().newCDPSession(p);
 
   const ff = ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-'];
-  if (audio) ff.push('-ss', String(from), '-t', String(to - from), '-i', audio);
-  ff.push('-map', '0:v');
-  if (audio) ff.push('-map', '1:a', '-c:a', 'aac', '-b:a', '160k', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000');
+  if (audio && !cuts) ff.push('-ss', String(from), '-t', String(to - from), '-i', audio);
+  if (audio && cuts) ff.push('-i', audio);
+  if (cuts) {
+    // Cada tramo de música con un fundido mínimo en los bordes, todos seguidos, y fundido final
+    const parts = segs.map(([s, d], i) => `[1:a]atrim=${s}:${s + d},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st=${d - 0.012}:d=0.012[a${i}]`);
+    const fc = parts.join(';') + ';' + segs.map((_, i) => `[a${i}]`).join('') + `concat=n=${segs.length}:v=0:a=1,afade=t=out:st=${total - 0.8}:d=0.8,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[a];` +
+      `[0:v]fade=t=in:d=0.25,fade=t=out:st=${total - 0.7}:d=0.7[v]`;
+    ff.push('-filter_complex', fc, '-map', '[v]');
+    if (audio) ff.push('-map', '[a]', '-c:a', 'aac', '-b:a', '160k');
+  } else {
+    ff.push('-map', '0:v');
+    if (audio) ff.push('-map', '1:a', '-c:a', 'aac', '-b:a', '160k', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000');
+  }
   ff.push('-c:v', 'libx264', '-preset', 'slow', '-crf', opt('crf', '22'), '-pix_fmt', 'yuv420p',
     '-x264-params', 'keyint=' + fps * 2, '-movflags', '+faststart', '-r', String(fps), out);
   const enc = spawn('ffmpeg', ff, { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -38,7 +56,7 @@ const path = require('path');
 
   const t0 = Date.now();
   for (let i = 0; i < n; i++) {
-    const t = from + i / fps;
+    const t = times[i];
     if (world) {
       const [s, e] = R.world;
       if (t >= s - 0.5 && t <= e + 0.5) {

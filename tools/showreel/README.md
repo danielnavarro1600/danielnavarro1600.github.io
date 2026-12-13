@@ -17,7 +17,7 @@ Esta carpeta no la carga ninguna página: es solo la «fuente» del vídeo.
 | `reel.html` | El escenario que se graba. Se puede abrir en el navegador: `reel.html?lang=en&fmt=v&t=20` muestra el segundo 20 en inglés y vertical. |
 | `valley-data.js` | El valle y el río del hero, copiados de `index.html` por `extract-valley.py`. |
 | `music.py` | La música original (96 pulsaciones por minuto, sintetizada con numpy). Cada golpe cae en un cambio de escena. |
-| `capture-world.js` | Graba el vuelo sobre el mundo 3D que sale en la escena 10. |
+| `capture-world.js` | Graba el vuelo sobre el mundo 3D que sale en la escena 10: del atardecer a la noche. |
 | `render.js` | Junta todo: captura cada fotograma y lo codifica con ffmpeg. |
 | `preview.js` | Captura unos instantes sueltos en PNG, para revisar sin generar el vídeo entero. |
 
@@ -40,8 +40,8 @@ node tools/showreel/render.js es h video/showreel.mp4    --world /tmp/world-h --
 node tools/showreel/render.js en h video/showreel-en.mp4 --world /tmp/world-h --audio /tmp/music.wav
 
 # Versiones ligeras para móvil (720p a 30 fps)
-ffmpeg -i video/showreel.mp4    -vf "scale=1280:720:flags=lanczos,fps=30" -c:v libx264 -preset slow -crf 24 -c:a aac -b:a 128k -movflags +faststart video/showreel-720.mp4
-ffmpeg -i video/showreel-en.mp4 -vf "scale=1280:720:flags=lanczos,fps=30" -c:v libx264 -preset slow -crf 24 -c:a aac -b:a 128k -movflags +faststart video/showreel-en-720.mp4
+ffmpeg -i video/showreel.mp4    -vf "scale=1280:720:flags=lanczos,fps=30" -c:v libx264 -preset slow -crf 26 -c:a aac -b:a 128k -movflags +faststart video/showreel-720.mp4
+ffmpeg -i video/showreel-en.mp4 -vf "scale=1280:720:flags=lanczos,fps=30" -c:v libx264 -preset slow -crf 26 -c:a aac -b:a 128k -movflags +faststart video/showreel-en-720.mp4
 
 # Pósteres (el fotograma del segundo 8,5)
 ffmpeg -ss 8.5 -i video/showreel.mp4    -frames:v 1 -vf scale=1280:-1 -c:v libwebp -quality 80 img/showreel-poster.webp
@@ -50,3 +50,15 @@ ffmpeg -ss 8.5 -i video/showreel-en.mp4 -frames:v 1 -vf scale=1280:-1 -c:v libwe
 
 Cada vídeo de 1080p tarda unos 15 minutos. Para la versión vertical
 (LinkedIn, Instagram), lo mismo con `v` en lugar de `h`.
+
+## Teaser de 15 segundos
+
+Seis tramos del mismo vídeo (nombre, caso 02, caso 01, certificaciones,
+mundo 3D y cierre). Cada uno empieza en un compás, así que la música
+sigue a tempo en los cortes. No va en la web: es para redes.
+
+```bash
+CUTS="5:2.5,17.5:2.5,27.5:2.5,42.5:2.5,50:2.5,55:3"
+node tools/showreel/render.js es h /tmp/teaser-es.mp4 --fps 30 --cuts "$CUTS" --world /tmp/world-h --audio /tmp/music.wav
+node tools/showreel/render.js es v /tmp/teaser-vertical-es.mp4 --fps 30 --cuts "$CUTS" --world /tmp/world-v --audio /tmp/music.wav
+```

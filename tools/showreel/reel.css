@@ -64,7 +64,7 @@ em { font-style: italic; color: var(--gold-hi); }
 .name-sub { left: 170px; top: 720px; width: 900px; font-size: 32px; line-height: 1.35; color: var(--ink); font-weight: 500; }
 .name-meta { left: 170px; top: 840px; display: flex; gap: 16px; }
 .portrait { left: 1260px; top: 190px; width: 500px; height: 625px; border-radius: 30px; overflow: hidden; border: 1.5px solid rgba(242, 201, 76, .45); box-shadow: 0 40px 120px rgba(0, 0, 0, .6), 0 0 0 10px rgba(212, 160, 23, .06); background: #111; }
-.portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; transform-origin: 50% 0; display: block; }
 .portrait::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(10, 10, 15, .5)); }
 
 /* 3 · Flujo */
@@ -91,7 +91,7 @@ em { font-style: italic; color: var(--gold-hi); }
 .track .now { position: absolute; top: 44px; font-family: var(--mono); font-size: 17px; letter-spacing: .12em; color: var(--gold-hi); transform: translateX(-50%); }
 .c02-b-left { left: 170px; top: 230px; width: 760px; }
 .fte { display: flex; align-items: flex-end; gap: 28px; }
-.fte .n { font-family: var(--serif); font-size: 470px; line-height: .74; background: linear-gradient(180deg, var(--gold-lt), var(--gold) 70%, #9a6f08); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fte .n { font-family: var(--serif); font-size: 470px; line-height: .74; padding-top: .22em; margin-top: -.22em; background: linear-gradient(180deg, var(--gold-lt), var(--gold) 70%, #9a6f08); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .fte .u { font-family: var(--mono); font-size: 56px; letter-spacing: .1em; color: var(--gold-hi); padding-bottom: 18px; }
 .fte-text { font-size: 36px; line-height: 1.32; color: var(--ink); margin-top: 46px; max-width: 640px; font-weight: 500; }
 .c02-stats { left: 1080px; top: 220px; width: 680px; }
@@ -134,7 +134,7 @@ em { font-style: italic; color: var(--gold-hi); }
 
 /* 8 · Certificaciones */
 .cert-count { left: 0; right: 0; top: 560px; display: flex; justify-content: center; align-items: baseline; gap: 30px; }
-.cert-count .n { font-family: var(--serif); font-size: 300px; line-height: .8; min-width: 330px; text-align: right; background: linear-gradient(180deg, var(--gold-lt), var(--gold) 75%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cert-count .n { font-family: var(--serif); font-size: 300px; line-height: .8; padding-top: .2em; margin-top: -.2em; min-width: 330px; text-align: right; background: linear-gradient(180deg, var(--gold-lt), var(--gold) 75%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .cert-count .u { font-family: var(--serif); font-style: italic; font-size: 110px; color: var(--ink); }
 .cert-ai { left: 0; right: 0; top: 840px; text-align: center; font-family: var(--mono); font-size: 24px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold-hi); }
 .cert-legend { left: 0; right: 0; top: 910px; display: flex; justify-content: center; gap: 40px; font-family: var(--mono); font-size: 17px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
