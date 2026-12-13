@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>El valle del dato — Daniel Navarro Delgado en 3D</title>
-  <meta name="description" content="Mi trayectoria profesional convertida en un paisaje 3D que se explora con la cámara: del dato de origen a la decisión, proyectos, trayectoria, formación y certificaciones." />
+  <meta name="description" content="Mi trayectoria profesional convertida en un paisaje 3D que se explora: del dato de origen a la decisión, proyectos, trayectoria, formación y certificaciones." />
   <meta name="author" content="Daniel Navarro Delgado" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#0a0a0f" />
@@ -32,6 +32,7 @@
 <svg class="sr-only" aria-hidden="true" focusable="false">
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
 </svg>
 
 <!-- El valle: decorativo para los lectores de pantalla. Todo su contenido
@@ -48,6 +49,7 @@
   <nav class="w-actions" aria-label="Recorrido">
     <button type="button" class="w-btn" id="tourBtn">Recorrido</button>
     <button type="button" class="w-btn" id="placesBtn" aria-expanded="false" aria-controls="placesMenu">Lugares</button>
+    <button type="button" class="w-btn w-btn--night" id="nightBtn" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><span class="w-btn-label">Noche</span></button>
     <a class="w-btn" href="../en/explore/" hreflang="en" lang="en" data-folder aria-label="English version">EN</a>
   </nav>
 </header>
@@ -66,7 +68,7 @@
         <button type="button" class="w-btn w-btn--solid" id="startTour" disabled>Empezar el recorrido</button>
         <button type="button" class="w-btn" id="startFree" disabled>Explorar libremente</button>
       </div>
-      <p class="w-intro-meta">10 lugares · unos 3 minutos</p>
+      <p class="w-intro-meta" id="loader" role="status" data-label-engine="Cargando el motor 3D" data-label-build="Levantando el valle">10 lugares · unos 3 minutos</p>
     </div>
   </section>
 
@@ -112,8 +114,8 @@
   "ui": {
     "more": "Ver en la web",
     "of": "de",
-    "hintMouse": "Arrastra para mirar · WASD o flechas para moverte · Q / E para bajar y subir · Mayús para ir más rápido",
-    "hintTouch": "Arrastra para mirar · Pellizca para avanzar · Toca un lugar para ir"
+    "hintMouse": "Arrastra para mirar · Haz clic en un edificio para ir · WASD o flechas para moverte · Q / E para bajar y subir · Mayús para ir más rápido · N para la noche",
+    "hintTouch": "Arrastra para mirar · Pellizca para avanzar · Toca un edificio o una etiqueta para ir"
   },
   "places": [
     {
@@ -283,7 +285,7 @@
   ]
 }
 </script>
-<script src="../assets/vendor/three.min.js"></script>
-<script src="../assets/world.js"></script>
+<!-- Descarga el motor 3D con progreso y después carga world.js (ver assets/world-boot.js). -->
+<script src="../assets/world-boot.js" data-three="../assets/vendor/three.min.js" data-three-size="608081" data-world="../assets/world.js"></script>
 </body>
 </html>
