@@ -605,6 +605,32 @@ p, li, dd { text-wrap: pretty; }
 .hs-dash { animation: hs-flow 9s linear infinite; }
 @keyframes hs-flow { to { stroke-dashoffset: -32; } }
 
+/* De noche (tema oscuro): el mismo valle bajo la luna. El cielo nocturno
+   (.hs-night) se funde encima del atardecer, el sol se vuelve luna en el
+   mismo sitio, las crestas pasan a azul noche con borde plateado y el río
+   del dato sigue encendido. El cambio de tema lo anima con un fundido. */
+.hs-night { opacity: 0; transition: opacity 1.2s var(--ease); }
+.hs-sun, .hero-scene [class^="hs-r"] { transition: fill 1.2s var(--ease), stroke 1.2s var(--ease); }
+.hs-shoot { opacity: 0; stroke-dasharray: 40 400; }
+[data-theme="dark"] .hs-night { opacity: 1; }
+[data-theme="dark"] .hs-sun { fill: #e9edf7; }
+[data-theme="dark"] .hs-r1 { fill: #262e4c; stroke: #d3dcf7; stroke-opacity: 0.6; }
+[data-theme="dark"] .hs-r2 { fill: #1a2039; stroke: #d3dcf7; stroke-opacity: 0.4; }
+[data-theme="dark"] .hs-r3 { fill: #11152a; stroke: #d3dcf7; stroke-opacity: 0.28; }
+[data-theme="dark"] .hs-r4 { fill: #0b0d1c; stroke: #d3dcf7; stroke-opacity: 0.18; }
+[data-theme="dark"] .hs-tw circle { animation: hs-tw 3.2s ease-in-out infinite alternate; }
+.hs-tw circle:nth-child(3n+1) { animation-delay: -1.1s; animation-duration: 4.1s; }
+.hs-tw circle:nth-child(3n+2) { animation-delay: -2.3s; animation-duration: 2.7s; }
+@keyframes hs-tw { from { opacity: 1; } to { opacity: 0.25; } }
+/* Una estrella fugaz de vez en cuando (cada 17 s, dura menos de un segundo). */
+[data-theme="dark"] .hs-shoot { animation: hs-shoot 17s 4s linear infinite; }
+@keyframes hs-shoot {
+  0% { opacity: 0; stroke-dashoffset: 40; }
+  1% { opacity: 1; }
+  5% { opacity: 0; stroke-dashoffset: -150; }
+  100% { opacity: 0; stroke-dashoffset: -150; }
+}
+
 .hero-inner {
   position: relative;
   z-index: 1;
@@ -2305,6 +2331,74 @@ p, li, dd { text-wrap: pretty; }
 }
 
 /* =========================================================
+   13b. GRÁFICOS QUE SE DIBUJAN AL APARECER
+   Cuando un bloque .reveal recibe .visible (al entrar en pantalla), sus
+   gráficos se construyen una sola vez, contando lo mismo que el texto:
+   el flujo se recorre del origen a la decisión, los nueve dominios se
+   encienden desde el primero, las barras del caso 02 bajan de 100 a su
+   cifra y la escalera sube peldaño a peldaño. Sin JS nunca llega
+   .visible y se ven ya completos; con movimiento reducido, la regla
+   global los deja directamente en su estado final.
+   ========================================================= */
+@keyframes draw-right { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes draw-down  { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes draw-up    { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes pop        { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes rise       { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes light-up   { from { filter: saturate(0) brightness(0.32); } to { filter: none; } }
+@keyframes from-full  { from { width: 100%; } }
+
+/* Del dato de origen a la decisión: el riel se dibuja y cada etapa se enciende al llegar */
+.flow-block.visible .flow::before { animation: draw-right 1.5s var(--ease) 0.25s both; }
+.flow-block.visible .flow-step::after { animation: pop 0.45s var(--ease) both; }
+.flow-block.visible .flow-step:nth-child(1)::after { animation-delay: 0.2s; }
+.flow-block.visible .flow-step:nth-child(2)::after { animation-delay: 0.6s; }
+.flow-block.visible .flow-step:nth-child(3)::after { animation-delay: 1s; }
+.flow-block.visible .flow-step:nth-child(4)::after { animation-delay: 1.4s; }
+
+/* Caso 01: del primer dominio a nueve; después, las tres palancas y la escala de madurez */
+.case-vis.visible .vis-domains li:not(:first-child) { animation: light-up 0.5s var(--ease) both; }
+.case-vis.visible .vis-domains li:nth-child(2) { animation-delay: 0.45s; }
+.case-vis.visible .vis-domains li:nth-child(3) { animation-delay: 0.55s; }
+.case-vis.visible .vis-domains li:nth-child(4) { animation-delay: 0.65s; }
+.case-vis.visible .vis-domains li:nth-child(5) { animation-delay: 0.75s; }
+.case-vis.visible .vis-domains li:nth-child(6) { animation-delay: 0.85s; }
+.case-vis.visible .vis-domains li:nth-child(7) { animation-delay: 0.95s; }
+.case-vis.visible .vis-domains li:nth-child(8) { animation-delay: 1.05s; }
+.case-vis.visible .vis-domains li:nth-child(9) { animation-delay: 1.15s; }
+.case-vis.visible .vis-levers li { animation: rise 0.5s var(--ease) both; }
+.case-vis.visible .vis-levers li:nth-child(1) { animation-delay: 1.3s; }
+.case-vis.visible .vis-levers li:nth-child(2) { animation-delay: 1.4s; }
+.case-vis.visible .vis-levers li:nth-child(3) { animation-delay: 1.5s; }
+.case-vis.visible .vis-levels li { animation: draw-up 0.5s var(--ease) both; }
+.case-vis.visible .vis-levels li:nth-child(1) { animation-delay: 1.6s; }
+.case-vis.visible .vis-levels li:nth-child(2) { animation-delay: 1.7s; }
+.case-vis.visible .vis-levels li:nth-child(3) { animation-delay: 1.8s; }
+.case-vis.visible .vis-levels li:nth-child(4) { animation-delay: 1.9s; }
+.case-vis.visible .vis-levels li:nth-child(5) { animation-delay: 2s; }
+
+/* Caso 02: cada barra parte de 100 (antes) y baja hasta su cifra; luego, los resultados */
+.case-vis.visible .vis-before { animation: draw-right 0.7s var(--ease) 0.3s both; }
+.case-vis.visible .vis-after { animation: from-full 1.3s var(--ease) 0.9s both; }
+.case-vis.visible .vis-bar + .vis-bar .vis-after { animation-delay: 1.15s; }
+.case-vis.visible .vis-kpis > div { animation: rise 0.5s var(--ease) both; }
+.case-vis.visible .vis-kpis > div:nth-child(1) { animation-delay: 1.9s; }
+.case-vis.visible .vis-kpis > div:nth-child(2) { animation-delay: 2s; }
+.case-vis.visible .vis-kpis > div:nth-child(3) { animation-delay: 2.1s; }
+.case-vis.visible .vis-kpis > div:nth-child(4) { animation-delay: 2.2s; }
+
+/* Trayectoria: la escalera sube peldaño a peldaño */
+.steps.visible .steps-bars li { animation: draw-up 0.7s var(--ease) both; }
+.steps.visible .steps-bars li:nth-child(2) { animation-delay: 0.25s; }
+.steps.visible .steps-bars li:nth-child(3) { animation-delay: 0.5s; }
+.steps.visible .steps-bars li:nth-child(4) { animation-delay: 0.75s; }
+
+@media (max-width: 720px) {
+  .flow-block.visible .flow::before { animation-name: draw-down; }
+  .steps.visible .steps-bars li { animation-name: draw-right; }
+}
+
+/* =========================================================
    14. MOVIMIENTO REDUCIDO
    Se apagan animaciones y transiciones, pero ningún contenido
    depende del movimiento para poder leerse.
@@ -2312,11 +2406,13 @@ p, li, dd { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .hs-flow, .hs-dash, .hero-status b { animation: none; }
+  .hs-flow, .hs-dash, .hero-status b,
+  [data-theme="dark"] .hs-tw circle, [data-theme="dark"] .hs-shoot { animation: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
   }
   /* ::details-content no es ::before ni ::after: la regla de arriba no
      la alcanza. */
