@@ -32,7 +32,7 @@ Features:
 - Light and dark themes with no flash on reload, following the system preference until the visitor chooses
 - Filterable certification index whose counts are derived from the DOM
 - A 15-second showreel (original animation and music) that opens from the hero portrait in an accessible modal and only downloads when played
-- An explorable 3D world, "The valley of data", in both languages: a sunset valley where each structure is a real part of my work, with a guided tour, free exploration and a text fallback
+- An explorable 3D world, "The valley of data", in both languages: a sunset valley where each structure is a real part of my work, with a guided tour, free exploration and a text fallback. A Night button (or the N key) turns the sunset into a starry night lit by lanterns and the river of light; by default the valley follows the visitor's clock (night from 21:00 to 07:00). Clicking or tapping a building flies the camera there
 - Full keyboard navigation, visible focus states and AA contrast in both themes
 - Scroll-based reveals that respect `prefers-reduced-motion`
 - Readable print stylesheet
@@ -66,7 +66,7 @@ danielnavarro1600.github.io/
 │   ├── site.css          (all styles, shared by both pages)
 │   ├── site.js           (all interactivity, shared by both pages)
 │   ├── world.css         (3D world interface)
-│   ├── world.js          (3D world: landscape, places, camera and tour)
+│   ├── world.js          (3D world: landscape, places, camera, tour, light and day/night)
 │   ├── world-boot.js     (3D world: downloads the engine with progress, then world.js)
 │   └── vendor/
 │       ├── three.min.js  (Three.js r149)

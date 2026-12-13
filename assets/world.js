@@ -36,10 +36,17 @@
   document.querySelectorAll('a[data-folder]').forEach(a => a.setAttribute('href', localHref(a.getAttribute('href'))));
 
   // ---- SIN 3D ----
+  // Además de saber si hay WebGL, mira si la tarjeta puede pintar en coma
+  // flotante (WebGL2 + EXT_color_buffer_float): es lo que necesita el
+  // revelado de la imagen (resplandor y tono de cine). Si no, se dibuja directo.
+  let HDR = false;
   function hasWebGL() {
     try {
       const c = document.createElement('canvas');
-      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+      if (!window.WebGLRenderingContext) return false;
+      const gl2 = c.getContext('webgl2');
+      if (gl2) { HDR = !!gl2.getExtension('EXT_color_buffer_float'); const l = gl2.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return true; }
+      return !!c.getContext('webgl');
     } catch (e) { return false; }
   }
   if (!window.THREE || !hasWebGL()) {
@@ -56,30 +63,60 @@
 
   // Sol bajo, al suroeste: luz dorada rasante y siluetas a contraluz.
   const SUN_DIR = new T.Vector3(-0.62, 0.2, 0.76).normalize();
+  // La luna sale al nordeste, a media altura: se ve desde casi todo el valle.
+  const MOON_DIR = new T.Vector3(0.5, 0.36, -0.79).normalize();
 
-  // Colores del cielo del atardecer (sRGB, como en la web).
-  const SKY = {
-    zenith: new T.Color(0x07070f), upper: new T.Color(0x2a2140),
-    toward: new T.Color(0xeea468), away: new T.Color(0x86708a), sun: new T.Color(0xffd79a),
+  // ---- HORA DEL DÍA ----
+  // Dos paletas, atardecer (0) y noche (1). Todo lo que cambia con la hora se
+  // mezcla entre las dos con un solo número, `night`. Colores en sRGB.
+  const PAL = {
+    day: {
+      zenith: 0x06060e, upper: 0x251a33, toward: 0xf4a556, away: 0x6e5a74, sun: 0xffd08a,
+      light: 0xffcf92, lightI: 3.3, hemiSky: 0x8f96cc, hemiGround: 0x4a3828, hemiI: 0.85,
+      fog: 0.0022, fogK: 0.5, fogGlow: 0.28, exposure: 1.04, bloom: 0.5,
+    },
+    night: {
+      zenith: 0x02030a, upper: 0x0b1229, toward: 0x3a2418, away: 0x18233f, sun: 0x4a2c18,
+      light: 0xb2bfe4, lightI: 1.35, hemiSky: 0x3a4772, hemiGround: 0x14100e, hemiI: 1.0,
+      fog: 0.0019, fogK: 0.6, fogGlow: 0.4, exposure: 1.45, bloom: 0.9,
+    },
   };
+  // Los mismos valores, ya convertidos (Color lineal o número) para mezclar.
+  const PALC = {};
+  ['day', 'night'].forEach((k) => {
+    PALC[k] = {};
+    Object.entries(PAL[k]).forEach(([n, v]) => { PALC[k][n] = Number.isInteger(v) && v > 255 ? new T.Color(v) : v; });
+  });
+
   // La bruma del horizonte, en GLSL: la usan el cielo y la niebla, así un
   // objeto lejano se funde exactamente con el cielo que tiene detrás y el
-  // borde del mundo no se ve nunca. Ámbar hacia el sol, violeta al lado contrario.
-  const glv = (v) => 'vec3(' + [v.x ?? v.r, v.y ?? v.g, v.z ?? v.b].map((n) => n.toFixed(5)).join(', ') + ')';
-  // La niebla usa la bruma más oscura (FOG_K) y con menos resplandor del sol
-  // (FOG_GLOW), para que a contraluz el valle no se vea lavado.
-  const FOG_K = '0.5', FOG_GLOW = '0.25';
+  // borde del mundo no se ve nunca. Ámbar hacia el sol, violeta al lado
+  // contrario. Sus colores son uniformes compartidos por todos los
+  // materiales (ENV), así el ciclo día/noche los cambia a la vez en todo.
+  const ENV = {
+    uSunDir: { value: SUN_DIR.clone() },
+    uHzAway: { value: new T.Color() }, uHzToward: { value: new T.Color() }, uHzSun: { value: new T.Color() },
+    // La niebla usa la bruma más oscura (uFogK) y con menos resplandor del sol
+    // (uFogGlow), para que a contraluz el valle no se vea lavado.
+    uFogK: { value: 0.5 }, uFogGlow: { value: 0.25 },
+  };
   const HAZE_GLSL = `
+    uniform vec3 uSunDir, uHzAway, uHzToward, uHzSun;
+    uniform float uFogK, uFogGlow;
     vec3 hazeBase(vec3 d) {
-      vec2 hd = normalize(d.xz + 0.0001), hs = normalize(${glv(SUN_DIR)}.xz);
-      return mix(${glv(SKY.away)}, ${glv(SKY.toward)}, pow(max(dot(hd, hs) * 0.5 + 0.5, 0.0), 2.2));
+      vec2 hd = normalize(d.xz + 0.0001), hs = normalize(uSunDir.xz);
+      return mix(uHzAway, uHzToward, pow(max(dot(hd, hs) * 0.5 + 0.5, 0.0), 2.2));
     }
     vec3 hazeGlow(vec3 d) {
-      float s = max(dot(d, ${glv(SUN_DIR)}), 0.0);
-      return ${glv(SKY.sun)} * (pow(s, 5.0) * 0.5 + pow(s, 48.0) * 0.8 * smoothstep(-0.2, 0.08, d.y));
+      float s = max(dot(d, uSunDir), 0.0);
+      return uHzSun * (pow(s, 5.0) * 0.5 + pow(s, 48.0) * 0.8 * smoothstep(-0.2, 0.08, d.y));
     }
     vec3 worldHaze(vec3 d) { return hazeBase(d) + hazeGlow(d); }
-    vec3 fogHaze(vec3 d) { return hazeBase(d) * ${FOG_K} + hazeGlow(d) * ${FOG_GLOW}; }`;
+    vec3 fogHaze(vec3 d) { return hazeBase(d) * uFogK + hazeGlow(d) * uFogGlow; }`;
+  // Todos los materiales reciben esos uniformes (el mismo objeto, así que
+  // basta con cambiar su valor una vez).
+  const withEnv = (sh) => { Object.assign(sh.uniforms, ENV); };
+  T.Material.prototype.onBeforeCompile = withEnv;
 
   // Niebla atmosférica: más densa en el fondo del valle que en las cumbres, y
   // del color de la bruma en esa dirección. Se mezcla antes del ajuste de tono,
@@ -222,23 +259,25 @@
   //  ESCENA, CÁMARA Y LUZ
   // =========================================================
   const canvas = $('world');
-  const renderer = new T.WebGLRenderer({ canvas, antialias: !LITE, powerPreference: 'high-performance', preserveDrawingBuffer: CAPTURE });
+  // Con revelado (HDR) el antialiasing lo hace el búfer intermedio, no el lienzo.
+  const renderer = new T.WebGLRenderer({ canvas, antialias: !LITE && !HDR, powerPreference: 'high-performance', preserveDrawingBuffer: CAPTURE });
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.22;
   const SHADOWS = !LITE;
   renderer.shadowMap.enabled = SHADOWS;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
-  let pixelRatio = Math.min(window.devicePixelRatio || 1, LITE ? 1.25 : 1.75);
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, LITE ? 1.25 : HDR ? 1.5 : 1.75);
   renderer.setPixelRatio(pixelRatio);
 
   const scene = new T.Scene();
   // Solo cuenta la densidad: el color lo pone worldHaze().
-  scene.fog = new T.FogExp2(SKY.away, 0.0023);
+  scene.fog = new T.FogExp2(0x000000, 0.0023);
   const camera = new T.PerspectiveCamera(55, 1, 0.5, 4000);
 
+  // El sol del atardecer y, de noche, la luna: la misma luz, que cambia de
+  // dirección, color e intensidad con la hora.
   const sun = new T.DirectionalLight(0xffc98c, 3.1);
-  sun.position.copy(SUN_DIR).multiplyScalar(600).add(V(0, 0, 40));
   sun.target.position.set(0, 0, 40);
   scene.add(sun, sun.target);
   if (SHADOWS) {
@@ -249,13 +288,22 @@
     sun.shadow.bias = -0.0008;
     sun.shadow.normalBias = 1.6;
   }
-  scene.add(new T.HemisphereLight(0x9097cc, 0x4a3626, 0.9));
+  const hemi = new T.HemisphereLight(0x9097cc, 0x4a3626, 0.9);
+  scene.add(hemi);
 
   // ---- CIELO ----
+  // Atardecer y noche en un solo shader: bruma, sol, estrellas que titilan,
+  // la Vía Láctea, la luna y, de vez en cuando, una estrella fugaz.
+  const SKYU = {
+    uNight: { value: 0 }, uTime: { value: 0 }, uMeteor: { value: 1 },
+    uZenith: { value: new T.Color() }, uUpper: { value: new T.Color() },
+    uMoonDir: { value: MOON_DIR.clone() },
+  };
   const skyMat = new T.ShaderMaterial({
     side: T.BackSide,
     depthWrite: false,
     fog: false,
+    uniforms: Object.assign({}, SKYU, ENV),
     vertexShader: `
       varying vec3 vDir;
       void main() {
@@ -265,8 +313,29 @@
       }`,
     fragmentShader: `
       varying vec3 vDir;
+      uniform float uNight, uTime, uMeteor;
+      uniform vec3 uZenith, uUpper, uMoonDir;
       ${HAZE_GLSL}
-      float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      float h13(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+      vec3 h33(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+      float vnoise(vec3 p) {
+        vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(h13(i), h13(i + vec3(1, 0, 0)), f.x), mix(h13(i + vec3(0, 1, 0)), h13(i + vec3(1, 1, 0)), f.x), f.y),
+                   mix(mix(h13(i + vec3(0, 0, 1)), h13(i + vec3(1, 0, 1)), f.x), mix(h13(i + vec3(0, 1, 1)), h13(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+      }
+      float fbm3(vec3 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * vnoise(p); p *= 2.07; a *= 0.5; } return s; }
+      // Una estrella por celda, en un punto al azar de la celda; brillo y
+      // color al azar, y un titileo lento.
+      vec3 starLayer(vec3 d, float scale, float keep) {
+        vec3 p = d * scale, c = floor(p), f = fract(p);
+        float h = h13(c);
+        if (h > keep) return vec3(0.0);
+        vec3 o = h33(c) * 0.7 + 0.15;
+        float r = length(f - o);
+        float tw = 0.7 + 0.3 * sin(uTime * (0.8 + h * 3.0) + h * 91.0);
+        float b = exp(-r * r * 60.0) * (0.25 + pow(h / keep, 3.0) * 2.5) * tw;
+        return mix(vec3(1.0, 0.82, 0.62), vec3(0.78, 0.86, 1.0), h33(c + 7.0).x) * b;
+      }
       void main() {
         vec3 d = normalize(vDir);
         float e = d.y;
@@ -274,31 +343,47 @@
         // Bajo el horizonte, la misma bruma que la niebla; hacia arriba, de la
         // bruma al violeta y al azul noche.
         vec3 col = mix(fogHaze(d), haze, smoothstep(-0.06, 0.01, e));
-        col = mix(col, ${glv(SKY.upper)} + max(haze - ${glv(SKY.away)}, 0.0) * 0.5, smoothstep(-0.02, 0.3, e));
-        col = mix(col, ${glv(SKY.zenith)}, smoothstep(0.28, 0.9, e));
-        float s = max(dot(d, ${glv(SUN_DIR)}), 0.0);
-        col += ${glv(SKY.sun)} * smoothstep(0.99955, 0.9998, s) * 3.0;
-        float st = hash(floor(d * 420.0));
-        col += vec3(1.0, 0.94, 0.82) * step(0.9978, st) * smoothstep(0.3, 0.75, e) * 0.9;
+        col = mix(col, uUpper + max(haze - uHzAway, 0.0) * 0.5, smoothstep(-0.02, 0.3, e));
+        col = mix(col, uZenith, smoothstep(0.28, 0.9, e));
+        // El disco del sol, que se pone
+        float s = max(dot(d, uSunDir), 0.0);
+        col += vec3(1.0, 0.8, 0.5) * smoothstep(0.99955, 0.9998, s) * 6.0 * (1.0 - uNight);
+        float up = smoothstep(-0.02, 0.22, e);
+        // La Vía Láctea: una banda de polvo luminoso, con vetas oscuras
+        vec3 mwN = normalize(vec3(0.62, 0.34, 0.7));
+        float band = exp(-pow(dot(d, mwN) / 0.2, 2.0));
+        float dust = fbm3(d * 5.0) * 0.7 + fbm3(d * 13.0) * 0.3;
+        float lanes = smoothstep(0.42, 0.62, fbm3(d * 9.0 + 3.0));
+        vec3 milky = vec3(0.66, 0.6, 0.7) * band * pow(dust, 1.6) * (1.0 - lanes * 0.8) * 0.2;
+        // Estrellas: pocas y altas al atardecer; de noche, todo el cielo
+        float sv = mix(smoothstep(0.35, 0.85, e) * 0.35, up, uNight);
+        vec3 st = starLayer(d, 260.0, 0.11 + band * 0.2) + starLayer(d, 520.0, 0.04 + band * 0.4) * 0.6 + starLayer(d, 900.0, band * 0.5) * 0.45;
+        col += st * sv + milky * uNight * up;
+        // La luna, con su halo y sus mares
+        float m = dot(d, uMoonDir);
+        float disc = smoothstep(0.99935, 0.99952, m);
+        vec3 mp = (d - uMoonDir) * 60.0;
+        float maria = 0.78 + 0.22 * smoothstep(0.35, 0.65, fbm3(mp * 1.5 + 2.0));
+        col += uNight * (vec3(1.0, 0.96, 0.88) * disc * maria * 4.0 + vec3(0.55, 0.62, 0.85) * (pow(max(m, 0.0), 900.0) * 0.5 + pow(max(m, 0.0), 40.0) * 0.06));
+        // Estrella fugaz: una cada 9 s, en un punto alto y al azar del cielo
+        float slot = floor(uTime / 9.0), lt = fract(uTime / 9.0) * 9.0;
+        vec3 rs = h33(vec3(slot, 3.1, 7.7));
+        vec3 s0 = normalize(vec3(rs.x * 2.0 - 1.0, 0.45 + rs.y * 0.4, rs.z * 2.0 - 1.0));
+        vec3 tv = normalize(cross(s0, vec3(rs.y - 0.5, 1.0, rs.x - 0.5)));
+        float along = dot(d - s0, tv), side = dot(d, cross(s0, tv));
+        float head = lt * 0.5, tail = 0.16;
+        float streak = smoothstep(0.0025, 0.0, abs(side)) * smoothstep(head - tail, head, along) * step(along, head) * step(0.0, along)
+                     * step(lt, 0.7) * (1.0 - lt / 0.7) * step(0.0, dot(d, s0));
+        col += vec3(1.0, 0.9, 0.75) * streak * 3.0 * uNight * up * uMeteor;
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
       }`,
   });
-  const sky = new T.Mesh(new T.SphereGeometry(3000, 48, 24), skyMat);
+  const sky = new T.Mesh(new T.SphereGeometry(3000, 64, 32), skyMat);
   sky.renderOrder = -1;
   sky.frustumCulled = false;
   scene.add(sky);
-
-  // El mismo cielo ilumina y se refleja en los materiales (sin él, el oro
-  // metálico se vería negro).
-  (function () {
-    const envScene = new T.Scene();
-    envScene.add(new T.Mesh(new T.SphereGeometry(100, 48, 24), skyMat));
-    const pmrem = new T.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(envScene, 0.03, 0.1, 500).texture;
-    pmrem.dispose();
-  })();
 
   // ---- MATERIALES ----
   const std = (o) => new T.MeshStandardMaterial(o);
@@ -309,9 +394,48 @@
     stoneDark: std({ color: 0x2d2824, roughness: 0.9, envMapIntensity: 0.6 }),
     gold: std({ color: 0xd4a017, metalness: 1, roughness: 0.3, envMapIntensity: 1.5 }),
     copper: std({ color: 0xb8683c, metalness: 1, roughness: 0.34, envMapIntensity: 1.3 }),
+    // Lo que emite luz va por encima de 1: así el revelado le da resplandor.
     glow: new T.MeshBasicMaterial({ color: 0xffe0a0, toneMapped: false }),
-    glowSoft: new T.MeshBasicMaterial({ color: 0xffc766, toneMapped: false, transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false }),
+    // Farolillos: apagados al atardecer, encendidos de noche.
+    lamp: new T.MeshBasicMaterial({ color: 0xffc070, toneMapped: false }),
   };
+  const GLOW_C = new T.Color(0xffe0a0), LAMP_C = new T.Color(0xffb35c);
+
+  // Lo que cambia con la hora, además del cielo y la luz: funciones (night).
+  const nightly = [];
+  const onNight = (f) => nightly.push(f);
+  onNight((n) => {
+    MAT.glow.color.copy(GLOW_C).multiplyScalar(HDR ? lerp(1.6, 3.2, n) : 1);
+    const on = sstep(0.3, 0.75, n); // se encienden cuando el sol ya se ha puesto
+    MAT.lamp.color.copy(LAMP_C).multiplyScalar(HDR ? lerp(0.25, 4.5, on) : lerp(0.3, 1, on));
+  });
+
+  // Haz de luz suave (el del faro y el del cubo): se desvanece hacia su
+  // extremo y hacia los bordes, como un haz a través de la bruma.
+  function beamMat(color, opacity, toward) {
+    const u = { uColor: { value: new T.Color(color) }, uOpacity: { value: opacity }, uToward: { value: toward ? 1 : 0 } };
+    const m = new T.ShaderMaterial({
+      uniforms: u, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false,
+      vertexShader: `
+        varying vec2 vUv; varying vec3 vN, vV;
+        void main() {
+          vUv = uv;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `
+        uniform vec3 uColor; uniform float uOpacity, uToward;
+        varying vec2 vUv; varying vec3 vN, vV;
+        void main() {
+          float along = mix(1.0 - vUv.y, vUv.y, uToward);
+          float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.6);
+          gl_FragColor = vec4(uColor * uOpacity * edge * pow(along, 1.8), 1.0);
+        }`,
+    });
+    m.userData.u = u;
+    return m;
+  }
 
   // Brillo falso ("bloom") con sprites aditivos: barato y muy eficaz.
   const glowTex = (function () {
@@ -325,11 +449,22 @@
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
     const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t;
   })();
+  // De noche, los halos brillan más.
   function glow(parent, x, y, z, size, color, opacity) {
-    const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: opacity ?? 0.8, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    const base = opacity ?? 0.8;
+    const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: base, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }));
     s.position.set(x, y, z); s.scale.setScalar(size);
     parent.add(s);
+    onNight((n) => { s.material.opacity = Math.min(1, base * lerp(0.85, 1.35, n)); });
     return s;
+  }
+  // Farolillos: muchas luces pequeñas en una sola llamada de dibujo.
+  const LAMP_GEO = new T.SphereGeometry(0.55, 8, 6);
+  function lamps(parent, pts, size) {
+    const s = size || 1;
+    const im = instanced(parent, LAMP_GEO, MAT.lamp, pts.map((p) => ({ p, s: [s, s, s] })));
+    im.castShadow = im.receiveShadow = false;
+    return im;
   }
 
   const UNIT = new T.BoxGeometry(1, 1, 1);
@@ -373,6 +508,11 @@
   // =========================================================
   //  PAISAJE
   // =========================================================
+  let terrainGeo = null;
+  const GROUND = {
+    uRiverCol: { value: new T.Color(0xffa63d) }, uPlaceCol: { value: new T.Color(0xffbf6a) },
+    uRiverK: { value: 0 }, uPlaceK: { value: 0 },
+  };
   (function buildTerrain() {
     const SIZE = 1700, SEG = LITE ? 220 : 300;
     const geo = new T.PlaneGeometry(SIZE, SIZE, SEG, SEG);
@@ -401,12 +541,54 @@
       colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
     }
     geo.setAttribute('color', new T.BufferAttribute(colors, 3));
+    // Luz que el río y los lugares proyectan sobre el suelo (se calcula
+    // cuando existen: ver paintGround). x: el río; y: los lugares.
+    geo.setAttribute('aGlow', new T.BufferAttribute(new Float32Array(pos.count * 2), 2));
     const m = new T.Mesh(geo, MAT.terrain);
     m.receiveShadow = SHADOWS;
     scene.add(m);
+    terrainGeo = geo;
   })();
+  MAT.terrain.onBeforeCompile = (sh) => {
+    withEnv(sh);
+    Object.assign(sh.uniforms, GROUND);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec2 aGlow;\nvarying vec2 vGlow;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vGlow;\nuniform vec3 uRiverCol, uPlaceCol;\nuniform float uRiverK, uPlaceK;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uRiverCol * vGlow.x * uRiverK + uPlaceCol * vGlow.y * uPlaceK;');
+  };
+  onNight((n) => { GROUND.uRiverK.value = lerp(0.05, 0.8, n); GROUND.uPlaceK.value = lerp(0, 0.22, n); });
+
+  // Pinta en el suelo la luz de cada fuente: el río de luz (puntos de su
+  // curva, con su altura) y los lugares (centro, radio).
+  function paintGround(riverPts, places) {
+    const pos = terrainGeo.attributes.position, g = terrainGeo.attributes.aGlow;
+    let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+    riverPts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z); });
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      let r = 0, pl = 0;
+      if (x > minX - 70 && x < maxX + 70 && z > minZ - 70 && z < maxZ + 70) {
+        for (const p of riverPts) {
+          const dx = x - p.x, dz = z - p.z, d2 = dx * dx + dz * dz;
+          if (d2 > 4900) continue;
+          const dy = Math.max(p.y - y, 0);
+          r = Math.max(r, Math.exp(-Math.sqrt(d2) / 9) * Math.exp(-dy / 18));
+        }
+      }
+      for (const p of places) {
+        const d = Math.hypot(x - p.x, z - p.z);
+        if (d < p.r * 2.2) pl = Math.max(pl, Math.exp(-Math.pow(d / p.r, 2) * 2.2));
+      }
+      g.setXY(i, r, pl);
+    }
+    g.needsUpdate = true;
+  }
 
   // Agua: un solo plano; aparece allí donde el terreno queda por debajo.
+  const WATER_Y = -0.3, WATER = { mesh: null, u: null };
   (function buildWater() {
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const g = c.getContext('2d'), img = g.createImageData(256, 256);
@@ -429,16 +611,44 @@
     g.putImageData(img, 0, 0);
     const nt = new T.CanvasTexture(c);
     nt.wrapS = nt.wrapT = T.RepeatWrapping; nt.repeat.set(260, 260);
-    const mat = std({ color: 0x10202a, metalness: 0.65, roughness: 0.22, normalMap: nt, normalScale: new T.Vector2(0.35, 0.35), envMapIntensity: 1.15 });
+    const mat = std({ color: 0x0c1922, metalness: 0.6, roughness: 0.2, normalMap: nt, normalScale: new T.Vector2(0.35, 0.35), envMapIntensity: 1.1 });
     const water = new T.Mesh(new T.PlaneGeometry(7000, 7000), mat);
-    water.rotation.x = -Math.PI / 2; water.position.y = -0.3;
+    water.rotation.x = -Math.PI / 2; water.position.y = WATER_Y;
     water.receiveShadow = SHADOWS;
     scene.add(water);
-    animated.push((t) => { nt.offset.set(t * 0.004, t * 0.0025); });
+    WATER.mesh = water;
+    // Dos capas de ondas que se cruzan (sin franjas que se repitan) y, si hay
+    // espejo, el reflejo real del valle, ondulado por esas mismas ondas.
+    const u = { uFlow: { value: new T.Vector4() }, tRefl: { value: null }, uReflMat: { value: new T.Matrix4() }, uReflK: { value: 0 } };
+    WATER.u = u;
+    mat.onBeforeCompile = (sh) => {
+      withEnv(sh);
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform mat4 uReflMat;\nvarying vec4 vRefl;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvRefl = uReflMat * modelMatrix * vec4(transformed, 1.0);');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec4 uFlow;\nuniform sampler2D tRefl;\nuniform float uReflK;\nvarying vec4 vRefl;')
+        .replace('#include <normal_fragment_maps>', `
+          vec3 mapN = (texture2D(normalMap, vUv + uFlow.xy).xyz * 2.0 - 1.0) + (texture2D(normalMap, vUv * 0.37 + uFlow.zw).xyz * 2.0 - 1.0);
+          mapN.xy *= normalScale;
+          mapN = normalize(mapN);
+          normal = perturbNormal2Arb(-vViewPosition, normal, mapN, faceDirection);`)
+        .replace('#include <output_fragment>', `#include <output_fragment>
+          if (uReflK > 0.0) {
+            vec3 rv = normalize(vViewPosition);
+            float fres = 0.02 + 0.98 * pow(1.0 - clamp(dot(normal, rv), 0.0, 1.0), 5.0);
+            vec2 ruv = vRefl.xy / vRefl.w + mapN.xy * 0.035;
+            vec3 refl = texture2D(tRefl, ruv).rgb * vec3(0.86, 0.9, 0.95);
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, refl, clamp(uReflK * (0.18 + 0.82 * fres), 0.0, 1.0));
+          }`);
+    };
+    animated.push((t) => { u.uFlow.value.set(t * 0.004, t * 0.0025, -t * 0.0021, t * 0.0033); });
   })();
 
   // Bosques y rocas, repartidos con reglas: ni en el agua, ni en pendientes
   // fuertes, ni encima de ninguna construcción.
+  const TREE_PTS = []; // copas de árbol: de noche, las luciérnagas viven allí
   (function buildNature() {
     const canopy = [], trunks = [], rocks = [];
     const greens = [0x1f2a1c, 0x28331f, 0x303a24, 0x3a3f26];
@@ -474,6 +684,7 @@
       return Math.hypot(it.p[0] - (ax + ux * t), it.p[2] - (az + uz * t)) > 26;
     };
     const keep = canopy.map(clear);
+    canopy.forEach((c, i) => { if (keep[i] && i % 2 === 0) TREE_PTS.push(c.p); });
     instanced(scene, new T.ConeGeometry(1, 1, 6), std({ roughness: 0.9, flatShading: true, envMapIntensity: 0.5 }), canopy.filter((_, i) => keep[i]), true);
     instanced(scene, new T.CylinderGeometry(0.5, 0.7, 1, 5), std({ color: 0x3a2a1e, roughness: 0.95 }), trunks.filter((_, i) => keep[i]));
     instanced(scene, new T.IcosahedronGeometry(1, 0), std({ color: 0x7b6a56, roughness: 0.92, flatShading: true, envMapIntensity: 0.6 }), rocks.filter(clear));
@@ -482,7 +693,7 @@
   // Losas gigantes que flotan sobre el valle: el toque surrealista.
   (function buildFloaters() {
     // Sobre las cumbres, lejos de los lugares: se ven en la bruma, sin tapar nada.
-    const spots = [[-430, 250, -300], [430, 285, -330], [-540, 240, 60], [520, 265, 130], [-400, 300, 430], [330, 270, 560]];
+    const spots = [[-430, 250, -300], [520, 250, -250], [-540, 240, 60], [520, 265, 130], [-400, 300, 430], [330, 270, 560]];
     spots.forEach(([x, y, z], i) => {
       const g = new T.Group();
       g.position.set(x, y, z);
@@ -504,7 +715,53 @@
     const pts = new T.Points(geo, new T.PointsMaterial({ size: 1.1, map: glowTex, color: 0xffd08a, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }));
     pts.frustumCulled = false;
     scene.add(pts);
+    // De noche el polvo apenas se ve: su sitio lo ocupan las luciérnagas.
+    onNight((n) => { pts.material.opacity = lerp(0.55, 0.12, n); });
     return { N, R, base, geo, arr };
+  })();
+
+  // Luciérnagas: de noche, en los bosques y en las orillas. Todo su
+  // movimiento (deriva y parpadeo) se calcula en la tarjeta gráfica.
+  const FIRE = { uTime: { value: 0 }, uNight: { value: 0 }, uScale: { value: 300 } };
+  (function buildFireflies() {
+    const N = Math.min(TREE_PTS.length, LITE ? 700 : 1600);
+    const pos = new Float32Array(N * 3), seed = new Float32Array(N * 4);
+    for (let i = 0; i < N; i++) {
+      const p = TREE_PTS[Math.floor(rnd() * TREE_PTS.length)];
+      const a = rnd() * 6.28, r = rrange(3, 14), x = p[0] + Math.cos(a) * r, z = p[2] + Math.sin(a) * r;
+      pos.set([x, Math.max(height(x, z), 0) + rrange(1.5, 9), z], i * 3);
+      seed.set([rnd(), rnd(), rnd(), rnd()], i * 4);
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+    geo.setAttribute('aSeed', new T.BufferAttribute(seed, 4));
+    const mat = new T.ShaderMaterial({
+      uniforms: FIRE, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false,
+      vertexShader: `
+        attribute vec4 aSeed;
+        uniform float uTime, uNight, uScale;
+        varying float vA;
+        void main() {
+          float t = uTime * (0.25 + aSeed.x * 0.35);
+          vec3 p = position + vec3(sin(t + aSeed.y * 6.28) * 3.5, sin(t * 1.7 + aSeed.z * 6.28) * 1.4, cos(t * 0.8 + aSeed.w * 6.28) * 3.5);
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          float blink = smoothstep(0.35, 1.0, sin(uTime * (0.7 + aSeed.y * 1.6) + aSeed.x * 50.0) * 0.5 + 0.5);
+          vA = blink * uNight * smoothstep(520.0, 120.0, -mv.z);
+          gl_PointSize = max(uScale * (0.6 + aSeed.z * 0.8) / -mv.z, 1.5);
+        }`,
+      fragmentShader: `
+        varying float vA;
+        void main() {
+          float d = length(gl_PointCoord - 0.5);
+          float a = exp(-d * d * 28.0) + exp(-d * d * 6.0) * 0.25;
+          gl_FragColor = vec4(vec3(1.0, 0.72, 0.32) * a * vA * 3.5, 1.0);
+        }`,
+    });
+    const pts = new T.Points(geo, mat);
+    pts.frustumCulled = false;
+    scene.add(pts);
+    onNight((n) => { FIRE.uNight.value = sstep(0.5, 1, n); pts.visible = n > 0.5; });
   })();
 
   // =========================================================
@@ -551,6 +808,13 @@
       mesh(g, new T.ConeGeometry(4.2, 12, 4), MAT.gold, p.x + side.x, 94, p.z + side.z).rotation.y = ry + Math.PI / 4;
       glow(g, p.x + side.x, 100, p.z + side.z, 26, 0xffcf7a, 0.7);
     });
+    // Farolillos a lo largo del canal: de noche dibujan el acueducto
+    const aqL = [], wv = V(Math.cos(ry), 0, -Math.sin(ry)).multiplyScalar(3.6);
+    for (let i = 0; i <= 24; i++) {
+      const p = AQ_A.clone().lerp(AQ_B, i / 24);
+      aqL.push([p.x + wv.x, AQ_TOP + 3, p.z + wv.z], [p.x - wv.x, AQ_TOP + 3, p.z - wv.z]);
+    }
+    lamps(g, aqL, 0.8);
 
     // El cubo flotante: Oracle EPM Cloud (cubos, dimensiones, jerarquías)
     const cube = new T.Group(); cube.position.copy(CUBE); g.add(cube);
@@ -568,7 +832,7 @@
     instanced(cube, UNIT, MAT.glow, lit).castShadow = false;
     glow(cube, 0, 0, 0, 70, 0xffc466, 0.45);
     // Haz de luz entre el lago y el cubo
-    const beam = new T.Mesh(new T.CylinderGeometry(2.6, 5, CUBE.y - h, 20, 1, true), MAT.glowSoft);
+    const beam = new T.Mesh(new T.CylinderGeometry(2.6, 6, CUBE.y - h, 24, 1, true), beamMat(0xffc766, 1.4, true));
     beam.position.set(CUBE.x, (CUBE.y - h) / 2, CUBE.z);
     g.add(beam);
     animated.push((t) => { cube.rotation.y = t * 0.06; cube.position.y = CUBE.y + Math.sin(t * 0.4) * 1.5; });
@@ -613,13 +877,30 @@
       gg.fillStyle = gr; gg.fillRect(0, 0, 512, 8);
       const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(18, 1); t.encoding = T.sRGBEncoding; return t;
     })();
-    const core = new T.Mesh(new T.TubeGeometry(curve, 900, 0.75, 8, false), new T.MeshBasicMaterial({ map: flowTex, color: 0xffe2a8, toneMapped: false }));
-    const halo = new T.Mesh(new T.TubeGeometry(curve, 450, 2.4, 8, false), new T.MeshBasicMaterial({ color: 0xffb54a, transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    const coreMat = new T.MeshBasicMaterial({ map: flowTex, color: 0xffe2a8, toneMapped: false });
+    const haloMat = new T.MeshBasicMaterial({ color: 0xffb54a, transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const core = new T.Mesh(new T.TubeGeometry(curve, 900, 0.75, 8, false), coreMat);
+    const halo = new T.Mesh(new T.TubeGeometry(curve, 450, 2.4, 8, false), haloMat);
     g.add(core, halo);
+    // Más luz que nada en el valle: con el revelado, el río resplandece.
+    const CORE_C = new T.Color(0xffe2a8), HALO_C = new T.Color(0xffb54a);
+    onNight((n) => {
+      coreMat.color.copy(CORE_C).multiplyScalar(HDR ? lerp(2.6, 5, n) : 1);
+      haloMat.color.copy(HALO_C).multiplyScalar(HDR ? lerp(1.6, 2.6, n) : 1);
+      haloMat.opacity = lerp(0.24, 0.34, n);
+    });
+    // La luz del río cae sobre el suelo y las orillas
+    const rp = curve.getSpacedPoints(260);
+    paintGround(rp, PADS.map((p) => ({ x: p.x, z: p.z, r: p.r + 10 })).concat(
+      [196, 222, 248].map((z) => ({ x: riverX(z), z, r: 26 })),
+      [0.15, 0.5, 0.85].map((f) => { const a = V(STAIR_A[0], 0, STAIR_A[1]).lerp(V(STAIR_B[0], 0, STAIR_B[1]), f); return { x: a.x, z: a.z, r: 26 }; })));
     // Paquetes de datos que viajan por la corriente
     const NP = LITE ? 60 : 120, pg = new T.BufferGeometry(), parr = new Float32Array(NP * 3), phase = Array.from({ length: NP }, () => rnd());
     pg.setAttribute('position', new T.BufferAttribute(parr, 3));
-    const packets = new T.Points(pg, new T.PointsMaterial({ size: 5, map: glowTex, color: 0xfff0c8, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    const packetMat = new T.PointsMaterial({ size: 5, map: glowTex, color: 0xfff0c8, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const packets = new T.Points(pg, packetMat);
+    const PK_C = new T.Color(0xfff0c8);
+    onNight((n) => { packetMat.color.copy(PK_C).multiplyScalar(HDR ? lerp(2, 3.5, n) : 1); packetMat.size = lerp(5, 6.5, n); });
     packets.frustumCulled = false; g.add(packets);
     const tmp = V(0, 0, 0);
     animated.push((t) => {
@@ -682,6 +963,8 @@
       mono.rotation.y = Math.atan2(-(SHOTS.inicio.cam[0] - p.x), -(SHOTS.inicio.cam[2] - p.z));
       mono.castShadow = SHADOWS; g.add(mono);
       glow(g, 0, 20, -3, 40, 0xffcf7a, 0.25);
+      lamps(g, Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8) * 16.6, 3.9, Math.sin(i * Math.PI / 8) * 16.6]));
+      onNight((n) => { monolithMat.emissiveIntensity = lerp(0.6, 1.1, n); });
       animated.push((t) => { mono.position.y = 20 + Math.sin(t * 0.6) * 0.6; });
     }
 
@@ -722,6 +1005,11 @@
       block(book, MAT.stoneLight, 12, 0.9, 16, 6.2, 2.6, 0).rotation.z = -0.42;
       block(book, MAT.gold, 0.8, 1.4, 16.6, 0, 0.2, 0);
       glow(book, 0, 5, 0, 30, 0xffd27a, 0.6);
+      // Una luz en lo alto de cada torre y un anillo de farolillos al pie
+      [[g1, 2 + 37 * 2.3 + 3], [g2, y + 2], [g3, 76], [g4, 0]].forEach(([gg, top], k) => {
+        if (k < 3) lamps(gg, [[0, top, 0]], 2.2);
+        lamps(gg, Array.from({ length: 10 }, (_, i) => [Math.cos(i * 0.628) * 12, 0.9, Math.sin(i * 0.628) * 12]));
+      });
     }
 
     // --- Caso 01: nueve agujas y un radar ---
@@ -737,10 +1025,14 @@
         const rr = 7 + (hh / 92) * 15, rx = Math.cos(a) * rr, rz = Math.sin(a) * rr;
         if (i === 0) radar.moveTo(rx, rz); else radar.lineTo(rx, rz);
         block(g, MAT.gold, 0.35, 0.35, 27, Math.cos(a) * 13.5, 3.4, Math.sin(a) * 13.5, Math.PI / 2 - a);
+        lamps(g, [[Math.cos(a) * 32.5, 3.9, Math.sin(a) * 32.5], [x, 3 + hh + 6, z]], 1.1);
       });
       const rm = new T.Mesh(new T.ShapeGeometry(radar), new T.MeshBasicMaterial({ color: 0xffc860, transparent: true, opacity: 0.55, side: T.DoubleSide, toneMapped: false, depthWrite: false }));
       rm.rotation.x = -Math.PI / 2; rm.position.y = 3.6; g.add(rm);
       glow(g, 0, 8, 0, 60, 0xffc860, 0.35);
+      const RADAR_C = new T.Color(0xffc860);
+      let radarK = 1;
+      onNight((n) => { radarK = HDR ? lerp(1, 2.2, n) : 1; rm.material.color.copy(RADAR_C).multiplyScalar(radarK); });
       animated.push((t) => { rm.material.opacity = 0.42 + Math.sin(t * 1.3) * 0.12; });
     }
 
@@ -749,11 +1041,17 @@
       const p = pad('caso2'), g = new T.Group(); g.position.set(p.x, p.h, p.z); scene.add(g);
       g.rotation.y = Math.PI / 2; // la fachada de las reglas mira al oeste, al sol del atardecer
       block(g, MAT.stoneDark, 52, 52, 52, 0, 26, 8);
+      // Aristas de luz: de noche, la bóveda se dibuja contra el cielo
+      [[52.6, 0.6, 0.6, 0, 52, -18], [52.6, 0.6, 0.6, 0, 52, 34], [0.6, 0.6, 52.6, -26, 52, 8], [0.6, 0.6, 52.6, 26, 52, 8],
+        [0.6, 52, 0.6, -26, 26, 34], [0.6, 52, 0.6, 26, 26, 34]].forEach(([w, h, d, x, y, z]) => { block(g, MAT.lamp, w, h, d, x, y, z).castShadow = false; });
       const slots = [], bright = [];
       for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) {
         (rnd() < 0.3 ? bright : slots).push({ p: [-19.8 + i * 4.4, 6.2 + j * 4.4, -18.2], s: [3.1, 3.1, 0.8] });
       }
-      instanced(g, UNIT, std({ color: 0x8a6a2a, emissive: 0xd99a2b, emissiveIntensity: 0.55, roughness: 0.5 }), slots);
+      const slotMat = std({ color: 0x8a6a2a, emissive: 0xd99a2b, emissiveIntensity: 0.55, roughness: 0.5 });
+      onNight((n) => { slotMat.emissiveIntensity = lerp(0.55, 1.5, n); });
+      instanced(g, UNIT, slotMat, slots);
+      lamps(g, [-34, 34].flatMap((x) => [[x, 79, -30], [x, 2, -24]]), 1.6);
       instanced(g, UNIT, MAT.glow, bright).castShadow = false;
       block(g, MAT.stone, 8, 74, 8, -34, 37, -30); block(g, MAT.stone, 8, 74, 8, 34, 37, -30);
       block(g, MAT.stoneLight, 80, 8, 10, 0, 76, -30);
@@ -795,6 +1093,7 @@
         put(i === 3 ? MAT.stoneLight : MAT.stone, 40, 4, 18, u, 0, top - 2);             // terraza
         put(MAT.gold, 40.5, 0.8, 18.5, u, 0, top - 3.3);                                 // filo dorado
         put(MAT.stoneDark, 1.4, 16 + i * 2.5, 5, u, 13, top + 8 + i * 1.25);             // estela del puesto
+        lamps(g, [-18, -6, 6, 18].map((w) => { const q = at(u, w); return [q.x, top + 0.9, q.z]; }).concat([-18, 18].map((w) => { const q = at(u + 8, w); return [q.x, top + 0.9, q.z]; })), 0.9);
         if (i < 3) stairs(u + 9, u + gap - 9, top, S(i + 1), 8);
         if (i === 3) {
           const p = at(u, 13), y = top + 20 + i * 2.5;
@@ -814,6 +1113,7 @@
         if (i === 0) { block(g, MAT.stone, 48, 6, 8, x, hh + 3, z); block(g, MAT.gold, 48.4, 1, 8.4, x, hh - 0.2, z); }
         if (i === 1) { const c = mesh(g, new T.ConeGeometry(26, 14, 4), MAT.stone, x, hh + 7, z); c.rotation.y = Math.PI / 4; c.scale.z = 0.3; block(g, MAT.gold, 44, 1, 3, x, hh + 0.5, z); }
         if (i === 2) { const b = block(g, MAT.stone, 50, 5, 8, x, hh + 3, z); b.rotation.z = 0.12; mesh(g, new T.TorusGeometry(5, 0.7, 8, 40), MAT.gold, x, hh + 12, z); }
+        lamps(g, [[x - 19, 2.2, z - 4.5], [x + 19, 2.2, z - 4.5], [x - 19, 2.2, z + 4.5], [x + 19, 2.2, z + 4.5]], 1.2);
       });
     }
 
@@ -830,6 +1130,9 @@
         oracle: std({ color: 0xb8683c, metalness: 0.8, roughness: 0.25, emissive: 0x8a3f1c, emissiveIntensity: 0.4, envMapIntensity: 1.3 }),
         gestion: std({ color: 0xf0ede8, metalness: 0.1, roughness: 0.25, emissive: 0xfff4dc, emissiveIntensity: 0.25, envMapIntensity: 1.2 }),
       };
+      const EM = { ia: 0.5, both: 0.45, oracle: 0.4, gestion: 0.25 };
+      onNight((n) => { Object.keys(matFor).forEach((k) => { matFor[k].emissiveIntensity = EM[k] * lerp(1, 1.7, n); }); });
+      lamps(g, Array.from({ length: 12 }, (_, i) => [Math.cos(i * 0.5236) * 7.4, 3.2, Math.sin(i * 0.5236) * 7.4]), 0.8);
       const geo = new T.OctahedronGeometry(1, 0);
       const crystals = kinds.map((k, i) => {
         const a = i * 2.39996, r = 9 + Math.sqrt(i) * 5.6, y = 10 + (i % 5) * 4.5 + rnd() * 6;
@@ -850,11 +1153,14 @@
       ['01', '02', '03', '04'].forEach((label, i) => {
         const a = i * Math.PI / 2 + Math.PI / 4, x = Math.cos(a) * 19, z = Math.sin(a) * 19;
         const face = std({ map: plateTexture(label), emissive: 0xffffff, emissiveIntensity: 0.12, roughness: 0.7 });
+        face.emissiveMap = face.map;
+        onNight((n) => { face.emissiveIntensity = lerp(0.12, 0.7, n); });
         const stone = new T.Mesh(UNIT, [MAT.stoneDark, MAT.stoneDark, MAT.stoneDark, MAT.stoneDark, face, MAT.stoneDark]);
         stone.scale.set(9, 30 + i * 3, 3); stone.position.set(x, (30 + i * 3) / 2, z);
         stone.lookAt(0, stone.position.y, 0);
         stone.castShadow = SHADOWS; g.add(stone);
       });
+      lamps(g, Array.from({ length: 24 }, (_, i) => [Math.cos(i * 0.2618) * 19, 1.3, Math.sin(i * 0.2618) * 19]), 0.75);
       const orb = mesh(g, new T.SphereGeometry(3.4, 24, 16), MAT.glow, 0, 12, 0); orb.castShadow = false;
       const og = glow(g, 0, 12, 0, 44, 0xffd27a, 0.85);
       animated.push((t) => { orb.position.y = og.position.y = 12 + Math.sin(t * 0.8) * 1.2; });
@@ -870,12 +1176,15 @@
       const lantern = mesh(g, new T.CylinderGeometry(3, 3, 6, 16), MAT.glow, 0, 53.4, 0); lantern.castShadow = false;
       mesh(g, new T.ConeGeometry(4.2, 5, 16), MAT.gold, 0, 58.9, 0);
       glow(g, 0, 53.4, 0, 60, 0xffe0a0, 0.9);
-      const beamMat = new T.MeshBasicMaterial({ color: 0xffdca0, transparent: true, opacity: 0.16, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false });
+      // Dos haces que barren el mar: tenues al atardecer, protagonistas de noche
+      const bm = beamMat(0xffdca0, 0.5, true);
+      onNight((n) => { bm.userData.u.uOpacity.value = lerp(0.35, 1.3, n); });
       const beams = new T.Group(); beams.position.y = 53.4; g.add(beams);
       [0, Math.PI].forEach(a => {
-        const b = new T.Mesh(new T.ConeGeometry(9, 150, 24, 1, true), beamMat);
-        b.rotation.z = Math.PI / 2; b.position.x = 75; const w = new T.Group(); w.rotation.y = a; w.add(b); beams.add(w);
+        const b = new T.Mesh(new T.ConeGeometry(14, 260, 32, 1, true), bm);
+        b.rotation.z = Math.PI / 2; b.position.x = 130; const w = new T.Group(); w.rotation.y = a; w.rotation.z = -0.06; w.add(b); beams.add(w);
       });
+      lamps(g, Array.from({ length: 12 }, (_, i) => [Math.cos(i * 0.5236) * 10.2, 5.4, Math.sin(i * 0.5236) * 10.2]), 0.8);
       animated.push((t) => { beams.rotation.y = t * 0.55; });
     }
   }
@@ -971,6 +1280,7 @@
   }
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { if (!placesMenu.hidden) togglePlaces(false); else hidePanel(); return; }
+    if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey) { setNight(tod.to < 0.5); return; }
     if (e.target.closest && e.target.closest('button, a, input')) {
       if (e.key === ' ' || e.key === 'Enter') return;
     }
@@ -988,14 +1298,31 @@
 
   const pointers = new Map();
   let pinch0 = 0;
+  let tap = null, hoverPlace = -1, hoverQueued = false;
   canvas.addEventListener('pointerdown', (e) => {
     if (mode === 'intro') return;
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    tap = pointers.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); }
   });
   canvas.addEventListener('pointermove', (e) => {
     const p = pointers.get(e.pointerId);
+    if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 6) tap = null;
+    // Con ratón, al pasar por encima de un edificio: mano y etiqueta resaltada
+    if (!p && e.pointerType === 'mouse' && mode !== 'intro' && !hoverQueued) {
+      hoverQueued = true;
+      const x = e.clientX, y = e.clientY;
+      requestAnimationFrame(() => {
+        hoverQueued = false;
+        const i = pickAt(x, y);
+        if (i === hoverPlace) return;
+        if (hoverPlace >= 0) markers[hoverPlace].el.classList.remove('hover');
+        hoverPlace = i;
+        if (i >= 0) markers[i].el.classList.add('hover');
+        canvas.classList.toggle('can-pick', i >= 0);
+      });
+    }
     if (!p) return;
     if (pointers.size === 1) {
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
@@ -1009,7 +1336,14 @@
     }
   });
   const endPointer = (e) => pointers.delete(e.pointerId);
-  canvas.addEventListener('pointerup', endPointer);
+  // Un toque o clic corto sobre un edificio vuela hasta él
+  canvas.addEventListener('pointerup', (e) => {
+    const wasTap = tap && pointers.size === 1 && performance.now() - tap.t < 450;
+    endPointer(e); tap = null;
+    if (!wasTap || mode === 'intro') return;
+    const i = pickAt(e.clientX, e.clientY);
+    if (i >= 0 && i !== current) goTo(i, mode === 'tour', false);
+  });
   canvas.addEventListener('pointercancel', endPointer);
   let push = 0;
   canvas.addEventListener('wheel', (e) => { if (mode === 'intro') return; e.preventDefault(); push -= e.deltaY * 0.5; userMoved(); }, { passive: false });
@@ -1208,14 +1542,318 @@
   });
 
   // =========================================================
+  //  REVELADO: resplandor, rayos de sol, tono de cine y grano
+  // =========================================================
+  // La escena se pinta en coma flotante (la luz puede pasar de 1) y después
+  // se "revela": lo que brilla de verdad suelta un resplandor (bloom en
+  // cadena, como el de las cámaras), el sol del atardecer abre rayos entre
+  // las siluetas, y el tono ACES, una viñeta suave y un grano finísimo (que
+  // además evita las bandas en el cielo nocturno) dan el acabado de cine.
+  const FS_VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  const POST = HDR ? (function () {
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+    geo.setAttribute('uv', new T.BufferAttribute(new Float32Array([0, 0, 2, 0, 0, 2]), 2));
+    const quad = new T.Mesh(geo); quad.frustumCulled = false;
+    const fsScene = new T.Scene(); fsScene.add(quad);
+    const fsCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    // Antialiasing x4; x2 en pantallas muy grandes (la memoria crece con los píxeles).
+    const big = window.screen.width * window.screen.height * Math.pow(Math.min(window.devicePixelRatio || 1, 1.5), 2) > 4.5e6;
+    const sceneRT = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: LITE ? 0 : big ? 2 : 4 });
+    const LEVELS = LITE ? 5 : 6;
+    const mips = Array.from({ length: LEVELS }, () => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false }));
+    const shaftRT = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false });
+    const pass = (o) => new T.ShaderMaterial(Object.assign({ vertexShader: FS_VS, depthTest: false, depthWrite: false, fog: false }, o));
+    const down = pass({
+      uniforms: { tSrc: { value: null }, uTexel: { value: new T.Vector2() }, uPre: { value: 1 }, uThreshold: { value: 1 } },
+      fragmentShader: `
+        uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uPre, uThreshold;
+        varying vec2 vUv;
+        vec3 s(vec2 o) { return texture2D(tSrc, vUv + o * uTexel).rgb; }
+        void main() {
+          vec3 c = (s(vec2(0.0)) * 4.0 + s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))) / 8.0;
+          if (uPre > 0.5) {
+            // Solo pasa lo que brilla por encima del umbral (con rodilla suave)
+            float br = max(c.r, max(c.g, c.b)), knee = 0.5;
+            float soft = clamp(br - uThreshold + knee, 0.0, 2.0 * knee);
+            soft = soft * soft / (4.0 * knee + 0.0001);
+            c *= max(soft, br - uThreshold) / max(br, 0.0001);
+            c = min(c, vec3(40.0));
+          }
+          gl_FragColor = vec4(c, 1.0);
+        }`,
+    });
+    const up = pass({
+      uniforms: { tSrc: { value: null }, uTexel: { value: new T.Vector2() } },
+      blending: T.AdditiveBlending,
+      fragmentShader: `
+        uniform sampler2D tSrc; uniform vec2 uTexel;
+        varying vec2 vUv;
+        vec3 s(vec2 o) { return texture2D(tSrc, vUv + o * uTexel).rgb; }
+        void main() {
+          vec3 c = s(vec2(-1.0, 0.0)) + s(vec2(1.0, 0.0)) + s(vec2(0.0, -1.0)) + s(vec2(0.0, 1.0))
+                 + (s(vec2(-0.5, -0.5)) + s(vec2(0.5, -0.5)) + s(vec2(-0.5, 0.5)) + s(vec2(0.5, 0.5))) * 2.0;
+          gl_FragColor = vec4(c / 12.0, 1.0);
+        }`,
+    });
+    // Rayos de sol: desenfoque radial de lo brillante hacia el sol
+    const shaft = pass({
+      uniforms: { tSrc: { value: null }, uSun: { value: new T.Vector2() }, uAspect: { value: 1 } },
+      fragmentShader: `
+        uniform sampler2D tSrc; uniform vec2 uSun; uniform float uAspect;
+        varying vec2 vUv;
+        void main() {
+          vec2 dlt = (vUv - uSun) * (0.9 / 40.0), uv = vUv;
+          vec3 acc = vec3(0.0); float w = 1.0;
+          for (int i = 0; i < 40; i++) {
+            uv -= dlt;
+            vec2 dd = (uv - uSun) * vec2(uAspect, 1.0);
+            acc += texture2D(tSrc, uv).rgb * w * smoothstep(0.55, 0.0, length(dd));
+            w *= 0.955;
+          }
+          gl_FragColor = vec4(acc / 40.0, 1.0);
+        }`,
+    });
+    const comp = pass({
+      uniforms: {
+        tScene: { value: sceneRT.texture }, tBloom: { value: mips[0].texture }, tShaft: { value: shaftRT.texture },
+        uBloom: { value: 0.5 }, uShaft: { value: 0 }, uExposure: { value: 1.1 }, uNight: { value: 0 }, uTime: { value: 0 },
+      },
+      fragmentShader: `
+        uniform sampler2D tScene, tBloom, tShaft;
+        uniform float uBloom, uShaft, uExposure, uNight, uTime;
+        varying vec2 vUv;
+        vec3 filmFit(vec3 v) { vec3 a = v * (v + 0.0245786) - 0.000090537; vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
+        vec3 filmTone(vec3 color) {
+          const mat3 IM = mat3(vec3(0.59719, 0.07600, 0.02840), vec3(0.35458, 0.90834, 0.13383), vec3(0.04823, 0.01566, 0.83777));
+          const mat3 OM = mat3(vec3(1.60475, -0.10208, -0.00327), vec3(-0.53108, 1.10813, -0.07276), vec3(-0.07367, -0.00605, 1.07602));
+          color *= uExposure / 0.6;
+          return clamp(OM * filmFit(IM * color), 0.0, 1.0);
+        }
+        vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(0.41666)) - 0.055, step(0.0031308, c)); }
+        void main() {
+          vec3 c = texture2D(tScene, vUv).rgb + texture2D(tBloom, vUv).rgb * uBloom + texture2D(tShaft, vUv).rgb * uShaft * vec3(1.0, 0.82, 0.55);
+          c = filmTone(c);
+          // De noche, sombras un poco más frías; el oro sigue siendo oro
+          float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+          c = mix(c, c * vec3(0.9, 0.97, 1.12), uNight * 0.6 * (1.0 - smoothstep(0.1, 0.6, l)));
+          vec2 q = vUv - 0.5;
+          c *= 1.0 - dot(q, q) * mix(0.55, 0.85, uNight);
+          c = toSRGB(c);
+          float g = fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 97.0, vec2(12.9898, 78.233))) * 43758.5453);
+          gl_FragColor = vec4(c + (g - 0.5) / 128.0, 1.0);
+        }`,
+    });
+    const run = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(fsScene, fsCam); };
+    const sunNdc = V(0, 0, 0);
+    let W = 1, H = 1;
+    return {
+      comp,
+      setSize(w, h) {
+        W = w; H = h;
+        sceneRT.setSize(w, h);
+        mips.forEach((m, i) => m.setSize(Math.max(1, w >> (i + 1)), Math.max(1, h >> (i + 1))));
+        shaftRT.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2));
+      },
+      render(time) {
+        renderer.setRenderTarget(sceneRT);
+        renderer.render(scene, camera);
+        // Cadena de reducción (la primera, con umbral) ...
+        let src = sceneRT.texture, sw = W, sh = H;
+        for (let i = 0; i < LEVELS; i++) {
+          down.uniforms.tSrc.value = src; down.uniforms.uTexel.value.set(1 / sw, 1 / sh); down.uniforms.uPre.value = i === 0 ? 1 : 0;
+          run(down, mips[i]);
+          src = mips[i].texture; sw = mips[i].width; sh = mips[i].height;
+        }
+        // ... los rayos de sol, si el sol está a la vista ...
+        sunNdc.copy(ENV.uSunDir.value).multiplyScalar(2000).add(camera.position).project(camera);
+        const vis = sunNdc.z < 1 ? sstep(1.6, 0.9, Math.max(Math.abs(sunNdc.x), Math.abs(sunNdc.y))) : 0;
+        comp.uniforms.uShaft.value = LITE ? 0 : vis * (1 - sstep(0, 0.5, SKYU.uNight.value)) * 0.5;
+        if (comp.uniforms.uShaft.value > 0.001) {
+          shaft.uniforms.tSrc.value = mips[0].texture; shaft.uniforms.uSun.value.set(sunNdc.x * 0.5 + 0.5, sunNdc.y * 0.5 + 0.5);
+          shaft.uniforms.uAspect.value = W / H;
+          run(shaft, shaftRT);
+        }
+        // ... y la de ampliación, que suma cada nivel al de encima.
+        renderer.autoClear = false;
+        for (let i = LEVELS - 1; i > 0; i--) {
+          up.uniforms.tSrc.value = mips[i].texture; up.uniforms.uTexel.value.set(1 / mips[i].width, 1 / mips[i].height);
+          run(up, mips[i - 1]);
+        }
+        renderer.autoClear = true;
+        comp.uniforms.uTime.value = time;
+        run(comp, null);
+      },
+    };
+  })() : null;
+
+  // ---- El agua como espejo ----
+  // Una segunda cámara, bajo el agua y simétrica a la de verdad, pinta el
+  // valle a media resolución; el agua lo muestra ondulado por sus ondas.
+  // Solo en ordenadores (en móviles cuesta demasiado).
+  let REFL = POST && !LITE ? (function () {
+    const rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType });
+    const rc = new T.PerspectiveCamera();
+    const plane = new T.Plane(), cp = new T.Vector4(), q = new T.Vector4();
+    const fwd = V(0, 0, 0), upv = V(0, 0, 0), tgt = V(0, 0, 0);
+    const bias = new T.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+    WATER.u.tRefl.value = rt.texture;
+    return {
+      setSize(w, h) { rt.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1)); },
+      render() {
+        const c = camera.position;
+        rc.position.set(c.x, 2 * WATER_Y - c.y, c.z);
+        fwd.set(0, 0, -1).applyQuaternion(camera.quaternion); fwd.y *= -1;
+        upv.set(0, 1, 0).applyQuaternion(camera.quaternion); upv.y *= -1;
+        rc.up.copy(upv);
+        rc.lookAt(tgt.copy(rc.position).add(fwd));
+        rc.updateMatrixWorld();
+        rc.matrixWorldInverse.copy(rc.matrixWorld).invert();
+        const pm = rc.projectionMatrix;
+        pm.copy(camera.projectionMatrix);
+        pm.elements[8] *= -1; // el objetivo descentrado, también en espejo
+        WATER.u.uReflMat.value.copy(bias).multiply(pm).multiply(rc.matrixWorldInverse);
+        // Plano de corte oblicuo: nada de lo que hay bajo el agua sale en el reflejo
+        plane.setFromNormalAndCoplanarPoint(V(0, 1, 0), V(0, WATER_Y, 0)).applyMatrix4(rc.matrixWorldInverse);
+        cp.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+        const e = pm.elements;
+        q.set((Math.sign(cp.x) + e[8]) / e[0], (Math.sign(cp.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]);
+        cp.multiplyScalar(2 / cp.dot(q));
+        e[2] = cp.x; e[6] = cp.y; e[10] = cp.z + 1; e[14] = cp.w;
+        rc.projectionMatrixInverse.copy(pm).invert();
+        WATER.mesh.visible = false;
+        sky.position.copy(rc.position);
+        renderer.shadowMap.autoUpdate = false;
+        renderer.setRenderTarget(rt);
+        renderer.render(scene, rc);
+        renderer.shadowMap.autoUpdate = true;
+        WATER.mesh.visible = true;
+      },
+    };
+  })() : null;
+
+  function renderFrame(time) {
+    if (REFL && WATER.u.uReflK.value > 0) REFL.render();
+    sky.position.copy(camera.position);
+    if (POST) POST.render(time);
+    else { renderer.setRenderTarget(null); renderer.render(scene, camera); }
+  }
+
+  // =========================================================
+  //  DEL ATARDECER A LA NOCHE
+  // =========================================================
+  const ENVMAPS = [];
+  const lightDir = V(0, 0, 0);
+  function applyTod(n) {
+    const a = PALC.day, b = PALC.night;
+    const mixC = (k, out) => out.copy(a[k]).lerp(b[k], n);
+    const mixN = (k) => lerp(a[k], b[k], n);
+    mixC('zenith', SKYU.uZenith.value); mixC('upper', SKYU.uUpper.value);
+    mixC('toward', ENV.uHzToward.value); mixC('away', ENV.uHzAway.value); mixC('sun', ENV.uHzSun.value);
+    ENV.uFogK.value = mixN('fogK'); ENV.uFogGlow.value = mixN('fogGlow');
+    scene.fog.density = mixN('fog');
+    SKYU.uNight.value = n;
+    // El sol se hunde tras las montañas del suroeste (el resplandor se queda
+    // en el horizonte) y la luz pasa a la luna, al nordeste.
+    const sink = sstep(0, 0.6, n), sd = ENV.uSunDir.value;
+    sd.set(SUN_DIR.x, lerp(SUN_DIR.y, -0.14, sink), SUN_DIR.z).normalize();
+    lightDir.copy(sd).lerp(MOON_DIR, sstep(0.25, 0.8, n)).normalize();
+    sun.position.copy(lightDir).multiplyScalar(600).add(sun.target.position);
+    mixC('light', sun.color); sun.intensity = mixN('lightI');
+    mixC('hemiSky', hemi.color); mixC('hemiGround', hemi.groundColor); hemi.intensity = mixN('hemiI');
+    if (POST) { POST.comp.uniforms.uExposure.value = mixN('exposure'); POST.comp.uniforms.uBloom.value = mixN('bloom'); POST.comp.uniforms.uNight.value = n; }
+    else renderer.toneMappingExposure = mixN('exposure') * 1.08;
+    if (ENVMAPS.length) scene.environment = ENVMAPS[Math.round(n * (ENVMAPS.length - 1))];
+    if (WATER.u) WATER.u.uReflK.value = REFL ? lerp(0.5, 0.85, n) : 0;
+    nightly.forEach((f) => f(n));
+  }
+  // El cielo ilumina y se refleja en los materiales (sin él, el oro metálico
+  // se vería negro): un mapa de entorno por cada tramo de la tarde a la noche.
+  function buildEnvMaps() {
+    const envScene = new T.Scene();
+    envScene.add(new T.Mesh(new T.SphereGeometry(100, 48, 24), skyMat));
+    const pmrem = new T.PMREMGenerator(renderer);
+    [0, 0.5, 1].forEach((n) => { applyTod(n); ENVMAPS.push(pmrem.fromScene(envScene, 0.03, 0.1, 500).texture); });
+    pmrem.dispose();
+  }
+  const tod = { n: 0, from: 0, to: 0, k: 1, dur: 3.2 };
+  const nightBtn = $('nightBtn');
+  function setNight(on, instant) {
+    tod.from = tod.n; tod.to = on ? 1 : 0; tod.k = instant ? 1 : 0;
+    tod.dur = reduceMotion.matches ? 0.9 : 3.2;
+    if (instant) { tod.n = tod.to; applyTod(tod.n); }
+    document.body.classList.toggle('is-night', !!on);
+    if (nightBtn) nightBtn.setAttribute('aria-pressed', String(!!on));
+  }
+  function updateTod(dt) {
+    if (tod.k >= 1) return;
+    tod.k = Math.min(1, tod.k + dt / tod.dur);
+    tod.n = lerp(tod.from, tod.to, easeInOut(tod.k));
+    applyTod(tod.n);
+  }
+  if (nightBtn) nightBtn.addEventListener('click', () => setNight(tod.to < 0.5));
+  // Empieza a la hora del visitante: de noche entre las 21:00 y las 7:00.
+  // (?noche / ?night y ?atardecer / ?sunset fuerzan una u otra.)
+  const hour = new Date().getHours();
+  const startNight = params.has('noche') || params.has('night') ? true
+    : params.has('atardecer') || params.has('sunset') ? false : (hour >= 21 || hour < 7);
+
+  // ---- Tocar un edificio para ir a él ----
+  // Volúmenes invisibles (cilindros) alrededor de cada construcción.
+  const pickGroup = new T.Group();
+  const raycaster = new T.Raycaster();
+  function buildPicks() {
+    const PICK_GEO = new T.CylinderGeometry(1, 1, 1, 12);
+    const add = (id, x, y0, z, r, h) => {
+      const m = new T.Mesh(PICK_GEO);
+      m.scale.set(r, h, r); m.position.set(x, y0 + h / 2, z);
+      m.userData.place = PLACES.findIndex((p) => p.id === id);
+      pickGroup.add(m);
+    };
+    const P = (id) => pad(id);
+    add('inicio', P('inicio').x, P('inicio').h, P('inicio').z, 18, 36);
+    add('flujo', SPRING.x, 0, SPRING.z - 8, 32, 80);
+    add('flujo', CUBE.x, CUBE.y - 22, CUBE.z, 24, 44);
+    add('flujo', OBS.x, OBS.y, OBS.z, 16, 76);
+    [0.2, 0.5, 0.8].forEach((f) => { const p = AQ_A.clone().lerp(AQ_B, f); add('flujo', p.x, -6, p.z, 12, 50); });
+    ['t1', 't2', 't3', 't4'].forEach((id) => add('capacidades', P(id).x, P(id).h, P(id).z, 13, 92));
+    add('caso1', P('caso1').x, P('caso1').h, P('caso1').z, 38, 96);
+    add('caso2', P('caso2').x, P('caso2').h, P('caso2').z, 42, 82);
+    [0, 1 / 3, 2 / 3, 1].forEach((f) => { const a = V(STAIR_A[0], 0, STAIR_A[1]).lerp(V(STAIR_B[0], 0, STAIR_B[1]), f); add('trayectoria', a.x, height(a.x, a.z) - 6, a.z, 22, 90); });
+    [196, 222, 248].forEach((z) => add('formacion', riverX(z), -4, z, 22, 64));
+    add('certificaciones', P('certificaciones').x, P('certificaciones').h, P('certificaciones').z, 46, 40);
+    add('metodo', P('metodo').x, P('metodo').h, P('metodo').z, 22, 38);
+    add('contacto', P('faro').x, P('faro').h, P('faro').z, 12, 62);
+    pickGroup.updateMatrixWorld(true);
+  }
+  const ndc = new T.Vector2();
+  function pickAt(clientX, clientY) {
+    ndc.set(clientX / window.innerWidth * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hit = raycaster.intersectObjects(pickGroup.children, false)[0];
+    return hit && hit.distance < 900 ? hit.object.userData.place : -1;
+  }
+
+  // =========================================================
   //  BUCLE
   // =========================================================
   const clock = { elapsed: 0 };
+  const dbSize = new T.Vector2();
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h; // el campo de visión lo ajusta updateLens()
     camera.updateProjectionMatrix();
+    renderer.getDrawingBufferSize(dbSize);
+    if (POST) POST.setSize(dbSize.x, dbSize.y);
+    if (REFL) REFL.setSize(dbSize.x, dbSize.y);
+  }
+  // Lo que se calcula en la tarjeta gráfica sigue al reloj del mundo.
+  function updateShaderTime(t) {
+    SKYU.uTime.value = t;
+    SKYU.uMeteor.value = reduceMotion.matches ? 0 : 1; // con movimiento reducido, sin estrellas fugaces
+    FIRE.uTime.value = t;
+    FIRE.uScale.value = dbSize.y / (2 * Math.tan(camera.fov * Math.PI / 360)) * 0.9;
   }
   window.addEventListener('resize', resize);
 
@@ -1282,20 +1920,23 @@
         cam.yaw -= a;
       }
     }
+    updateTod(dt);
     applyCamera();
     updateLens(dt);
-    sky.position.copy(camera.position);
+    updateShaderTime(t * still);
     updateDust();
     updateProximity();
     updateMarkers();
-    renderer.render(scene, camera);
+    renderFrame(t);
   }
 
   // Calidad adaptativa: si los primeros segundos van lentos, menos píxeles.
+  // Primero se renuncia al espejo del agua; después, a píxeles.
   let frames = 0, slow = 0;
   function adapt(dt) {
-    if (CAPTURE || frames++ < 30 || frames > 400) return;
+    if (CAPTURE || frames++ < 30 || frames > 600) return;
     if (dt > 1 / 38) slow++; else slow = Math.max(0, slow - 1);
+    if (slow > 20 && REFL) { REFL = null; WATER.u.uReflK.value = 0; slow = 0; return; }
     if (slow > 20 && pixelRatio > 0.7) { pixelRatio = Math.max(0.7, pixelRatio * 0.8); renderer.setPixelRatio(pixelRatio); resize(); slow = 0; }
   }
 
@@ -1303,6 +1944,9 @@
   const loadBar = $('loadBar');
   function build() {
     buildPlaces();
+    buildPicks();
+    buildEnvMaps();
+    setNight(CAPTURE ? false : startNight, true);
     resize();
     introCamera(0); applyCamera();
     loadBar.style.transform = 'scaleX(1)';
@@ -1317,6 +1961,9 @@
       ready: fontsReady.then(() => { build(); return true; }),
       places: PLACES.map(p => ({ id: p.id, cam: p.cam, look: p.look })),
       heightAt: (x, z) => height(x, z),
+      pick: (x, y) => pickAt(x, y),
+      project: (x, y, z) => { const v = V(x, y, z).project(camera); return [(v.x + 1) / 2 * window.innerWidth, (1 - v.y) / 2 * window.innerHeight, v.z]; },
+      info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs.length, hdr: !!POST, mirror: !!REFL }),
       renderAt(t, s) {
         if (s) {
           mode = s.mode || mode;
@@ -1324,10 +1971,15 @@
           if (s.panel !== undefined) { if (s.panel === null) { panel.classList.remove('open'); panel.hidden = true; current = -1; } else if (current !== s.panel) { showPanel(s.panel, true); tourNav.hidden = false; } }
           if (s.intro === false && !started) { started = true; intro.hidden = true; document.body.classList.add('started', 'hint-done'); }
         }
+        if (s && s.night !== undefined && s.night !== tod.n) {
+          tod.n = tod.to = s.night; tod.k = 1; applyTod(s.night);
+          document.body.classList.toggle('is-night', s.night > 0.5);
+          if (nightBtn) nightBtn.setAttribute('aria-pressed', String(s.night > 0.5));
+        }
         clock.elapsed = t;
         animated.forEach(f => f(t, 1 / 30));
-        applyCamera(); updateLens(0); sky.position.copy(camera.position); updateDust(); updateMarkers();
-        renderer.render(scene, camera);
+        applyCamera(); updateLens(0); updateShaderTime(t); updateDust(); updateMarkers();
+        renderFrame(t);
       },
     };
     return;
