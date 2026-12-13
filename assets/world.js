@@ -351,7 +351,7 @@
         float up = smoothstep(-0.02, 0.22, e);
         // La Vía Láctea: una banda de polvo luminoso, con vetas oscuras
         vec3 mwN = normalize(vec3(0.62, 0.34, 0.7));
-        float band = exp(-pow(dot(d, mwN) / 0.2, 2.0));
+        float mw = dot(d, mwN) / 0.2, band = exp(-mw * mw);
         float dust = fbm3(d * 5.0) * 0.7 + fbm3(d * 13.0) * 0.3;
         float lanes = smoothstep(0.42, 0.62, fbm3(d * 9.0 + 3.0));
         vec3 milky = vec3(0.66, 0.6, 0.7) * band * pow(dust, 1.6) * (1.0 - lanes * 0.8) * 0.2;
@@ -428,8 +428,12 @@
         uniform vec3 uColor; uniform float uOpacity, uToward;
         varying vec2 vUv; varying vec3 vN, vV;
         void main() {
-          float along = mix(1.0 - vUv.y, vUv.y, uToward);
-          float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.6);
+          // Acotados a 0..1: con antialiasing, en el borde del haz la GPU puede
+          // leer un uv algo fuera de rango, y pow() de un número negativo da
+          // NaN (un píxel "roto" que el resplandor convertía en un círculo
+          // negro con un halo blanco al final del haz).
+          float along = clamp(mix(1.0 - vUv.y, vUv.y, uToward), 0.0, 1.0);
+          float edge = pow(clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0), 1.6);
           gl_FragColor = vec4(uColor * uOpacity * edge * pow(along, 1.8), 1.0);
         }`,
     });
@@ -832,7 +836,7 @@
     instanced(cube, UNIT, MAT.glow, lit).castShadow = false;
     glow(cube, 0, 0, 0, 70, 0xffc466, 0.45);
     // Haz de luz entre el lago y el cubo
-    const beam = new T.Mesh(new T.CylinderGeometry(2.6, 6, CUBE.y - h, 24, 1, true), beamMat(0xffc766, 1.4, true));
+    const beam = new T.Mesh(new T.CylinderGeometry(2.6, 6, CUBE.y - h, 24, 1, true), beamMat(0xffc766, 0.95, true));
     beam.position.set(CUBE.x, (CUBE.y - h) / 2, CUBE.z);
     g.add(beam);
     animated.push((t) => { cube.rotation.y = t * 0.06; cube.position.y = CUBE.y + Math.sin(t * 0.4) * 1.5; });
@@ -1178,7 +1182,7 @@
       glow(g, 0, 53.4, 0, 60, 0xffe0a0, 0.9);
       // Dos haces que barren el mar: tenues al atardecer, protagonistas de noche
       const bm = beamMat(0xffdca0, 0.5, true);
-      onNight((n) => { bm.userData.u.uOpacity.value = lerp(0.35, 1.3, n); });
+      onNight((n) => { bm.userData.u.uOpacity.value = lerp(0.3, 0.95, n); });
       const beams = new T.Group(); beams.position.y = 53.4; g.add(beams);
       [0, Math.PI].forEach(a => {
         const b = new T.Mesh(new T.ConeGeometry(14, 260, 32, 1, true), bm);
@@ -1571,7 +1575,9 @@
       fragmentShader: `
         uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uPre, uThreshold;
         varying vec2 vUv;
-        vec3 s(vec2 o) { return texture2D(tSrc, vUv + o * uTexel).rgb; }
+        // Un píxel inválido (NaN o infinito) se descarta: si no, el desenfoque
+        // lo extendería en una mancha negra con un halo blanco alrededor.
+        vec3 s(vec2 o) { vec3 v = texture2D(tSrc, vUv + o * uTexel).rgb; return (v.r + v.g + v.b < 6e4) ? max(v, 0.0) : vec3(0.0); }
         void main() {
           vec3 c = (s(vec2(0.0)) * 4.0 + s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))) / 8.0;
           if (uPre > 0.5) {
@@ -1634,7 +1640,9 @@
         }
         vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(0.41666)) - 0.055, step(0.0031308, c)); }
         void main() {
-          vec3 c = texture2D(tScene, vUv).rgb + texture2D(tBloom, vUv).rgb * uBloom + texture2D(tShaft, vUv).rgb * uShaft * vec3(1.0, 0.82, 0.55);
+          vec3 sc = texture2D(tScene, vUv).rgb;
+          sc = (sc.r + sc.g + sc.b < 6e4) ? max(sc, 0.0) : vec3(0.0);
+          vec3 c = sc + texture2D(tBloom, vUv).rgb * uBloom + texture2D(tShaft, vUv).rgb * uShaft * vec3(1.0, 0.82, 0.55);
           c = filmTone(c);
           // De noche, sombras un poco más frías; el oro sigue siendo oro
           float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
