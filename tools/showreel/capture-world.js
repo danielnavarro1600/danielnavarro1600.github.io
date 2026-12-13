@@ -1,6 +1,7 @@
 // Graba el tramo del mundo 3D que sale en el showreel: un vuelo lento
 // sobre «El valle del dato» (explora/index.html?capture), un JPEG por
-// fotograma. Uso: node tools/showreel/capture-world.js h|v carpeta [fps] [segundos]
+// fotograma. Durante el vuelo cae la noche: el valle pasa del atardecer
+// a la noche y se encienden el río, las agujas y el faro. Uso: node tools/showreel/capture-world.js h|v carpeta [fps] [segundos]
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 (async () => {
@@ -24,7 +25,9 @@ const path = require('path'), fs = require('fs');
     const u = ease(i / (n - 1));
     const lerp3 = (a, c) => a.map((v, j) => v + (c[j] - v) * u);
     const cam = lerp3(K[0][1], K[1][1]), look = lerp3(K[0][2], K[1][2]);
-    await p.evaluate(([t, cam, look]) => window.__world.renderAt(t, { intro: false, panel: null, cam, look }), [20 + i / parseInt(fps), cam, look]);
+    const lin = i / (n - 1), sm = x => x * x * (3 - 2 * x);
+    const night = sm(Math.min(1, Math.max(0, (lin - 0.2) / 0.6)));
+    await p.evaluate(([t, cam, look, night]) => window.__world.renderAt(t, { intro: false, panel: null, cam, look, night }), [20 + i / parseInt(fps), cam, look, night]);
     await p.screenshot({ path: path.join(out, String(i).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 92 });
     if (i % 60 === 0) console.log('world frame', i, '/', n);
   }

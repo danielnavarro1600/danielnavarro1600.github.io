@@ -7,6 +7,7 @@
   const Q = new URLSearchParams(location.search);
   const LANG = Q.get('lang') === 'en' ? 'en' : 'es';
   const V = Q.get('fmt') === 'v';
+  const TEASER = Q.has('teaser'); // el teaser salta entre escenas: sin barra de progreso
   const W = V ? 1080 : 1920, H = V ? 1920 : 1080;
   const C = window.CONTENT[LANG];
   document.documentElement.lang = LANG;
@@ -663,6 +664,7 @@
     chap.style.opacity = seg(into, .1, .5);
     chrome.style.opacity = seg(t, 4.6, 5.4) * (1 - seg(t, 58.2, 59));
     pbar.style.transform = `scaleX(${t / DURATION})`;
+    pbar.style.display = TEASER ? 'none' : '';
     // El grano no aporta nada sobre el vídeo del mundo 3D y encarece la compresión
     grain.style.opacity = .06 * (1 - sceneAlpha('world', t).a);
     black.style.opacity = (1 - seg(t, 0, .5)) + seg(t, 58.6, 59.85);
