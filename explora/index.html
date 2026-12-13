@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>El valle del dato — Daniel Navarro Delgado en 3D</title>
-  <meta name="description" content="Mi trayectoria profesional convertida en un paisaje 3D que se explora con la cámara: del dato de origen a la decisión, proyectos, trayectoria, formación y certificaciones." />
+  <meta name="description" content="Mi trayectoria profesional convertida en un paisaje 3D que se explora: del dato de origen a la decisión, proyectos, trayectoria, formación y certificaciones." />
   <meta name="author" content="Daniel Navarro Delgado" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#0a0a0f" />
@@ -70,7 +70,7 @@
         <button type="button" class="w-btn w-btn--solid" id="startTour" disabled>Empezar el recorrido</button>
         <button type="button" class="w-btn" id="startFree" disabled>Explorar libremente</button>
       </div>
-      <p class="w-intro-meta">10 lugares · unos 3 minutos</p>
+      <p class="w-intro-meta" id="loader" role="status" data-label-engine="Cargando el motor 3D" data-label-build="Levantando el valle">10 lugares · unos 3 minutos</p>
     </div>
   </section>
 
@@ -287,7 +287,7 @@
   ]
 }
 </script>
-<script src="../assets/vendor/three.min.js"></script>
-<script src="../assets/world.js"></script>
+<!-- Descarga el motor 3D con progreso y después carga world.js (ver assets/world-boot.js). -->
+<script src="../assets/world-boot.js" data-three="../assets/vendor/three.min.js" data-three-size="608081" data-world="../assets/world.js"></script>
 </body>
 </html>

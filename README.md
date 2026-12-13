@@ -67,6 +67,7 @@ danielnavarro1600.github.io/
 │   ├── site.js           (all interactivity, shared by both pages)
 │   ├── world.css         (3D world interface)
 │   ├── world.js          (3D world: landscape, places, camera, tour, light and day/night)
+│   ├── world-boot.js     (3D world: downloads the engine with progress, then world.js)
 │   └── vendor/
 │       ├── three.min.js  (Three.js r149)
 │       └── three-LICENSE.txt

@@ -121,8 +121,38 @@ ol, ul { list-style: none; }
   transform: scaleX(0.08);
   transition: transform 0.8s var(--ease), opacity 0.5s 0.9s;
 }
+body.booting .w-load,
 body.loading .w-load { display: block; }
 body.ready .w-load { opacity: 0; }
+.w-load { transition: transform 0.35s var(--ease), opacity 0.5s 0.9s; }
+
+/* Mientras carga (assets/world-boot.js): el cielo del atardecer pintado
+   con CSS detrás del lienzo, para no esperar sobre negro; el botón
+   principal se llena de oro por abajo y la línea de debajo dice la etapa
+   y el porcentaje. El lienzo lo tapa en cuanto pinta el primer fotograma. */
+body.booting {
+  background:
+    radial-gradient(120% 60% at 50% 100%, rgba(232,150,60,0.32), rgba(120,60,40,0.12) 45%, transparent 75%),
+    linear-gradient(#0a0a0f 0%, #16121c 55%, #2a1c18 100%);
+}
+.w-btn--solid:disabled {
+  opacity: 1;
+  color: var(--text);
+  border-color: rgba(212,160,23,0.55);
+  background:
+    linear-gradient(var(--gold), var(--gold)) 0 100% / calc(var(--load, 0) * 100%) 3px no-repeat,
+    rgba(212,160,23,0.12);
+  transition: background-size 0.35s var(--ease);
+}
+body.booting #world { opacity: 0; }
+#world { transition: opacity 0.9s var(--ease); }
+.w-loader-pct {
+  display: inline-block;
+  min-width: 4.5ch;
+  text-align: left;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
 
 /* ---- Pantalla de entrada ---- */
 .w-intro {
