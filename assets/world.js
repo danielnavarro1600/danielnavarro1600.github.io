@@ -1281,6 +1281,7 @@
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { if (!placesMenu.hidden) togglePlaces(false); else hidePanel(); return; }
     if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey) { setNight(tod.to < 0.5); return; }
+    if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) { toggleSound(); return; }
     if (e.target.closest && e.target.closest('button, a, input')) {
       if (e.key === ' ' || e.key === 'Enter') return;
     }
@@ -1452,6 +1453,7 @@
     const p = PLACES[i];
     flyTo(p.camV, p.lookV, undefined, () => {
       showPanel(i, true);
+      if (SOUND) SOUND.chime(i);
       if (!asTour) mode = 'free';
       if (focusPanel && !keep) panel.focus({ preventScroll: true });
     });
@@ -1516,7 +1518,7 @@
     if (mode !== 'free' || flight) return;
     let best = -1, bd = 1e9;
     PLACES.forEach((p, i) => { const d = cam.pos.distanceTo(p.anchorV); if (d < p.r && d < bd) { bd = d; best = i; } });
-    if (best >= 0 && best !== current) showPanel(best, false);
+    if (best >= 0 && best !== current) { showPanel(best, false); if (SOUND) SOUND.chime(best); }
     else if (best < 0 && current >= 0 && !panelPinned) hidePanel();
     else if (best < 0 && panelPinned && current >= 0 && cam.pos.distanceTo(PLACES[current].anchorV) > PLACES[current].r * 2.2) hidePanel();
   }
@@ -1835,6 +1837,128 @@
   }
 
   // =========================================================
+  //  SONIDO AMBIENTE
+  // =========================================================
+  // Todo se genera en el navegador (Web Audio), sin archivos: viento que
+  // crece con la altura, el rumor del agua cerca del río y del mar, un
+  // acorde cálido muy bajo, grillos de noche y una campana suave al llegar a
+  // cada lugar (una nota distinta por lugar). Apagado por defecto: solo
+  // suena después de pulsar «Sonido» (o la tecla M).
+  const SOUND = (function () {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    let ctx = null, master, windF, windG, waterG, padG, crickG, bellIn, pads = [], on = false, nextChirp = 0, offTimer = 0;
+    // Ruido en bucle; con «brown», más grave (viento). El final se funde con
+    // el principio para que el bucle no haga clic.
+    function noise(seconds, brown) {
+      const n = Math.floor(ctx.sampleRate * seconds), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+      const f = Math.floor(ctx.sampleRate * 0.25);
+      for (let i = 0; i < f; i++) { const k = i / f; d[n - f + i] = d[n - f + i] * (1 - k) + d[i] * k; }
+      return b;
+    }
+    function loop(buf) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; }
+    function init() {
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0;
+      const comp = ctx.createDynamicsCompressor();
+      master.connect(comp); comp.connect(ctx.destination);
+      // Viento
+      windF = ctx.createBiquadFilter(); windF.type = 'lowpass'; windF.frequency.value = 420; windF.Q.value = 0.8;
+      windG = ctx.createGain(); windG.gain.value = 0;
+      loop(noise(7, true)).connect(windF); windF.connect(windG); windG.connect(master);
+      // Agua
+      const wf = ctx.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 1500; wf.Q.value = 0.5;
+      const wl = ctx.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 3200;
+      waterG = ctx.createGain(); waterG.gain.value = 0;
+      loop(noise(5, false)).connect(wf); wf.connect(wl); wl.connect(waterG); waterG.connect(master);
+      // Acorde de fondo (re, la, re, fa#; de noche, el fa# baja a mi)
+      const pl = ctx.createBiquadFilter(); pl.type = 'lowpass'; pl.frequency.value = 700;
+      padG = ctx.createGain(); padG.gain.value = 0;
+      pl.connect(padG); padG.connect(master);
+      [146.83, 220, 293.66, 369.99].forEach((f, i) => {
+        const o = ctx.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = (i - 1.5) * 3;
+        const g = ctx.createGain(); g.gain.value = [0.5, 0.3, 0.22, 0.14][i];
+        o.connect(g); g.connect(pl); o.start(); pads.push(o);
+      });
+      // Grillos y campanas, con un eco suave
+      crickG = ctx.createGain(); crickG.gain.value = 0; crickG.connect(master);
+      bellIn = ctx.createGain(); bellIn.gain.value = 1;
+      const dl = ctx.createDelay(1), fb = ctx.createGain(), dlf = ctx.createBiquadFilter();
+      dl.delayTime.value = 0.31; fb.gain.value = 0.32; dlf.type = 'lowpass'; dlf.frequency.value = 2200;
+      bellIn.connect(master); bellIn.connect(dl); dl.connect(dlf); dlf.connect(fb); fb.connect(dl); dlf.connect(master);
+    }
+    const ramp = (param, v, tc) => param.setTargetAtTime(v, ctx.currentTime, tc);
+    function pan(node, x) {
+      if (!ctx.createStereoPanner) return node;
+      const p = ctx.createStereoPanner(); p.pan.value = x; node.connect(p); return p;
+    }
+    function chirp(at, level) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 4300 + Math.random() * 600;
+      g.gain.value = 0;
+      const n = 3 + Math.floor(Math.random() * 3);
+      for (let k = 0; k < n; k++) {
+        const t0 = at + k * 0.045;
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(level, t0 + 0.006); g.gain.linearRampToValueAtTime(0, t0 + 0.022);
+      }
+      o.connect(g); pan(g, Math.random() * 1.6 - 0.8).connect(crickG);
+      o.start(at); o.stop(at + n * 0.045 + 0.05);
+    }
+    // La campana: parciales inarmónicos que se apagan despacio
+    const SCALE = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880, 987.77];
+    function bell(i) {
+      const f = SCALE[i % SCALE.length], t = ctx.currentTime + 0.02;
+      [[1, 0.11, 2.6], [2.76, 0.035, 1.4], [5.4, 0.015, 0.7], [0.5, 0.04, 3]].forEach(([m, a, d]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f * m;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g); g.connect(bellIn); o.start(t); o.stop(t + d + 0.05);
+      });
+    }
+    return {
+      get on() { return on; },
+      toggle(want) {
+        on = want === undefined ? !on : !!want;
+        if (on) {
+          clearTimeout(offTimer);
+          if (!ctx) init();
+          if (ctx.state !== 'running') ctx.resume();
+          ramp(master.gain, 1.1, 0.6);
+          nextChirp = ctx.currentTime + 0.5;
+        } else if (ctx) {
+          ramp(master.gain, 0, 0.2);
+          offTimer = setTimeout(() => { if (!on) ctx.suspend(); }, 1200);
+        }
+        return on;
+      },
+      // Pestaña oculta: silencio sin perder el estado
+      pause(hidden) { if (ctx && on) { if (hidden) ctx.suspend(); else ctx.resume(); } },
+      chime(i) { if (on && ctx) bell(i); },
+      update(pos, night, speed) {
+        if (!on || !ctx || ctx.state !== 'running') return;
+        const ground = Math.max(height(pos.x, pos.z), 0), alt = pos.y - ground;
+        ramp(windG.gain, 0.05 + 0.12 * sstep(30, 260, pos.y) + 0.06 * clamp(speed / 120, 0, 1), 0.5);
+        ramp(windF.frequency, 260 + 520 * sstep(30, 260, pos.y) + 380 * clamp(speed / 120, 0, 1) + Math.sin(clock.elapsed * 0.17) * 120, 0.5);
+        const nearWater = Math.max(1 - sstep(8, 70, riverDist(pos.x, pos.z)), sstep(300, 370, pos.z), 1 - sstep(40, 110, Math.hypot(pos.x + 40, pos.z + 30)));
+        ramp(waterG.gain, 0.05 * nearWater * (1 - sstep(25, 140, alt)), 0.6);
+        ramp(padG.gain, 0.035, 1.5);
+        ramp(pads[3].frequency, night > 0.5 ? 329.63 : 369.99, 1.2);
+        ramp(crickG.gain, sstep(0.5, 1, night) * (1 - sstep(30, 160, alt)), 1);
+        // Grillos: unos pocos chirridos por segundo, de noche y cerca del suelo
+        while (night > 0.5 && nextChirp < ctx.currentTime + 0.3) { chirp(nextChirp, 0.05); nextChirp += 0.25 + Math.random() * 1.2; }
+        if (nextChirp < ctx.currentTime) nextChirp = ctx.currentTime + 0.3;
+      },
+    };
+  })();
+  const soundBtn = $('soundBtn');
+  if (!SOUND && soundBtn) soundBtn.hidden = true;
+  function toggleSound() { if (!SOUND) return; const s = SOUND.toggle(); if (soundBtn) soundBtn.setAttribute('aria-pressed', String(s)); }
+  if (soundBtn) soundBtn.addEventListener('click', toggleSound);
+  document.addEventListener('visibilitychange', () => { if (SOUND) SOUND.pause(document.hidden); });
+
+  // =========================================================
   //  BUCLE
   // =========================================================
   const clock = { elapsed: 0 };
@@ -1927,6 +2051,7 @@
     updateDust();
     updateProximity();
     updateMarkers();
+    if (SOUND) SOUND.update(cam.pos, tod.n, flight ? 90 : vel.length());
     renderFrame(t);
   }
 
