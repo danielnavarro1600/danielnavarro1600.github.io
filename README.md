@@ -32,7 +32,7 @@ Features:
 - Light and dark themes with no flash on reload, following the system preference until the visitor chooses
 - Filterable certification index whose counts are derived from the DOM
 - A one-minute showreel in each language (original animation and music, generated from the site's own data by `tools/showreel/`) that opens from the hero portrait in an accessible modal and only downloads when played
-- An explorable 3D world, "The valley of data", in both languages: a sunset valley where each structure is a real part of my work, with a guided tour, free exploration and a text fallback. A Night button (or the N key) turns the sunset into a starry night lit by lanterns and the river of light; by default the valley follows the visitor's clock (night from 21:00 to 07:00). Clicking or tapping a building flies the camera there
+- An explorable 3D world, "The valley of data", in both languages: a sunset valley where each structure is a real part of my work, with a guided tour, free exploration and a text fallback. A Night button (or the N key) turns the sunset into a starry night lit by lanterns and the river of light; by default the valley follows the visitor's clock (night from 21:00 to 07:00). Clicking or tapping a building flies the camera there. A Sound button (or the M key) adds a generated ambience (wind, water, crickets at night and a bell at each place), off by default
 - Full keyboard navigation, visible focus states and AA contrast in both themes
 - Scroll-based reveals that respect `prefers-reduced-motion`
 - Readable print stylesheet

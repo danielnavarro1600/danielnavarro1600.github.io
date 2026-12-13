@@ -163,6 +163,11 @@ body.booting #world { opacity: 0; }
   transition: opacity 0.7s var(--ease);
 }
 .w-intro.gone { opacity: 0; pointer-events: none; }
+/* Con la entrada a la vista, la barra y la lista de lugares quedan por
+   encima: se puede volver a la web, elegir lugar o encender la noche y el
+   sonido antes de empezar. */
+body:not(.started) .w-bar { z-index: 21; }
+body:not(.started) .w-places { z-index: 22; }
 .w-intro-inner { max-width: 660px; text-align: center; }
 .w-kicker {
   font-family: var(--font-mono);
@@ -413,20 +418,20 @@ body.started.hint-done .w-hint { opacity: 0; }
   .w-brand { display: none; }
 }
 
-/* ---- Botón de la noche ----
+/* ---- Botones de la noche y del sonido ----
    Pulsado (aria-pressed), el oro se enciende como un farol. En pantallas
    estrechas solo queda la luna: el texto sigue ahí para los lectores. */
-.w-btn--night .icon { width: 1em; height: 1em; }
-.w-btn--night[aria-pressed="true"] {
+.w-btn--night .icon, .w-btn--sound .icon { width: 1em; height: 1em; }
+.w-btn--night[aria-pressed="true"], .w-btn--sound[aria-pressed="true"] {
   border-color: var(--gold);
   color: var(--gold-hi);
   background: rgba(212,160,23,0.14);
   box-shadow: 0 0 18px rgba(232,184,32,0.25);
 }
 .w-btn--night[aria-pressed="true"] .icon { fill: currentColor; }
-@media (max-width: 560px) {
-  .w-btn--night { padding-inline: 0.7rem; }
-  .w-btn--night .w-btn-label {
+@media (max-width: 700px) {
+  .w-btn--night, .w-btn--sound { padding-inline: 0.7rem; }
+  .w-btn--night .w-btn-label, .w-btn--sound .w-btn-label {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap;
   }
