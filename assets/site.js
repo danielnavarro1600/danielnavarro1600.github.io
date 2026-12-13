@@ -334,8 +334,8 @@ window.addEventListener('afterprint', () => {
       if (!video.getAttribute('src')) {
         video.poster = video.dataset.poster;
         // En pantallas pequeñas o con ahorro de datos se sirve la versión
-        // de 720p a 30 fps (unos 1,6 MB en lugar de 13,5 MB): en un móvil
-        // la diferencia no se ve, pero la descarga es ocho veces menor.
+        // de 720p a 30 fps (unos 4 MB en lugar de 14,5 MB): en un móvil
+        // la diferencia no se ve, pero la descarga es casi cuatro veces menor.
         const light = video.dataset.srcSmall &&
           (window.matchMedia('(max-width: 900px)').matches ||
            (navigator.connection && navigator.connection.saveData));
