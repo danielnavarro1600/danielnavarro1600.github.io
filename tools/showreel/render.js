@@ -1,76 +1,84 @@
-// Genera el vídeo: abre reel.html en Chromium sin ventana, captura cada
-// fotograma con renderAt(t) y se lo pasa a ffmpeg junto con la música.
+// Graba el showreel. Va en tres pasos, para no repetir trabajo:
 //
-// Uso (desde la raíz del repositorio):
-//   node tools/showreel/render.js es h salida.mp4 [--fps 60] [--world carpeta] [--audio musica.wav] [--from s --to s]
-// Teaser: --cuts "5:2.5,17.5:2.5,..." junta esos tramos (inicio:duración, en
-// segundos) con su música; cada tramo empieza en un compás, así que los
-// cortes caen a tempo.
+//   1) imagen   las cuentas y el mundo 3D, sin textos (vale para los dos idiomas)
+//   2) textos   pone encima la tipografía de un idioma
+//   3) vídeo    junta los fotogramas con la música
+//
+//   node tools/showreel/render.js imagen h|v carpeta [--world carpeta]
+//   node tools/showreel/render.js textos es|en h|v carpetaImagen carpeta
+//   node tools/showreel/render.js video carpeta salida.mp4 --audio musica.wav [--ancho 1280] [--mitad] [--crf 21]
+//
+// Opciones de los dos primeros pasos: --fps 60 · --jobs 3 (navegadores a la
+// vez) · --from 0 --to 60 (solo un tramo, en segundos). Los fotogramas que ya
+// existen se saltan: si se corta, se repite el mismo comando y sigue donde
+// estaba. --todo los vuelve a hacer.
 // Necesita Node con Playwright y ffmpeg instalados (no son parte de la web).
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
-const path = require('path');
+const fs = require('fs'), path = require('path');
 
-(async () => {
-  const args = process.argv.slice(2);
-  const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-  const [lang = 'es', fmt = 'h', out = `/tmp/showreel-${lang}-${fmt}.mp4`] = args.filter((a, i) => !a.startsWith('--') && !(i && args[i - 1].startsWith('--')));
-  const fps = parseInt(opt('fps', '60'));
-  const world = opt('world', null);
-  const audio = opt('audio', null);
-  const W = fmt === 'v' ? 1080 : 1920, H = fmt === 'v' ? 1920 : 1080;
+const args = process.argv.slice(2), flags = {}, pos = [];
+for (let i = 0; i < args.length; i++) {
+  if (!args[i].startsWith('--')) pos.push(args[i]);
+  else flags[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true;
+}
+const fps = +(flags.fps || 60), name = i => String(i).padStart(4, '0') + '.jpg', step = pos.shift();
+const die = m => { console.error(m); process.exit(1); };
 
-  const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: W, height: H } });
-  p.on('pageerror', e => console.log('pageerror:', e.message));
-  const cuts = opt('cuts', null);
-  await p.goto('file://' + path.join(__dirname, 'reel.html') + `?lang=${lang}&fmt=${fmt}` + (cuts ? '&teaser' : ''));
-  await p.evaluate(() => window.reelReady);
-  const R = await p.evaluate(() => window.REEL);
-  const from = parseFloat(opt('from', '0')), to = parseFloat(opt('to', String(R.DURATION)));
-  // Lista de instantes a grabar: un tramo continuo o los cortes del teaser
-  const segs = cuts ? cuts.split(',').map(c => c.split(':').map(Number)) : [[from, to - from]];
-  const times = [];
-  segs.forEach(([s, d]) => { for (let k = 0; k < Math.round(d * fps); k++) times.push(s + k / fps); });
-  const n = times.length, total = n / fps;
-  const cdp = await p.context().newCDPSession(p);
+async function open(lang, fmt) {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
+  const p = await b.newPage({ viewport: fmt === 'v' ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 } });
+  p.on('pageerror', e => die('Error en la página: ' + e.message));
+  await p.goto('file://' + path.join(__dirname, 'reel.html') + `?lang=${lang}&fmt=${fmt}`);
+  return { b, p, R: await p.evaluate(() => window.reelReady) };
+}
 
-  const ff = ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-'];
-  if (audio && !cuts) ff.push('-ss', String(from), '-t', String(to - from), '-i', audio);
-  if (audio && cuts) ff.push('-i', audio);
-  if (cuts) {
-    // Cada tramo de música con un fundido mínimo en los bordes, todos seguidos, y fundido final
-    const parts = segs.map(([s, d], i) => `[1:a]atrim=${s}:${s + d},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st=${d - 0.012}:d=0.012[a${i}]`);
-    const fc = parts.join(';') + ';' + segs.map((_, i) => `[a${i}]`).join('') + `concat=n=${segs.length}:v=0:a=1,afade=t=out:st=${total - 0.8}:d=0.8,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[a];` +
-      `[0:v]fade=t=in:d=0.25,fade=t=out:st=${total - 0.7}:d=0.7[v]`;
-    ff.push('-filter_complex', fc, '-map', '[v]');
-    if (audio) ff.push('-map', '[a]', '-c:a', 'aac', '-b:a', '160k');
-  } else {
-    ff.push('-map', '0:v');
-    if (audio) ff.push('-map', '1:a', '-c:a', 'aac', '-b:a', '160k', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000');
-  }
-  ff.push('-c:v', 'libx264', '-preset', 'slow', '-crf', opt('crf', '22'), '-pix_fmt', 'yuv420p',
-    '-x264-params', 'keyint=' + fps * 2, '-movflags', '+faststart', '-r', String(fps), out);
-  const enc = spawn('ffmpeg', ff, { stdio: ['pipe', 'inherit', 'inherit'] });
-  const done = new Promise(res => enc.on('close', res));
-
-  const t0 = Date.now();
-  for (let i = 0; i < n; i++) {
-    const t = times[i];
-    if (world) {
-      const [s, e] = R.world;
-      if (t >= s - 0.5 && t <= e + 0.5) {
-        const k = Math.round((Math.min(Math.max(t, s - 0.3), e + 0.28) - (s - 0.3)) * 60);
-        await p.evaluate(src => window.setWorldFrame(src), 'file://' + path.join(world, String(k).padStart(4, '0') + '.jpg'));
-      }
+// Reparte los fotogramas entre varios navegadores
+async function frames(lang, fmt, out, shoot) {
+  fs.mkdirSync(out, { recursive: true });
+  const jobs = +(flags.jobs || 3), t0 = Date.now();
+  let list = null, next = 0, done = 0;
+  await Promise.all(Array.from({ length: jobs }, async () => {
+    const w = await open(lang, fmt);
+    if (!list) {
+      const a = Math.round(+(flags.from || 0) * fps), z = Math.round(+(flags.to || w.R.duration) * fps);
+      list = Array.from({ length: z - a }, (_, k) => a + k).filter(i => flags.todo || !fs.existsSync(path.join(out, name(i))));
+      console.log(list.length, 'fotogramas por hacer');
     }
-    await p.evaluate(x => window.renderAt(x), t);
-    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true });
-    if (!enc.stdin.write(Buffer.from(data, 'base64'))) await new Promise(r => enc.stdin.once('drain', r));
-    if (i % (fps * 5) === 0) console.log(`${lang}-${fmt} ${t.toFixed(1)} s · ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-  }
-  enc.stdin.end();
-  await done;
-  await b.close();
-  console.log('listo:', out, ((Date.now() - t0) / 1000).toFixed(0), 's');
-})();
+    w.cdp = await w.p.context().newCDPSession(w.p);
+    while (next < list.length) {
+      const i = list[next++], f = path.join(out, name(i)), data = await shoot(w, i / fps, i);
+      fs.writeFileSync(f + '.tmp', Buffer.from(data, 'base64')); fs.renameSync(f + '.tmp', f);
+      if (++done % (fps * 5) === 0) console.log(`${out}: ${done}/${list.length} · ${Math.round((Date.now() - t0) / 1000)} s`);
+    }
+    await w.b.close();
+  }));
+  console.log('listo:', out, Math.round((Date.now() - t0) / 1000), 's');
+}
+
+const steps = {
+  imagen: ([fmt, out]) => {
+    const world = flags.world && fs.readdirSync(flags.world).filter(f => f.endsWith('.jpg')).length;
+    return frames('es', fmt, out, async (w, t, i) => {
+      const k = i - Math.round(w.R.world[0] * fps);
+      if (world && k >= 0 && k < world) await w.p.evaluate(s => window.setWorld(s), 'file://' + path.resolve(flags.world, name(k)));
+      return (await w.p.evaluate(([t, s]) => window.drawPicture(t, s, .97), [t, .9 / fps])).split(',')[1];
+    });
+  },
+  textos: ([lang, fmt, plates, out]) => frames(lang, fmt, out, async (w, t, i) => {
+    await w.p.evaluate(([t, s]) => window.drawType(t, s), [t, 'file://' + path.resolve(plates, name(i))]);
+    return (await w.cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 97 })).data;
+  }),
+  // --mitad: de 60 a 30 fotogramas por segundo, mezclando cada pareja para que el movimiento siga siendo suave
+  video: ([dir, out]) => new Promise((ok, ko) => {
+    const vf = [];
+    if (flags.mitad) vf.push('tmix=frames=2', `select='mod(n\\,2)'`, `setpts=N/${fps / 2}/TB`);
+    vf.push(`scale=${flags.ancho || 'iw'}:-2:flags=lanczos+accurate_rnd:out_color_matrix=bt709:out_range=tv`, 'format=yuv420p');
+    const r = flags.mitad ? fps / 2 : fps, ff = ['-y', '-loglevel', 'error', '-framerate', fps, '-i', path.join(dir, '%04d.jpg')];
+    if (flags.audio) ff.push('-i', flags.audio, '-c:a', 'aac', '-b:a', flags.ab || '160k');
+    ff.push('-vf', vf.join(','), '-r', r, '-c:v', 'libx264', '-preset', flags.preset || 'slow', '-crf', flags.crf || 21, '-profile:v', 'high', '-x264-params', `keyint=${r * 4}:aq-mode=3:aq-strength=0.9:deblock=-1,-1`,
+      '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', '-shortest', out);
+    spawn('ffmpeg', ff.map(String), { stdio: 'inherit' }).on('close', c => c ? ko(new Error('ffmpeg ha fallado')) : (console.log('listo:', out, (fs.statSync(out).size / 1e6).toFixed(1), 'MB'), ok()));
+  }),
+};
+(steps[step] || (() => die('Uso: node render.js imagen|textos|video … (ver el principio del archivo)')))(pos).catch(e => die(e.message));

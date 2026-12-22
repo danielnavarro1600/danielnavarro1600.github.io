@@ -5,15 +5,20 @@
 <title>Showreel — escenario de render</title>
 <meta name="robots" content="noindex">
 <!-- Página de trabajo, no forma parte de la web: render.js la abre en un
-     navegador sin ventana y captura un fotograma por cada instante.
-     Parámetros: ?lang=es|en  &fmt=h (16:9) | v (9:16)  &t=segundos (vista previa) -->
+     navegador sin ventana y graba un fotograma por cada instante.
+     Para verla en directo: ?lang=es|en &fmt=h|v &t=20 (un instante)
+     o &play (en movimiento, sin sonido; pide una tarjeta gráfica). -->
 <link rel="stylesheet" href="../../assets/fonts.css">
 <link rel="stylesheet" href="reel.css">
 </head>
 <body>
-<div id="stage"></div>
-<script src="valley-data.js"></script>
+<div id="stage"><canvas id="picture"></canvas><img id="plate" alt=""><div id="type"></div></div>
+<script src="portrait-data.js"></script>
 <script src="content.js"></script>
+<script src="shapes.js"></script>
+<script src="engine.js"></script>
+<script src="film.js"></script>
+<script src="type.js"></script>
 <script src="reel.js"></script>
 </body>
 </html>
