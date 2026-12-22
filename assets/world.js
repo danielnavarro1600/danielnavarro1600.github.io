@@ -407,7 +407,7 @@
           vec2 q = d.xz / (e + 0.16);
           float c1 = fbm3(vec3(q * vec2(1.1, 2.6) + uTime * 0.004, 1.7));
           float c2 = fbm3(vec3(q * vec2(3.1, 6.5) - uTime * 0.006, 4.2));
-          float cl = smoothstep(0.42, 0.78, c1 * 0.72 + c2 * 0.34) * smoothstep(0.015, 0.16, e) * smoothstep(0.95, 0.4, e) * uCloud;
+          float cl = smoothstep(0.42, 0.78, c1 * 0.72 + c2 * 0.34) * smoothstep(0.015, 0.16, e) * (1.0 - smoothstep(0.4, 0.95, e)) * uCloud;
           vec3 cloudCol = mix(uHzAway * 0.9 + uUpper * 0.4, uHzToward * 1.15 + uHzSun * 0.25, pow(clamp(dot(normalize(d.xz), normalize(uSunDir.xz)) * 0.5 + 0.5, 0.0, 1.0), 1.6));
           col = mix(col, cloudCol, cl * 0.7);
         }
@@ -439,7 +439,7 @@
           vec3 tv = normalize(cross(s0, vec3(rs.y - 0.5, 1.0, rs.x - 0.5)));
           float along = dot(d - s0, tv), side = dot(d, cross(s0, tv));
           float head = lt * 0.5, tail = 0.16;
-          float streak = smoothstep(0.0025, 0.0, abs(side)) * smoothstep(head - tail, head, along) * step(along, head) * step(0.0, along)
+          float streak = (1.0 - smoothstep(0.0, 0.0025, abs(side))) * smoothstep(head - tail, head, along) * step(along, head) * step(0.0, along)
                        * (1.0 - lt / 0.7) * step(0.0, dot(d, s0));
           col += vec3(1.0, 0.9, 0.75) * streak * 3.0 * uStars * up * uMeteor;
         }
@@ -732,7 +732,7 @@
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vGlow;\nuniform vec3 uRiverCol, uPlaceCol;\nuniform float uRiverK, uPlaceK, uFront;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uRiverCol * vGlow.x * uRiverK * smoothstep(uFront + 0.004, uFront - 0.02, vGlow.z) + uPlaceCol * vGlow.y * uPlaceK;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uRiverCol * vGlow.x * uRiverK * (1.0 - smoothstep(uFront - 0.02, uFront + 0.004, vGlow.z)) + uPlaceCol * vGlow.y * uPlaceK;');
   };
   onNight((n) => { GROUND.uRiverK.value = lerp(0.05, 0.8, n); GROUND.uPlaceK.value = lerp(0, 0.22, n); });
 
@@ -989,7 +989,7 @@
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
           float blink = smoothstep(0.35, 1.0, sin(uTime * (0.7 + aSeed.y * 1.6) + aSeed.x * 50.0) * 0.5 + 0.5);
-          vA = blink * uNight * smoothstep(520.0, 120.0, -mv.z);
+          vA = blink * uNight * (1.0 - smoothstep(120.0, 520.0, -mv.z));
           gl_PointSize = max(uScale * (0.6 + aSeed.z * 0.8) / -mv.z, 1.5);
         }`,
       fragmentShader: `
@@ -1710,7 +1710,7 @@
           for (int i = 0; i < 40; i++) {
             uv -= dlt;
             vec2 dd = (uv - uSun) * vec2(uAspect, 1.0);
-            acc += texture2D(tSrc, uv).rgb * w * smoothstep(0.55, 0.0, length(dd));
+            acc += texture2D(tSrc, uv).rgb * w * (1.0 - smoothstep(0.0, 0.55, length(dd)));
             w *= 0.955;
           }
           gl_FragColor = vec4(acc / 40.0, 1.0);
