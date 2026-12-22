@@ -1,172 +1,61 @@
-// Textos del showreel, en los dos idiomas. Todo sale de la web
-// (index.html y en/index.html): si cambia un dato allí, se cambia aquí
-// y se vuelve a generar el vídeo (ver README.md de esta carpeta).
-// Las cifras de las barras, los peldaños y las estrellas están en
-// reel.js (FIGURES), compartidas por los dos idiomas.
+// Textos del showreel, en los dos idiomas. Los datos salen todos de la web
+// (index.html y en/index.html): si cambia uno allí, se cambia aquí y se
+// vuelve a generar el vídeo (ver README.md). Las cifras escritas con cuentas
+// (−80 %, −90 %, 2, 9 y 34) y las 20 estrellas doradas están en film.js.
+// Entre asteriscos, lo que va en cursiva dorada. «|» separa líneas.
 window.CONTENT = {
   es: {
-    who: 'Daniel Navarro Delgado',
-    chapters: ['', '01 — Perfil', '02 — Del dato a la decisión', '03 — Caso de cliente', '04 — Caso interno',
-      '05 — Trayectoria', '06 — Formación', '07 — Certificaciones', '08 — Método', '09 — Explora en 3D', 'Barcelona'],
-    intro: { words: ['Finanzas.', 'Tecnología.', 'IA aplicada.'], line: 'Del dato de origen a la decisión' },
-    name: {
-      eyebrow: 'Finance & Technology Consultant',
-      first: 'Daniel', middle: 'Navarro', last: 'Delgado',
-      sub: 'Transformación financiera, Oracle EPM e inteligencia artificial aplicada',
-      meta: ['Deloitte', 'Barcelona'],
-    },
-    flow: {
-      title: ['Del dato de origen', 'a la <em>decisión</em>'],
-      stations: [
-        { k: 'Origen', t: 'Sistemas de negocio', d: 'SAP y otras fuentes financieras y operativas' },
-        { k: 'Integración', t: 'Metadatos, mappings y cargas', d: 'ODI, Data Exchange y EPM Automate' },
-        { k: 'Modelo', t: 'Oracle EPM Cloud', d: 'Cubos, dimensiones, jerarquías y reglas de negocio' },
-        { k: 'Salida', t: 'Presupuesto, forecast y reporting', d: 'Data Forms, Task Lists, Smart View y dashboards' },
-      ],
-      foot: 'Automatización e IA aplicada, en cualquiera de los cuatro pasos',
-    },
+    intro: ['Un dato, solo, no dice nada.', 'Miles juntos hacen ruido.', 'Hasta que das con *el ángulo.*'],
+    name: { lines: ['Daniel', '*Navarro Delgado*'], role: 'Finance & Technology Consultant', meta: 'Deloitte · Barcelona' },
+    flow: [
+      ['Origen', 'SAP y otras fuentes de negocio'],
+      ['Integración', 'ODI, Data Exchange y EPM Automate'],
+      ['Modelo', 'Oracle EPM Cloud'],
+      ['*Decisión*', 'Presupuesto, forecast y reporting'],
+    ],
     c02: {
-      kicker: 'Caso 02 · Proyecto de cliente · Deloitte',
-      title: ['Planificación y controlling', 'de un grupo industrial,', 'hacia <em>Oracle EPM Cloud</em>'],
-      context: 'Uno de los 10 mayores grupos empresariales de España por facturación',
-      barsLabel: 'Resultados · tiempo de proceso',
-      bars: ['Cubo de cálculo 1', 'Cubo de cálculo 2'],
-      before: 'Antes · 100',
-      fteUnit: 'FTE',
-      fte: 'de carga manual eliminada al automatizar las amortizaciones',
-      stats: [
-        { v: '≈100', l: 'reglas de cálculo diseñadas y validadas' },
-        { v: '10+', l: 'integraciones con coordinación funcional' },
-        { v: '30–40', l: 'mapeos coordinados entre sistemas' },
-      ],
+      title: { h: ['Uno de los 10 mayores', 'grupos empresariales', 'de España', 'por facturación'], v: ['Uno de los 10', 'mayores grupos', 'empresariales de España', 'por facturación'] },
+      sub: { h: ['Su planificación,', 'en Oracle EPM Cloud'], v: ['Su planificación, en Oracle EPM Cloud'] },
+      time: 'de tiempo de proceso', cubes: ['Cubo de cálculo 1', 'Cubo de cálculo 2'],
+      fte: { h: ['FTE de carga', 'manual *eliminada*'], v: ['FTE de carga', 'manual *eliminada*'] }, fteSub: 'al automatizar las amortizaciones',
     },
-    c01: {
-      kicker: 'Caso 01 · Iniciativa interna · Deloitte',
-      title: ['De una metodología', 'en hojas de cálculo', 'a una <em>herramienta</em>', 'de diagnóstico'],
-      role: 'Desarrollo completo de la herramienta',
-      domains: 'dominios financieros',
-      domainsSub: 'De un primer dominio a nueve, todos incorporados a la herramienta',
-      levers: ['Procesos', 'Tecnología', 'Organización'],
-      maturity: 'Madurez del 1 al 5',
-    },
-    career: {
-      title: ['De analista', 'a <em>consultor</em>'],
-      steps: [
-        { when: 'Jul — Dic 2024', role: 'IT Business Consultant', org: 'CleverStrategy' },
-        { when: 'Ene — Jun 2025', role: 'Finance & Technology Analyst', org: 'Deloitte' },
-        { when: 'Jul 2025 — Jun 2026', role: 'Finance & Technology Senior Analyst', org: 'Deloitte', badge: 'FY26 · Supera expectativas' },
-        { when: 'Jul 2026 — Hoy', role: 'Finance & Technology Consultant', org: 'Deloitte', badge: 'Puesto actual' },
-      ],
-    },
-    edu: {
-      title: ['Economía, negocio', 'y <em>psicología</em>'],
-      items: [
-        { grade: '9,7', of: 'sobre 10', name: 'Grado en Economía', school: 'Universitat Pompeu Fabra', note: 'TFG premiado y publicado' },
-        { grade: '29/30', of: '', name: 'Erasmus — International Business Economics', school: 'Università Milano-Bicocca', note: 'Magna Cum Laude' },
-        { grade: '1,3', of: 'nota A', name: 'Máster en Psicología Empresarial y Organizativa', school: 'Steinbeis University Berlin', note: '' },
-      ],
-    },
-    certs: {
-      unit: 'certificaciones',
-      ai: '20 de ellas en inteligencia artificial',
-      legendAi: 'Inteligencia artificial',
-      legendOther: 'Oracle Cloud, gestión y consultoría',
-    },
-    method: { kicker: 'Cómo trabajo', words: ['Entender', 'Construir', 'Probar', 'Compartir'] },
-    world: {
-      kicker: 'Explora en 3D',
-      title: 'El valle del <em>dato</em>',
-      sub: 'Mi trayectoria convertida en un paisaje que se explora con la cámara',
-      url: 'danielnavarro1600.github.io/explora',
-    },
-    close: {
-      role: 'Finance & Technology Consultant',
-      meta: 'Deloitte · Barcelona',
-      ask: '¿Hablamos de tu proyecto?',
-      url: 'danielnavarro1600.github.io',
-    },
+    c01: { title: { h: ['Nueve dominios', 'financieros,', '*una herramienta*'], v: ['Nueve dominios', 'financieros,', '*una herramienta*'] }, sub: ['Diagnóstico de', 'madurez financiera'] },
+    edu: [['9,7', 'sobre 10', 'TFG de Economía', 'Pompeu Fabra'], ['29', 'sobre 30', 'Erasmus', 'Milano-Bicocca'], ['1,3', 'nota A', 'Máster en psicología empresarial', 'Steinbeis Berlin']],
+    career: [
+      ['IT Business', '*Consultant*', 'CleverStrategy', 'Jul — Dic 2024'],
+      ['Finance & Technology', '*Analyst*', 'Deloitte', 'Ene — Jun 2025'],
+      ['Finance & Technology', '*Senior Analyst*', 'Deloitte', 'Jul 2025 — Jun 2026'],
+      ['Finance & Technology', '*Consultant*', 'Deloitte', 'Jul 2026 — Hoy'],
+    ],
+    certs: { unit: '*certificaciones*', ai: '20 en inteligencia artificial' },
+    world: { title: ['El valle del *dato*'], sub: 'Mi trayectoria, en un mundo 3D que puedes recorrer' },
+    close: { ask: ['¿Lo miramos', 'juntos?'], who: 'Daniel Navarro Delgado', url: 'danielnavarro1600.github.io' },
   },
-
   en: {
-    who: 'Daniel Navarro Delgado',
-    chapters: ['', '01 — Profile', '02 — From data to decision', '03 — Client case', '04 — Internal case',
-      '05 — Experience', '06 — Education', '07 — Certifications', '08 — Approach', '09 — Explore in 3D', 'Barcelona'],
-    intro: { words: ['Finance.', 'Technology.', 'Applied AI.'], line: 'From source data to the decision' },
-    name: {
-      eyebrow: 'Finance & Technology Consultant',
-      first: 'Daniel', middle: 'Navarro', last: 'Delgado',
-      sub: 'Finance transformation, Oracle EPM and applied artificial intelligence',
-      meta: ['Deloitte', 'Barcelona'],
-    },
-    flow: {
-      title: ['From source data', 'to the <em>decision</em>'],
-      stations: [
-        { k: 'Source', t: 'Business systems', d: "SAP and the organisation's other finance and operational sources" },
-        { k: 'Integration', t: 'Metadata, mappings and loads', d: 'ODI, Data Exchange and EPM Automate' },
-        { k: 'Model', t: 'Oracle EPM Cloud', d: 'Cubes, dimensions, hierarchies and business rules' },
-        { k: 'Output', t: 'Budget, forecast and reporting', d: 'Data Forms, Task Lists, Smart View and dashboards' },
-      ],
-      foot: 'Automation and applied AI, at any of the four steps',
-    },
+    intro: ['One data point says nothing.', 'Thousands of them make noise.', 'Until you find *the angle.*'],
+    name: { lines: ['Daniel', '*Navarro Delgado*'], role: 'Finance & Technology Consultant', meta: 'Deloitte · Barcelona' },
+    flow: [
+      ['Source', 'SAP and other business systems'],
+      ['Integration', 'ODI, Data Exchange and EPM Automate'],
+      ['Model', 'Oracle EPM Cloud'],
+      ['*Decision*', 'Budget, forecast and reporting'],
+    ],
     c02: {
-      kicker: 'Case 02 · Client project · Deloitte',
-      title: ['Planning and controlling', 'for an industrial group,', 'moving to <em>Oracle EPM Cloud</em>'],
-      context: "One of Spain's ten largest business groups by revenue",
-      barsLabel: 'Results · processing time',
-      bars: ['Calculation cube 1', 'Calculation cube 2'],
-      before: 'Before · 100',
-      fteUnit: 'FTE',
-      fte: 'of manual workload removed by automating depreciation',
-      stats: [
-        { v: '≈100', l: 'calculation rules designed and validated' },
-        { v: '10+', l: 'integrations under functional coordination' },
-        { v: '30–40', l: 'mappings coordinated across systems' },
-      ],
+      title: { h: ['One of Spain’s ten', 'largest business groups', 'by revenue'], v: ['One of Spain’s ten', 'largest business', 'groups by revenue'] },
+      sub: { h: ['Its planning,', 'on Oracle EPM Cloud'], v: ['Its planning, on Oracle EPM Cloud'] },
+      time: 'processing time', cubes: ['Calculation cube 1', 'Calculation cube 2'],
+      fte: { h: ['FTE of manual', 'work *removed*'], v: ['FTE of manual', 'work *removed*'] }, fteSub: 'by automating depreciation',
     },
-    c01: {
-      kicker: 'Case 01 · Internal initiative · Deloitte',
-      title: ['From a spreadsheet', 'methodology', 'to a <em>diagnostic</em>', 'tool'],
-      role: 'Full development of the tool',
-      domains: 'finance domains',
-      domainsSub: 'From a first domain to nine, all built into the tool',
-      levers: ['Processes', 'Technology', 'Organisation'],
-      maturity: 'Maturity from 1 to 5',
-    },
-    career: {
-      title: ['From analyst', 'to <em>consultant</em>'],
-      steps: [
-        { when: 'Jul — Dec 2024', role: 'IT Business Consultant', org: 'CleverStrategy' },
-        { when: 'Jan — Jun 2025', role: 'Finance & Technology Analyst', org: 'Deloitte' },
-        { when: 'Jul 2025 — Jun 2026', role: 'Finance & Technology Senior Analyst', org: 'Deloitte', badge: 'FY26 · Exceeds expectations' },
-        { when: 'Jul 2026 — Now', role: 'Finance & Technology Consultant', org: 'Deloitte', badge: 'Current role' },
-      ],
-    },
-    edu: {
-      title: ['Economics, business', 'and <em>psychology</em>'],
-      items: [
-        { grade: '9.7', of: 'out of 10', name: 'BSc in Economics', school: 'Universitat Pompeu Fabra', note: 'Award-winning, published thesis' },
-        { grade: '29/30', of: '', name: 'Erasmus — International Business Economics', school: 'Università Milano-Bicocca', note: 'Magna Cum Laude' },
-        { grade: '1.3', of: 'grade A', name: 'MSc in Business and Organisational Psychology', school: 'Steinbeis University Berlin', note: '' },
-      ],
-    },
-    certs: {
-      unit: 'certifications',
-      ai: '20 of them in artificial intelligence',
-      legendAi: 'Artificial intelligence',
-      legendOther: 'Oracle Cloud, management and consulting',
-    },
-    method: { kicker: 'How I work', words: ['Understand', 'Build', 'Test', 'Share'] },
-    world: {
-      kicker: 'Explore in 3D',
-      title: 'The valley of <em>data</em>',
-      sub: 'My professional path turned into a landscape you explore with the camera',
-      url: 'danielnavarro1600.github.io/en/explore',
-    },
-    close: {
-      role: 'Finance & Technology Consultant',
-      meta: 'Deloitte · Barcelona',
-      ask: 'Shall we talk about your project?',
-      url: 'danielnavarro1600.github.io',
-    },
+    c01: { title: { h: ['Nine finance', 'domains,', '*one tool*'], v: ['Nine finance', 'domains,', '*one tool*'] }, sub: ['Finance maturity', 'assessment'] },
+    edu: [['9.7', 'out of 10', 'Economics thesis', 'Pompeu Fabra'], ['29', 'out of 30', 'Erasmus', 'Milano-Bicocca'], ['1.3', 'grade A', 'MSc in business psychology', 'Steinbeis Berlin']],
+    career: [
+      ['IT Business', '*Consultant*', 'CleverStrategy', 'Jul — Dec 2024'],
+      ['Finance & Technology', '*Analyst*', 'Deloitte', 'Jan — Jun 2025'],
+      ['Finance & Technology', '*Senior Analyst*', 'Deloitte', 'Jul 2025 — Jun 2026'],
+      ['Finance & Technology', '*Consultant*', 'Deloitte', 'Jul 2026 — Now'],
+    ],
+    certs: { unit: '*certifications*', ai: '20 in artificial intelligence' },
+    world: { title: ['The valley of *data*'], sub: 'My career, as a 3D world you can explore' },
+    close: { ask: ['Shall we look', 'at it together?'], who: 'Daniel Navarro Delgado', url: 'danielnavarro1600.github.io' },
   },
 };
