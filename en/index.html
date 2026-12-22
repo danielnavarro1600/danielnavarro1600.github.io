@@ -60,7 +60,7 @@
     "@type": "ProfilePage",
     "url": "https://danielnavarro1600.github.io/en/",
     "inLanguage": "en-GB",
-    "dateModified": "2026-12-13",
+    "dateModified": "2026-12-22",
     "mainEntity": {
       "@type": "Person",
       "name": "Daniel Navarro Delgado",
@@ -161,24 +161,20 @@
   </script>
 
   <link rel="stylesheet" href="../assets/site.css" />
+  <script src="../assets/site.js" defer></script>
+  <script src="../assets/journey.js" defer fetchpriority="low"></script>
+  <script src="../assets/demos.js" defer fetchpriority="low"></script>
 
   <noscript>
     <style>
-      /* Sin JS no se añade .visible: el contenido debe verse igual. */
-      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-      /* Tampoco se añaden .scrolled ni .over-hero: se fija el fondo de la
-         barra para que sus enlaces se lean sobre cualquier sección. */
-      .nav::before { opacity: 1 !important; }
+      /* Sin JS, la barra queda fija en tinta y los pasos no reservan sitio
+         para el lienzo. */
+      .needs-js { display: none !important; }
     </style>
   </noscript>
 </head>
 
 <body>
-
-<!-- Versión en inglés de index.html: misma estructura, clases, IDs e iconos.
-     Cualquier cambio de contenido (textos, puestos, certificaciones...) se
-     hace en las dos páginas. El diseño y el comportamiento son compartidos
-     (../assets/site.css y ../assets/site.js). -->
 
 <!-- ============================ ICONOS ============================ -->
 <!-- Iconos propios, dibujados en una rejilla de 24×24. Cada uno se usa con
@@ -187,705 +183,480 @@
      GitHub son marcas y van rellenas. -->
 <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
   <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v16M5.5 13.5 12 20l6.5-6.5"/></symbol>
-  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13.5A9 9 0 1 1 10.5 3a7.5 7.5 0 0 0 10.5 10.5z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.64 5.64l1.77 1.77M16.6 16.6l1.77 1.77M5.64 18.36l1.77-1.77M16.6 7.4l1.77-1.77"/></symbol>
-  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3.5V20h16.5M8 15.5l3.5-4.5 3 3 5-6.5"/></symbol>
-  <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.38 3.36 2.5 7.5 2.5s7.5-1.12 7.5-2.5v-13M4.5 12c0 1.38 3.36 2.5 7.5 2.5s7.5-1.12 7.5-2.5"/></symbol>
   <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
-  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM7.5 9.5h9M7.5 13h5.5"/></symbol>
-  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12l1-8z"/></symbol>
   <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.3 7 21.5l5-2.5 5 2.5-1.5-8.2"/></symbol>
-  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.47 6.1 6.57.46-5.05 4.24 1.59 6.39L12 16.7l-5.58 3.49 1.59-6.39-5.05-4.24 6.57-.46L12 3z"/></symbol>
-  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
   <symbol id="i-contact" viewBox="0 0 24 24"><path d="M15 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 8v6M16 11h6"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5M8.5 13h7M8.5 16.5h5"/></symbol>
   <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M4.5 2h15A2.5 2.5 0 0 1 22 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 19.5v-15A2.5 2.5 0 0 1 4.5 2zM8.2 7.2a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0zM5.1 9.8h3v8.4h-3zM10 9.8h2.8v1.3c.5-.9 1.6-1.5 3-1.5 2.4 0 3.1 1.5 3.1 3.8v4.8h-2.9v-4.3c0-1.1-.3-1.9-1.4-1.9s-1.8.8-1.8 2v4.2H10z"/></symbol>
   <symbol id="i-github" viewBox="-2 -2 20 20"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.56-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
 </svg>
 
 <a href="#main" class="skip-link">Skip to content</a>
 
-<!-- ============================ NAV ============================ -->
-<nav class="nav over-hero" id="navbar">
+<!-- ============================ BARRA ============================ -->
+<nav class="nav over-dark" id="navbar" aria-label="Main">
   <span class="nav-progress" id="navProgress" aria-hidden="true"></span>
 
-  <a href="#hero" class="nav-logo">DN<span aria-hidden="true"></span></a>
+  <a href="#hero" class="nav-logo">Daniel Navarro</a>
 
   <div class="nav-links" id="navLinks">
     <a href="#skills">Capabilities</a>
     <a href="#projects">Work</a>
     <a href="#experience">Experience</a>
-    <a href="#education">Education</a>
     <a href="#certifications">Certifications</a>
-    <a href="#approach">Approach</a>
-    <a href="#contact" class="nav-link-cta">Contact</a>
+    <a href="#contact">Contact</a>
   </div>
 
   <div class="nav-tools">
-    <a class="icon-btn lang-switch" href="../" hreflang="es" lang="es">ES<span class="sr-only"> · Versión en español</span></a>
-    <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" aria-pressed="false" data-label-dark="Switch to dark theme" data-label-light="Switch to light theme">
+    <!-- El buscador lo activa el JS: sin él, el botón no aparece. -->
+    <button type="button" class="nav-search" id="finderOpen" aria-haspopup="dialog" hidden>
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+      <span>Search</span>
+      <kbd aria-hidden="true">/</kbd>
+    </button>
+    <a class="icon-btn lang-switch" href="../" hreflang="es" lang="es">ES<span class="sr-only">, versión en español</span></a>
+    <button type="button" class="icon-btn needs-js" id="themeToggle" aria-pressed="false" data-label-dark="Switch to dark theme" data-label-light="Switch to light theme">
       <svg class="icon theme-moon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>
       <svg class="icon theme-sun" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg>
       <span class="sr-only" id="themeLabel">Switch to dark theme</span>
     </button>
-    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu" data-label-open="Open menu" data-label-close="Close menu">
-      <span></span><span></span><span></span>
+    <button type="button" class="icon-btn hamburger needs-js" id="hamburger" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu" data-label-open="Open menu" data-label-close="Close menu">
+      <span></span><span></span>
     </button>
   </div>
 </nav>
 
 <main id="main">
 
-<!-- ============================ HERO ============================ -->
-<section class="hero" id="hero">
-  <div class="hero-bg" aria-hidden="true">
-    <svg class="hero-scene" viewBox="0 0 1600 1000" aria-hidden="true" focusable="false">
-    <defs><linearGradient id="hsSky" x1="0" y1="0" x2="0" y2="790" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#08080c"/><stop offset=".5" stop-color="#0d0b0d"/><stop offset=".8" stop-color="#2a1d0e"/><stop offset=".93" stop-color="#5c3f15"/><stop offset="1" stop-color="#8a6019"/></linearGradient><radialGradient id="hsSun" cx="1180" cy="772" r="640" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f6d77a" stop-opacity=".55"/><stop offset=".18" stop-color="#d4a017" stop-opacity=".24"/><stop offset=".5" stop-color="#8a5a10" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="hsRiver" x1="0" y1="760" x2="0" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3c8"/><stop offset=".4" stop-color="#f2c94c"/><stop offset="1" stop-color="#b8860b"/></linearGradient><linearGradient id="hsNight" x1="0" y1="0" x2="0" y2="790" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#04050b"/><stop offset=".55" stop-color="#0a0e1d"/><stop offset=".84" stop-color="#1a2342"/><stop offset="1" stop-color="#3a4774"/></linearGradient><radialGradient id="hsMoon" cx="1180" cy="772" r="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e6ecff" stop-opacity=".34"/><stop offset=".2" stop-color="#a9b8e8" stop-opacity=".12"/><stop offset=".55" stop-color="#5a6aa0" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="hsShoot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
-    <rect x="-800" y="-800" width="3200" height="1800" fill="url(#hsSky)"/><rect x="-800" y="-800" width="3200" height="1800" fill="url(#hsSun)"/>
-    <g fill="#f0ede8"><circle cx="377" cy="-78" r="1" opacity="0.29"/><circle cx="886" cy="95" r="1" opacity="0.70"/><circle cx="115" cy="-130" r="1" opacity="0.28"/><circle cx="-182" cy="143" r="2" opacity="0.31"/><circle cx="135" cy="306" r="1" opacity="0.54"/><circle cx="552" cy="588" r="1" opacity="0.53"/><circle cx="-80" cy="138" r="2" opacity="0.31"/><circle cx="340" cy="459" r="1" opacity="0.30"/><circle cx="970" cy="-48" r="1" opacity="0.52"/><circle cx="-249" cy="-151" r="1" opacity="0.50"/><circle cx="876" cy="428" r="1" opacity="0.54"/><circle cx="687" cy="42" r="1" opacity="0.60"/><circle cx="185" cy="264" r="2" opacity="0.50"/><circle cx="424" cy="162" r="2" opacity="0.74"/><circle cx="-116" cy="137" r="1" opacity="0.33"/><circle cx="773" cy="-168" r="1" opacity="0.63"/><circle cx="352" cy="361" r="2" opacity="0.50"/><circle cx="1512" cy="-144" r="1" opacity="0.72"/><circle cx="737" cy="336" r="1" opacity="0.62"/><circle cx="343" cy="266" r="1" opacity="0.39"/><circle cx="525" cy="340" r="1" opacity="0.72"/><circle cx="453" cy="293" r="1" opacity="0.28"/><circle cx="1443" cy="-95" r="1" opacity="0.45"/><circle cx="1800" cy="201" r="1" opacity="0.47"/><circle cx="1566" cy="498" r="1" opacity="0.60"/><circle cx="1967" cy="351" r="1" opacity="0.73"/><circle cx="-37" cy="-57" r="1" opacity="0.58"/><circle cx="-371" cy="471" r="1" opacity="0.38"/><circle cx="-390" cy="138" r="1" opacity="0.55"/><circle cx="364" cy="-98" r="2" opacity="0.73"/><circle cx="695" cy="503" r="2" opacity="0.45"/><circle cx="557" cy="-116" r="1" opacity="0.28"/><circle cx="-238" cy="-31" r="1" opacity="0.30"/><circle cx="1041" cy="-117" r="2" opacity="0.33"/><circle cx="-156" cy="93" r="1" opacity="0.29"/><circle cx="99" cy="103" r="1" opacity="0.73"/><circle cx="1045" cy="183" r="1" opacity="0.67"/><circle cx="1983" cy="176" r="1" opacity="0.41"/><circle cx="-54" cy="405" r="1" opacity="0.49"/><circle cx="1260" cy="217" r="1" opacity="0.73"/><circle cx="867" cy="-81" r="2" opacity="0.71"/><circle cx="1419" cy="40" r="1" opacity="0.60"/><circle cx="226" cy="96" r="1" opacity="0.43"/><circle cx="134" cy="237" r="2" opacity="0.41"/><circle cx="135" cy="455" r="1" opacity="0.65"/><circle cx="1563" cy="397" r="1" opacity="0.35"/><circle cx="782" cy="390" r="1" opacity="0.65"/><circle cx="733" cy="-43" r="2" opacity="0.73"/><circle cx="673" cy="557" r="1" opacity="0.73"/><circle cx="475" cy="-21" r="1" opacity="0.49"/><circle cx="410" cy="189" r="2" opacity="0.67"/><circle cx="750" cy="327" r="1" opacity="0.67"/><circle cx="-112" cy="113" r="1" opacity="0.49"/><circle cx="28" cy="437" r="1" opacity="0.29"/><circle cx="1870" cy="383" r="1" opacity="0.45"/><circle cx="1872" cy="385" r="1" opacity="0.75"/><circle cx="-333" cy="277" r="1" opacity="0.65"/><circle cx="-49" cy="467" r="1" opacity="0.58"/><circle cx="440" cy="243" r="1" opacity="0.26"/><circle cx="1518" cy="386" r="1" opacity="0.51"/><circle cx="1840" cy="150" r="1" opacity="0.66"/><circle cx="106" cy="3" r="1" opacity="0.50"/><circle cx="1432" cy="63" r="2" opacity="0.46"/><circle cx="-85" cy="535" r="1" opacity="0.70"/><circle cx="840" cy="468" r="2" opacity="0.32"/><circle cx="-35" cy="212" r="1" opacity="0.64"/><circle cx="-40" cy="-85" r="2" opacity="0.61"/><circle cx="935" cy="63" r="2" opacity="0.52"/><circle cx="757" cy="427" r="2" opacity="0.28"/><circle cx="59" cy="-165" r="1" opacity="0.50"/><circle cx="948" cy="414" r="1" opacity="0.47"/><circle cx="1070" cy="208" r="2" opacity="0.35"/><circle cx="265" cy="210" r="1" opacity="0.50"/><circle cx="194" cy="222" r="1" opacity="0.71"/><circle cx="1742" cy="-36" r="1" opacity="0.32"/><circle cx="-108" cy="157" r="1" opacity="0.59"/><circle cx="628" cy="-28" r="1" opacity="0.64"/><circle cx="1752" cy="-75" r="1" opacity="0.32"/><circle cx="1718" cy="581" r="1" opacity="0.62"/><circle cx="-174" cy="515" r="1" opacity="0.74"/><circle cx="1597" cy="-69" r="1" opacity="0.75"/><circle cx="569" cy="140" r="1" opacity="0.41"/><circle cx="1333" cy="-184" r="2" opacity="0.48"/><circle cx="1287" cy="110" r="2" opacity="0.56"/><circle cx="829" cy="-148" r="1" opacity="0.74"/></g>
-    <g class="hs-night"><rect x="-800" y="-800" width="3200" height="1800" fill="url(#hsNight)"/><rect x="-800" y="-800" width="3200" height="1800" fill="url(#hsMoon)"/><g fill="none" stroke="#f4f6ff" stroke-linecap="round"><path d="M-439 468h0M2086 124h0M328 700h0M1052 47h0M-152 -158h0M1311 54h0M327 713h0M833 599h0M-435 391h0M1644 684h0M1321 -16h0M1814 -181h0M1827 248h0M1703 -35h0M-70 684h0" stroke-width="1.4" opacity="0.45"/><path d="M201 -193h0M1650 -42h0M479 131h0M1300 40h0M586 309h0M630 497h0" stroke-width="1.4" opacity="0.85"/><path d="M-319 519h0M1632 -177h0M300 268h0M-434 183h0M1618 697h0M-242 695h0M724 526h0M201 92h0M1856 409h0M1423 606h0M1453 381h0M1505 312h0M1583 -198h0M765 545h0M807 -92h0M873 114h0M1002 638h0" stroke-width="1.8" opacity="0.45"/><path d="M113 -246h0M1602 -231h0M738 552h0M1755 385h0M511 50h0M178 672h0M1289 444h0M1825 108h0M876 -202h0M547 285h0M830 407h0M-415 -24h0M88 249h0M123 331h0M1424 469h0M-429 638h0M1691 25h0M1152 104h0M-98 -236h0M1908 -172h0M1371 264h0M310 128h0M-223 693h0M1710 685h0M1298 215h0M1817 570h0M139 716h0M1553 595h0M-306 67h0" stroke-width="1.8" opacity="0.85"/><path d="M-411 69h0M-86 444h0M2071 682h0M1796 226h0M1934 -11h0M1019 0h0M900 64h0M1434 484h0M1555 -242h0M1965 -154h0M-50 111h0M312 52h0M2076 -88h0M1264 110h0M1797 -232h0M215 515h0M2033 235h0M190 271h0M-342 483h0M897 282h0M1462 366h0M-14 -102h0M889 -137h0M-279 -14h0M-68 -142h0" stroke-width="2.2" opacity="0.45"/><path d="M1900 610h0M449 187h0M1063 163h0M821 462h0M216 321h0M685 -20h0M1883 124h0M-264 -79h0M714 173h0M1240 397h0M803 -211h0M-254 49h0M793 260h0M2022 128h0M-470 91h0M618 116h0M-407 548h0M367 93h0" stroke-width="2.2" opacity="0.85"/><path d="M1497 -240h0M-438 325h0M1587 464h0M1266 498h0M2043 234h0M850 -203h0" stroke-width="3" opacity="0.45"/><path d="M1111 114h0M124 161h0M1994 532h0M1203 167h0" stroke-width="3" opacity="0.85"/><path d="M51 563h0M1870 675h0" stroke-width="3.8" opacity="0.45"/><path d="M458 214h0M1056 422h0M474 -7h0M1913 -57h0M641 -24h0" stroke-width="3.8" opacity="0.85"/></g><g class="hs-tw" fill="#f4f6ff"><circle cx="-71" cy="419" r="1.5"/><circle cx="61" cy="518" r="1.9"/><circle cx="1304" cy="173" r="1.5"/><circle cx="543" cy="-103" r="1.5"/><circle cx="1251" cy="528" r="1.5"/><circle cx="778" cy="283" r="1.5"/><circle cx="1241" cy="357" r="1.9"/><circle cx="-329" cy="539" r="1.9"/><circle cx="1276" cy="405" r="1.5"/><circle cx="642" cy="145" r="1.5"/><circle cx="248" cy="577" r="1.5"/><circle cx="146" cy="132" r="1.9"/><circle cx="-120" cy="-103" r="1.5"/><circle cx="-137" cy="380" r="1.5"/><circle cx="1115" cy="-73" r="1.9"/><circle cx="534" cy="299" r="1.9"/><circle cx="258" cy="355" r="1.9"/><circle cx="1194" cy="357" r="1.9"/><circle cx="1962" cy="409" r="1.5"/><circle cx="765" cy="362" r="1.5"/><circle cx="1526" cy="358" r="1.9"/><circle cx="1956" cy="688" r="1.5"/><circle cx="411" cy="360" r="1.9"/><circle cx="-290" cy="622" r="1.5"/><circle cx="561" cy="420" r="1.5"/><circle cx="1077" cy="364" r="1.5"/><circle cx="1078" cy="483" r="1.5"/><circle cx="12" cy="-29" r="1.5"/><circle cx="-299" cy="48" r="1.5"/><circle cx="1661" cy="6" r="1.5"/><circle cx="836" cy="-120" r="1.9"/><circle cx="1284" cy="75" r="1.5"/><circle cx="2090" cy="-24" r="1.5"/><circle cx="1514" cy="625" r="1.5"/><circle cx="1478" cy="-52" r="1.5"/><circle cx="136" cy="168" r="1.9"/><circle cx="386" cy="394" r="1.5"/><circle cx="1857" cy="-202" r="1.5"/><circle cx="1386" cy="-204" r="1.5"/><circle cx="1634" cy="509" r="1.5"/></g><path class="hs-shoot" d="M0,0L150,0" stroke="url(#hsShoot)" stroke-width="2" stroke-linecap="round" transform="translate(1530 290) rotate(158)"/></g>
-    <path d="M-800,792C-767,786 -667,769 -600,755C-533,741 -467,722 -400,709C-333,697 -267,686 -200,679C-133,673 -67,673 0,670C67,667 133,667 200,661C267,654 333,643 400,631C467,618 533,599 600,585C667,571 733,557 800,548C867,539 933,537 1000,533C1067,529 1133,531 1200,527C1267,522 1333,515 1400,505C1467,494 1533,476 1600,462C1667,448 1733,430 1800,419C1867,409 1933,402 2000,397C2067,392 2133,394 2200,391C2267,387 2367,378 2400,376" fill="none" stroke="#d4a017" stroke-opacity=".3" stroke-width="1.4"/>
-    <path class="hs-dash" d="M-800,792C-767,788 -667,773 -600,766C-533,759 -467,753 -400,747C-333,742 -267,738 -200,733C-133,728 -67,724 0,718C67,712 133,706 200,698C267,689 333,680 400,670C467,660 533,649 600,639C667,630 733,620 800,612C867,604 933,598 1000,592C1067,586 1133,582 1200,577C1267,573 1333,569 1400,563C1467,558 1533,552 1600,544C1667,536 1733,527 1800,518C1867,508 1933,497 2000,487C2067,478 2133,467 2200,459C2267,451 2367,441 2400,437" fill="none" stroke="#d4a017" stroke-opacity=".22" stroke-width="1.2" stroke-dasharray="5 8"/>
-    <circle class="hs-sun" cx="1180" cy="780" r="74" fill="#f8dc8a" opacity=".9"/>
-    <path class="hs-r1" d="M-800,770C-780,770 -720,773 -680,773C-640,773 -600,772 -560,770C-520,769 -480,763 -440,762C-400,760 -360,762 -320,763C-280,764 -240,767 -200,768C-160,769 -120,766 -80,767C-40,768 0,770 40,772C80,773 120,776 160,776C200,775 240,770 280,768C320,766 360,764 400,764C440,763 480,766 520,766C560,766 600,763 640,763C680,763 720,764 760,766C800,768 840,773 880,774C920,776 960,774 1000,773C1040,772 1080,769 1120,768C1160,767 1200,770 1240,769C1280,768 1320,766 1360,764C1400,763 1440,760 1480,760C1520,761 1560,766 1600,768C1640,770 1680,772 1720,772C1760,773 1800,770 1840,770C1880,770 1920,773 1960,773C2000,773 2040,772 2080,770C2120,768 2160,763 2200,762C2240,760 2300,763 2320,763L2400,1040L-800,1040Z" fill="#5a3d14" stroke="#f2c94c" stroke-opacity="0.55" stroke-width="1.2"/>
-    <path class="hs-r2" d="M-800,815C-780,814 -720,808 -680,807C-640,805 -600,805 -560,805C-520,805 -480,806 -440,805C-400,805 -360,803 -320,802C-280,800 -240,797 -200,796C-160,795 -120,795 -80,797C-40,799 0,804 40,808C80,811 120,816 160,818C200,819 240,819 280,818C320,818 360,815 400,814C440,813 480,812 520,812C560,812 600,814 640,814C680,814 720,813 760,811C800,809 840,804 880,801C920,798 960,794 1000,793C1040,793 1080,794 1120,796C1160,798 1200,803 1240,806C1280,808 1320,810 1360,811C1400,812 1440,811 1480,811C1520,811 1560,811 1600,812C1640,813 1680,816 1720,818C1760,819 1800,821 1840,821C1880,820 1920,817 1960,814C2000,811 2040,805 2080,802C2120,800 2160,797 2200,797C2240,796 2300,799 2320,800L2400,1040L-800,1040Z" fill="#33230f" stroke="#f2c94c" stroke-opacity="0.3" stroke-width="1.2"/>
-    <path class="hs-r3" d="M-800,853C-780,852 -720,849 -680,848C-640,848 -600,848 -560,849C-520,851 -480,855 -440,859C-400,862 -360,868 -320,872C-280,876 -240,880 -200,882C-160,883 -120,883 -80,882C-40,882 0,879 40,877C80,876 120,874 160,873C200,872 240,872 280,872C320,871 360,872 400,871C440,870 480,868 520,865C560,862 600,858 640,854C680,851 720,847 760,845C800,843 840,843 880,844C920,845 960,849 1000,852C1040,855 1080,860 1120,863C1160,866 1200,868 1240,870C1280,871 1320,871 1360,871C1400,872 1440,871 1480,872C1520,873 1560,874 1600,876C1640,878 1680,881 1720,882C1760,883 1800,884 1840,883C1880,882 1920,879 1960,875C2000,872 2040,866 2080,862C2120,858 2160,853 2200,851C2240,849 2300,849 2320,848L2400,1040L-800,1040Z" fill="#1e160c" stroke="#f2c94c" stroke-opacity="0.18" stroke-width="1.2"/>
-    <path class="hs-r4" d="M-800,915C-780,917 -720,922 -680,924C-640,926 -600,928 -560,929C-520,930 -480,929 -440,929C-400,930 -360,930 -320,931C-280,932 -240,935 -200,937C-160,940 -120,944 -80,947C-40,950 0,953 40,954C80,955 120,954 160,953C200,951 240,947 280,943C320,939 360,934 400,931C440,927 480,924 520,922C560,920 600,920 640,920C680,919 720,921 760,921C800,921 840,921 880,920C920,919 960,917 1000,915C1040,914 1080,911 1120,911C1160,910 1200,910 1240,912C1280,914 1320,917 1360,921C1400,925 1440,931 1480,935C1520,939 1560,944 1600,946C1640,948 1680,949 1720,949C1760,949 1800,947 1840,946C1880,944 1920,942 1960,941C2000,940 2040,940 2080,940C2120,940 2160,941 2200,941C2240,941 2300,940 2320,940L2400,1040L-800,1040Z" fill="#120e0a" stroke="#f2c94c" stroke-opacity="0.1" stroke-width="1.2"/>
-    <g class="hs-river">
-    <path d="M904,763 898,768 894,773 894,778 896,784 900,789 905,794 911,800 918,805 924,811 930,816 935,822 939,827 940,832 940,835 938,837 935,841 928,845 916,853 905,861 896,871 888,882 884,895 883,909 885,924 891,938 900,951 912,964 925,977 942,990 961,1002 983,1015 1007,1029 1035,1042 1065,1055 1095,965 1065,957 1038,950 1014,943 993,936 976,929 961,923 949,917 939,912 933,907 928,903 925,900 924,897 923,894 924,888 927,881 933,873 942,865 951,856 956,846 958,836 955,827 951,819 945,813 938,808 930,803 923,798 916,794 909,789 904,785 900,781 898,777 897,774 900,770 906,765Z" fill="none" stroke="#f2c94c" stroke-opacity=".1" stroke-width="18" stroke-linejoin="round"/>
-    <path d="M904,763 898,768 894,773 894,778 896,784 900,789 905,794 911,800 918,805 924,811 930,816 935,822 939,827 940,832 940,835 938,837 935,841 928,845 916,853 905,861 896,871 888,882 884,895 883,909 885,924 891,938 900,951 912,964 925,977 942,990 961,1002 983,1015 1007,1029 1035,1042 1065,1055 1095,965 1065,957 1038,950 1014,943 993,936 976,929 961,923 949,917 939,912 933,907 928,903 925,900 924,897 923,894 924,888 927,881 933,873 942,865 951,856 956,846 958,836 955,827 951,819 945,813 938,808 930,803 923,798 916,794 909,789 904,785 900,781 898,777 897,774 900,770 906,765Z" fill="url(#hsRiver)" opacity=".74"/>
-    <path class="hs-flow" d="M905,764 900,768 896,772 895,776 896,780 898,784 902,788 907,792 912,796 918,800 924,804 930,809 935,813 940,818 944,823 947,828 949,833 948,838 946,843 942,849 935,855 926,862 918,869 912,876 908,883 905,890 904,897 904,904 906,912 910,919 916,927 923,935 932,942 944,950 957,959 972,967 990,975 1009,984 1030,992 1054,1001 1080,1010" fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 14" opacity=".85"/>
-    <g class="hs-labels" font-family="JetBrains Mono,monospace" font-size="15" letter-spacing="1.5" fill="#e9d6a0"><circle cx="905" cy="764" r="12" fill="none" stroke="#f2c94c" stroke-opacity=".5"/><circle cx="905" cy="764" r="4" fill="#fff3c8"/><text x="883" y="769" text-anchor="end">SOURCE</text><circle cx="935" cy="813" r="12" fill="none" stroke="#f2c94c" stroke-opacity=".5"/><circle cx="935" cy="813" r="4" fill="#fff3c8"/><text x="913" y="818" text-anchor="end">INTEGRATION</text><circle cx="903" cy="896" r="12" fill="none" stroke="#f2c94c" stroke-opacity=".5"/><circle cx="903" cy="896" r="4" fill="#fff3c8"/><text x="881" y="901" text-anchor="end">MODEL</text><circle cx="946" cy="952" r="12" fill="none" stroke="#f2c94c" stroke-opacity=".5"/><circle cx="946" cy="952" r="4" fill="#fff3c8"/><text x="968" y="957" text-anchor="start">DECISION</text></g></g>
-    <path d="M-800,988C-780,989 -720,994 -680,996C-640,998 -600,999 -560,999C-520,999 -480,997 -440,997C-400,996 -360,996 -320,996C-280,997 -240,999 -200,999C-160,1000 -120,1001 -80,1000C-40,999 0,996 40,994C80,991 120,987 160,985C200,983 240,983 280,983C320,983 360,985 400,986C440,987 480,988 520,988C560,988 600,987 640,987C680,986 720,985 760,986C800,987 840,990 880,993C920,995 960,999 1000,1001C1040,1003 1080,1003 1120,1003C1160,1002 1200,1000 1240,998C1280,997 1320,995 1360,994C1400,993 1440,994 1480,995C1520,995 1560,996 1600,995C1640,994 1680,991 1720,989C1760,987 1800,983 1840,982C1880,980 1920,980 1960,981C2000,981 2040,985 2080,987C2120,989 2160,991 2200,992C2240,993 2300,993 2320,993L2400,1040L-800,1040Z" fill="#0a0a0f"/>
-    </svg>
-  </div>
+<!-- ==================== PORTADA Y RECORRIDO ==================== -->
+<!-- La portada y los cuatro pasos comparten un lienzo WebGL que se queda
+     fijo detrás del texto (assets/journey.js). Es decorativo: sin JS o sin
+     WebGL se ve la imagen del valle y los pasos en una cuadrícula. -->
+<div class="journey" id="journey">
+  <div class="journey-view" aria-hidden="true"><div class="journey-stage">
+    <canvas id="journeyCanvas"></canvas>
+    <span class="journey-label" data-stage="3" data-at="0.05,-0.96,0.98">Period</span>
+    <span class="journey-label" data-stage="3" data-at="-0.98,-0.96,-0.05">Scenario</span>
+    <span class="journey-label" data-stage="3" data-at="-0.90,0,-0.90">Account</span>
+    <span class="journey-label" data-stage="4" data-at="-0.49,-0.84,0">Real</span>
+    <span class="journey-label" data-stage="4" data-at="0.69,-0.84,0">Forecast</span>
+    <span class="journey-label" data-stage="4" data-at="-0.86,0.24,0">Budget</span>
+  </div></div>
 
-  <div class="wrap">
-    <div class="hero-inner">
-      <div>
-        <div class="hero-top">
-          <p class="hero-status"><b aria-hidden="true"></b> Open to conversations</p>
-          <ul class="hero-meta">
-            <li>Barcelona</li>
-            <li>Deloitte</li>
-          </ul>
-        </div>
+  <section class="hero" id="hero">
+    <div class="wrap hero-inner">
 
-        <h1 class="hero-name">Daniel <em>Navarro<span> Delgado</span></em></h1>
+      <!-- Retrato recortado sobre fondo transparente (WebP con transparencia,
+           sacado de img/foto-perfil.jpg): se funde con el valle. -->
+      <img class="hero-portrait" src="../img/retrato-472.webp"
+        srcset="../img/retrato-320.webp 320w, ../img/retrato-472.webp 472w"
+        sizes="(max-width: 860px) 240px, 40vh"
+        alt="Portrait of Daniel Navarro Delgado, in profile and smiling"
+        width="472" height="1059" fetchpriority="high" decoding="async" />
 
-        <p class="hero-position">Finance &amp; Technology Consultant</p>
-
-        <p class="hero-role">Finance transformation, Oracle EPM and applied artificial intelligence</p>
-
+      <div class="hero-text">
+        <p class="hero-status" id="heroStatus" data-for="Prepared for {x}">Open to conversations</p>
+        <h1 class="hero-name">Daniel <span>Navarro Delgado</span></h1>
+        <p class="hero-role"><span lang="en">Finance &amp; Technology Consultant</span> at Deloitte, Barcelona</p>
         <p class="hero-lede">
-          I understand a finance need, translate it into a <b>functional structure</b>, build it
-          on <b>enterprise systems and data</b> and leave it tested, documented and ready to
-          use.
-        </p>
+          Finance transformation, Oracle EPM and applied artificial intelligence. I understand a
+          finance need, build it on enterprise systems and data, and leave it tested, documented
+          and ready to use.</p>
 
         <div class="hero-ctas">
-          <a href="#projects" class="btn btn--solid">See my work <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg></a>
-          <a href="#contact" class="btn btn--ghost">Get in touch</a>
-          <span class="hero-links">
-            <a href="../cv/cv-daniel-navarro-delgado-en.pdf" class="hero-cv" download>
-              <span class="hero-cv-label">Download CV</span>
-              <span class="hero-cv-meta">PDF</span>
-              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg>
-            </a>
-            <a href="explore/" class="hero-cv hero-cv--go" data-folder>
-              <span class="hero-cv-label">Explore in 3D</span>
-              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
-            </a>
-          </span>
+          <a href="#projects" class="btn btn--solid">See what I have built</a>
+          <a href="../cv/cv-daniel-navarro-delgado-en.pdf" class="btn btn--line" data-brief download>I have 30 seconds</a>
         </div>
-
-        <ul class="hero-tags">
-          <li class="chip">Oracle EPM Cloud</li>
-          <li class="chip">Essbase</li>
-          <li class="chip">ODI</li>
-          <li class="chip">Data integration</li>
-          <li class="chip">Solution development</li>
-          <li class="chip">Applied AI</li>
-        </ul>
+        <p class="hero-more">
+          <a href="../video/showreel-en.mp4" data-reel><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>One-minute video</a>
+          <a href="../cv/cv-daniel-navarro-delgado-en.pdf" download><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg>Download CV</a>
+          <a href="explore/" data-folder><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cube"/></svg>Explore in 3D</a>
+        </p>
       </div>
-
-      <figure class="hero-figure">
-        <div class="hero-photo">
-          <!-- Retrato ya recortado a 4:5 en WebP, en tres anchos: el navegador
-               elige el más pequeño que se ve nítido (unos 15 KB en móvil). El
-               JPEG original queda para los navegadores sin WebP. -->
-          <picture>
-            <source type="image/webp"
-              srcset="../img/foto-perfil-300.webp 300w, ../img/foto-perfil-400.webp 400w, ../img/foto-perfil-528.webp 528w"
-              sizes="(max-width: 840px) 150px, 340px" />
-            <img
-              src="../img/foto-perfil.jpg"
-              alt="Portrait of Daniel Navarro Delgado"
-              width="528" height="660"
-              fetchpriority="high"
-              decoding="async" />
-          </picture>
-          <!-- Showreel: toda la foto abre el vídeo. Sin JS, el enlace abre el
-               MP4 tal cual; con JS, se reproduce en la ventana #reel. -->
-          <a class="hero-reel" href="../video/showreel-en.mp4" data-reel>
-            <span class="hero-reel-badge">
-              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>
-              <span class="hero-reel-label">Watch showreel</span>
-              <span class="hero-reel-meta" aria-hidden="true">1:00</span>
-              <span class="sr-only">(one-minute video with sound)</span>
-            </span>
-          </a>
-        </div>
-        <figcaption class="hero-caption">
-          <span>Daniel Navarro Delgado</span>
-          <span>Barcelona</span>
-        </figcaption>
-      </figure>
     </div>
-  </div>
-</section>
+    <p class="hero-cue" aria-hidden="true">Scroll and follow the data</p>
+  </section>
 
-<!-- Cifras: una cinta oscura justo debajo del hero, que la continúa. -->
-<div class="ledger-band">
-  <div class="wrap">
-    <!-- Cifras: cada una se sostiene con lo que aparece más abajo en la página.
-         VERIFICAR: 34 es el total sin duplicar de las certificaciones listadas en
-         #certifications (20 IA + 10 Oracle + 10 gestión, con 6 certificaciones
-         Oracle de IA contadas en dos itinerarios). El JS recalcula el total y las
-         de IA desde el índice al cargar, así que basta con añadir o quitar
-         entradas allí (el 34 y el 20 escritos aquí son el valor sin JS). -->
-    <ul class="ledger">
-      <li>
-        <div class="ledger-num">3</div>
-        <div class="ledger-label"><b>Roles at Deloitte</b> from analyst to consultant since January 2025</div>
-      </li>
-      <li>
-        <div class="ledger-num">9</div>
-        <div class="ledger-label"><b>Finance domains</b> that I built into the maturity assessment accelerator</div>
-      </li>
-      <li>
-        <div class="ledger-num" id="certTotalHero">34</div>
-        <div class="ledger-label"><b>Certifications</b> <span id="certAiHero">20</span> of them in artificial intelligence</div>
-      </li>
-      <li>
-        <div class="ledger-num">3</div>
-        <div class="ledger-label"><b>Degrees</b> economics, international business and business psychology</div>
-      </li>
-    </ul>
-  </div>
+  <!-- ======================== CAPACIDADES ======================== -->
+  <section class="skills" id="skills" aria-labelledby="skillsTitle">
+    <div class="skills-rail">
+      <div class="wrap">
+        <h2 id="skillsTitle">From source data to the decision</h2>
+        <ol class="skills-steps">
+          <li><a href="#step-1">Source</a></li>
+          <li><a href="#step-2">Integration</a></li>
+          <li><a href="#step-3">Model</a></li>
+          <li><a href="#step-4">Decision</a></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="wrap journey-steps">
+      <article class="journey-step" id="step-1" data-find="Capabilities">
+        <div class="step-body">
+          <h3>First, understand the process</h3>
+          <p>
+            Planning, budgeting, forecasting and actuals; variance analysis, product profitability
+            and financial management of R&amp;D and investments. Before touching a system, the job is
+            to understand how an organisation plans and decides.</p>
+          <p class="step-note">The data comes from SAP and other finance and operational sources.</p>
+        </div>
+      </article>
+
+      <article class="journey-step" id="step-2" data-find="Capabilities">
+        <div class="step-body">
+          <h3>Then, move the data without losing any</h3>
+          <p>
+            Integrations with SAP, ODI, Data Exchange and EPM Automate: loads, mappings and metadata,
+            so that data arrives complete and traceable. And working out why a figure does not
+            reconcile.</p>
+          <p class="step-note needs-js">The dots that fall are rejected records. Further down you can hunt for one.</p>
+        </div>
+      </article>
+
+      <article class="journey-step" id="step-3" data-find="Capabilities">
+        <div class="step-body">
+          <h3>Model how the company plans</h3>
+          <p>
+            Cubes, dimensions, hierarchies and calculation rules on Oracle EPM Cloud. And when the
+            answer is not another spreadsheet, I build the tool: interface, data visualisation,
+            version control, deployment and shared persistence, so that several people can carry on
+            the same work.</p>
+        </div>
+      </article>
+
+      <article class="journey-step" id="step-4" data-find="Capabilities">
+        <div class="step-body">
+          <h3>And leave it ready for the decision</h3>
+          <p>
+            Data Forms, Task Lists, Smart View and dashboards for whoever has to decide. With
+            functional documentation, user and administration guides, executive presentations and
+            guided demos. A solution that nobody knows how to use is not finished yet.</p>
+          <p class="step-note">
+            Automation and AI come in at any of the four steps, where they reduce manual work,
+            improve documentation or raise the quality of the deliverable. Not where they only look
+            good.</p>
+        </div>
+      </article>
+    </div>
+  </section>
 </div>
 
-<!-- ======================== CAPACIDADES ======================== -->
-<section class="section section--alt" id="skills">
+<!-- ======================= EL MODELO VIVO ======================= -->
+<!-- Un modelo de planificación en miniatura (assets/demos.js). La empresa y
+     las cifras son inventadas y se dice. Sin JS la sección no aparece. -->
+<section class="section model" id="model" aria-labelledby="modelTitle" hidden>
   <div class="wrap">
-    <div class="head head--wide reveal">
-      <p class="eyebrow">01 — Capabilities</p>
-      <h2 class="title">What I can <em>solve</em></h2>
+    <div class="head">
+      <h2 class="title" id="modelTitle">Now you decide</h2>
       <p class="lede">
-        Not four separate specialities, but a single path: understand the finance process,
-        model and move its data, build the solution and explain it so that someone else can
-        use it.
-      </p>
+        My work in miniature, with a made-up company. Move a lever and everything recalculates;
+        press any figure to see where it comes from.</p>
     </div>
 
-    <ul class="pillars stagger">
-      <li class="card pillar reveal">
-        <span class="pillar-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg></span>
-        <h3>Understand the finance process</h3>
-        <p>
-          Planning, budgeting, forecasting and actuals; variance analysis, product
-          profitability and financial management of R&amp;D and investments. Before touching a
-          system, the job is to understand how an organisation plans and decides.
+    <div class="sim" id="sim">
+      <dl class="sim-pov">
+        <div><dt>Scenario</dt><dd>Forecast</dd></div>
+        <div><dt>Period</dt><dd>Full year</dd></div>
+        <div><dt>Entity</dt><dd>Sample company</dd></div>
+        <div><dt>Currency</dt><dd>Millions of euros</dd></div>
+      </dl>
+
+      <form class="sim-levers" id="simLevers">
+        <h3>Levers</h3>
+        <div class="lever"><label for="lvVolume">Sales volume</label><output for="lvVolume"></output>
+          <input type="range" id="lvVolume" name="volume" min="-20" max="20" step="1" value="0" /></div>
+        <div class="lever"><label for="lvPrice">Average price</label><output for="lvPrice"></output>
+          <input type="range" id="lvPrice" name="price" min="-10" max="10" step="0.5" value="0" /></div>
+        <div class="lever"><label for="lvCost">Cost per unit</label><output for="lvCost"></output>
+          <input type="range" id="lvCost" name="cost" min="-15" max="15" step="0.5" value="0" /></div>
+        <div class="lever"><label for="lvCapex">New investment</label><output for="lvCapex"></output>
+          <input type="range" id="lvCapex" name="capex" min="0" max="20" step="1" value="0" /></div>
+
+        <div class="sim-presets" role="group" aria-label="Sample situations">
+          <p>Or try a situation</p>
+          <button type="button" data-set="0,0,12,0">Raw materials go up</button>
+          <button type="button" data-set="12,-6,0,0">Cut prices to sell more</button>
+          <button type="button" data-set="15,0,-4,12">Invest in a new line</button>
+        </div>
+        <button type="reset" class="sim-reset">Back to budget</button>
+      </form>
+
+      <div class="sim-out">
+        <p class="sim-figure">
+          <span class="sim-figure-l">Operating profit</span>
+          <b id="simEbit">4,2</b>
+          <span class="sim-figure-d" id="simDelta"></span>
         </p>
-        <ul class="tags">
-          <li class="chip">Planning</li>
-          <li class="chip">Controlling</li>
-          <li class="chip">IFRS</li>
-        </ul>
-      </li>
-
-      <li class="card pillar reveal">
-        <span class="pillar-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-data"/></svg></span>
-        <h3>Model and move the data</h3>
-        <p>
-          Dimensional models on Oracle EPM Cloud —cubes, hierarchies and calculation rules— and
-          integrations with SAP, ODI, Data Exchange and EPM Automate: loads, mappings, metadata
-          and working out why a figure does not reconcile.
-        </p>
-        <ul class="tags">
-          <li class="chip">Oracle EPM Cloud</li>
-          <li class="chip">ODI</li>
-          <li class="chip">FDMEE</li>
-        </ul>
-      </li>
-
-      <li class="card pillar reveal">
-        <span class="pillar-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cube"/></svg></span>
-        <h3>Build the solution</h3>
-        <p>
-          When the answer is not another spreadsheet, I build it: interface, data
-          visualisation, version control, deployment and shared persistence, so that several
-          people can carry on the same work.
-        </p>
-        <ul class="tags">
-          <li class="chip">JavaScript</li>
-          <li class="chip">Git</li>
-          <li class="chip">Firebase</li>
-        </ul>
-      </li>
-
-      <li class="card pillar reveal">
-        <span class="pillar-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg></span>
-        <h3>Explain it so it gets used</h3>
-        <p>
-          Functional documentation, user and administration guides delivered to the client,
-          executive presentations and guided demos. A solution that nobody knows how to use is
-          not finished yet.
-        </p>
-        <ul class="tags">
-          <li class="chip">Documentation</li>
-          <li class="chip">Presentations</li>
-          <li class="chip">Internal training</li>
-        </ul>
-      </li>
-    </ul>
-
-    <div class="flow-block reveal">
-      <h3 class="flow-title">From source data to the finance decision</h3>
-      <ol class="flow">
-        <li class="flow-step">
-          <span class="flow-kicker">Source</span>
-          <h4>Business systems</h4>
-          <p>SAP and the organisation's other finance and operational sources.</p>
-        </li>
-        <li class="flow-step">
-          <span class="flow-kicker">Integration</span>
-          <h4>Metadata, mappings and loads</h4>
-          <p>ODI, Data Exchange and EPM Automate, so that data arrives complete and traceable.</p>
-        </li>
-        <li class="flow-step">
-          <span class="flow-kicker">Model</span>
-          <h4>Oracle EPM Cloud</h4>
-          <p>Cubes, dimensions, hierarchies and business rules that represent how the company plans.</p>
-        </li>
-        <li class="flow-step">
-          <span class="flow-kicker">Output</span>
-          <h4>Budget, forecast and reporting</h4>
-          <p>Data Forms, Task Lists, Smart View and dashboards for whoever has to decide.</p>
-        </li>
-      </ol>
-      <p class="flow-layer">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bolt"/></svg>
-        <span><b>Automation and applied AI, at any of the four steps</b> — where they reduce
-        manual work, improve documentation or raise the quality of the deliverable. Not where
-        they only look good.</span>
-      </p>
-    </div>
-
-    <div class="stack reveal">
-      <div class="stack-group">
-        <h3>Oracle &amp; EPM</h3>
-        <div class="stack-row"><span>Oracle EPM Cloud (Planning)</span><span class="stack-level">Advanced</span></div>
-        <div class="stack-row"><span>Oracle Cloud Infrastructure</span><span class="stack-level">Advanced</span></div>
-        <div class="stack-row"><span>Smart View &amp; Essbase</span><span class="stack-level">Proficient</span></div>
-        <div class="stack-row"><span>Oracle Data Integrator (ODI)</span><span class="stack-level">Proficient</span></div>
-        <div class="stack-row"><span>EPM Automate &amp; Data Exchange</span><span class="stack-level">Proficient</span></div>
-        <ul class="tags">
-          <li class="pill">Hyperion Planning</li>
-          <li class="pill">EPBCS</li>
-          <li class="pill">FDMEE</li>
-        </ul>
+        <p class="sim-say" id="simSay" role="status"></p>
+        <!-- El puente: repite en gráfico lo que dicen la frase y la tabla. -->
+        <div class="sim-bridge" id="simBridge" aria-hidden="true">
+          <div data-bar="budget"><i></i><b></b><span>Budget</span></div>
+          <div data-bar="volume"><i></i><b></b><span>Volume</span></div>
+          <div data-bar="price"><i></i><b></b><span>Price</span></div>
+          <div data-bar="cost"><i></i><b></b><span>Cost</span></div>
+          <div data-bar="capex"><i></i><b></b><span>Investment</span></div>
+          <div data-bar="forecast"><i></i><b></b><span>Forecast</span></div>
+        </div>
       </div>
 
-      <div class="stack-group">
-        <h3>Data and analytics</h3>
-        <div class="stack-row"><span>SQL &amp; Database Management</span><span class="stack-level">Advanced</span></div>
-        <div class="stack-row"><span>OCI Data Science</span><span class="stack-level">Proficient</span></div>
-        <div class="stack-row"><span>Python (Data &amp; ML)</span><span class="stack-level">Proficient</span></div>
-        <div class="stack-row"><span>Power BI</span><span class="stack-level">Proficient</span></div>
-        <ul class="tags">
-          <li class="pill">Loads and mappings</li>
-          <li class="pill">Metadata</li>
-          <li class="pill">Data validation</li>
-          <li class="pill">SAP S/4HANA (FI)</li>
-        </ul>
+      <div class="sim-sheet">
+        <table>
+          <caption>Income statement. Press a forecast figure to trace it.</caption>
+          <thead><tr><th scope="col"><span class="sr-only">Line</span></th><th scope="col">Budget</th><th scope="col">Forecast</th><th scope="col">Variance</th></tr></thead>
+          <tbody id="simRows">
+            <tr data-row="sales"><th scope="row">Sales</th><td></td><td><button type="button"></button></td><td></td></tr>
+            <tr data-row="cogs"><th scope="row">Cost of sales</th><td></td><td><button type="button"></button></td><td></td></tr>
+            <tr data-row="gross" class="sum"><th scope="row">Gross margin</th><td></td><td><button type="button"></button></td><td></td></tr>
+            <tr data-row="fixed"><th scope="row">Fixed costs</th><td></td><td><button type="button"></button></td><td></td></tr>
+            <tr data-row="da"><th scope="row">Depreciation</th><td></td><td><button type="button"></button></td><td></td></tr>
+            <tr data-row="ebit" class="sum"><th scope="row">Operating profit</th><td></td><td><button type="button"></button></td><td></td></tr>
+          </tbody>
+        </table>
+        <p class="sim-check" id="simCheck"><span>Check: sales at source minus sales in the model</span> <b></b></p>
+        <button type="button" class="sim-break" id="simBreak">Break the reconciliation</button>
       </div>
 
-      <div class="stack-group">
-        <h3>Applied AI</h3>
-        <div class="stack-row"><span>Generative AI &amp; Prompt Engineering</span><span class="stack-level">Advanced</span></div>
-        <ul class="tags">
-          <li class="pill">AI Agents</li>
-          <li class="pill">Anthropic Claude</li>
-          <li class="pill">ChatGPT</li>
-          <li class="pill">Google AI</li>
-          <li class="pill">Microsoft 365 Copilot</li>
-          <li class="pill">AI-assisted development</li>
-        </ul>
-      </div>
-
-      <div class="stack-group">
-        <h3>Development and deployment</h3>
-        <ul class="tags">
-          <li class="pill">HTML</li>
-          <li class="pill">CSS</li>
-          <li class="pill">JavaScript</li>
-          <li class="pill">Git</li>
-          <li class="pill">GitHub</li>
-          <li class="pill">GitHub Pages</li>
-          <li class="pill">Firebase Realtime Database</li>
-          <li class="pill">Data visualisation</li>
-          <li class="pill">Interface design</li>
-        </ul>
-      </div>
-
-      <div class="stack-group">
-        <h3>Finance and management control</h3>
-        <ul class="tags">
-          <li class="pill">Financial Planning</li>
-          <li class="pill">Budgeting</li>
-          <li class="pill">Forecasting</li>
-          <li class="pill">Controlling</li>
-          <li class="pill">Variance analysis</li>
-          <li class="pill">Product profitability</li>
-          <li class="pill">R&amp;D and investments</li>
-          <li class="pill">IFRS</li>
-          <li class="pill">Financial Modelling</li>
-          <li class="pill">Econometrics</li>
-        </ul>
-      </div>
-
-      <div class="stack-group">
-        <h3>Methods and consulting</h3>
-        <ul class="tags">
-          <li class="pill">Business Analysis</li>
-          <li class="pill">Agile</li>
-          <li class="pill">Scrum</li>
-          <li class="pill">ITIL 4</li>
-          <li class="pill">Lean Six Sigma</li>
-          <li class="pill">Jira</li>
-          <li class="pill">Functional documentation</li>
-          <li class="pill">Executive presentations</li>
-          <li class="pill">Stakeholder Management</li>
-          <li class="pill">Business Psychology</li>
-        </ul>
+      <div class="sim-trace" id="simTrace">
+        <h3 id="traceTitle"></h3>
+        <ol>
+          <li data-node="source"><button type="button" aria-pressed="false" disabled><b>Source</b><span></span></button></li>
+          <li data-node="map"><button type="button" aria-pressed="false" disabled><b>Integration</b><span></span></button></li>
+          <li data-node="rule"><button type="button" aria-pressed="false" disabled><b>Model</b><span></span></button></li>
+          <li data-node="report"><button type="button" aria-pressed="false" disabled><b>Report</b><span></span></button></li>
+        </ol>
+        <div class="trace-find" id="traceFind" role="status"></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ========================== TRABAJO ========================== -->
-<section class="section" id="projects">
+<section class="section" id="projects" aria-labelledby="projectsTitle">
   <div class="wrap">
-    <div class="head head--wide reveal">
-      <p class="eyebrow">02 — Work</p>
-      <h2 class="title">What I have <em>built</em></h2>
+    <div class="head">
+      <h2 class="title" id="projectsTitle">What I have built</h2>
       <p class="lede">
-        Two case studies and a few shorter pieces of work. Each card states what kind of work
-        it is and which part was mine, so that team work is not mistaken for my own.
-      </p>
+        Two case studies and three shorter pieces of work. Each one states what kind of work it is
+        and which part was mine, so that team work is not mistaken for my own.</p>
     </div>
 
-    <ul class="work stagger">
+    <article class="case" id="case-epm" data-find="Project">
+      <header class="case-head">
+        <p class="case-kind">Client project at Deloitte</p>
+        <h3>Planning and controlling for an industrial group, moving to Oracle EPM Cloud</h3>
+        <p class="case-lede">
+          One of <b>Spain's ten largest business groups by revenue</b> ran its planning and
+          controlling on an earlier platform. The project moved those processes to Oracle EPM Cloud
+          without losing the business logic behind each figure.</p>
+      </header>
 
-      <!-- NOTA DE PUBLICACIÓN: el acelerador se describe por lo que hace, sin su
-           nombre interno de producto ni detalle de la metodología, por tratarse de
-           un activo interno. Si la denominación está autorizada para uso público,
-           puede añadirse en el título y en la etiqueta. -->
-      <li class="card work-card work-card--feature reveal">
-        <div class="work-top">
-          <span class="work-idx">Case 01</span>
-          <span class="work-kind">Internal initiative · Deloitte</span>
+      <!-- Las barras son tiempo: todas avanzan a la misma velocidad y cada
+           una se para donde le toca. Sin JS se ven ya completas. -->
+      <figure class="exhibit race" id="race">
+        <figcaption>
+          <strong>How long a calculation takes now</strong>
+          <span>To scale: if it used to take 10 seconds, it would now take 2 and 1.</span>
+        </figcaption>
+        <ul class="race-lanes">
+          <li data-seconds="10"><span class="race-name">Before</span><span class="race-track"><i></i></span><span class="race-time">100%</span></li>
+          <li data-seconds="2" class="is-now"><span class="race-name">Calculation cube 1</span><span class="race-track"><i></i></span><span class="race-time">−80%</span></li>
+          <li data-seconds="1" class="is-now"><span class="race-name">Calculation cube 2</span><span class="race-track"><i></i></span><span class="race-time">−90%</span></li>
+        </ul>
+        <button type="button" class="btn btn--gold" id="raceRun" hidden data-label="Start all three at once" data-label-again="Run again">Start all three at once</button>
+      </figure>
+
+      <ul class="case-figures">
+        <li><b>2</b> full-time employees: the manual workload removed by automating depreciation</li>
+        <li><b>≈100</b> calculation rules designed and validated</li>
+        <li><b>10+</b> integrations under functional coordination</li>
+        <li><b>30–40</b> mappings coordinated across systems</li>
+      </ul>
+
+      <dl class="case-facts">
+        <div>
+          <dt>Context</dt>
+          <dd>Long-range planning scenarios, budget, forecast and actuals, covering margins,
+            prices, variance analysis, product profitability and <b>financial management of
+            R&amp;D and investments</b>.</dd>
         </div>
+        <div>
+          <dt>Challenge</dt>
+          <dd>A model like this is not migrated by copying structures. You have to understand
+            what each dimension and each rule represents before rebuilding it, or the new system
+            returns numbers nobody recognises.</dd>
+        </div>
+        <div>
+          <dt>My contribution</dt>
+          <dd>I worked on the functional design of the dimensional model and the calculation
+            rules (around one hundred of them, for capitalisations, depreciation and financial
+            effects under <b>IFRS and tax criteria</b>), on the functional coordination of more
+            than ten integrations and between thirty and forty mappings, and on validating the
+            loaded data.</dd>
+        </div>
+        <div>
+          <dt>Results</dt>
+          <dd><b>Processing-time reductions of 80% and 90%</b> in two calculation cubes, and an
+            automated depreciation calculation that removed manual effort equivalent to
+            <b>two full-time employees</b>. The redesign of the rules and of the tax calculation
+            process also reduced recurring errors.</dd>
+        </div>
+        <div>
+          <dt>Diagnosis</dt>
+          <dd>When a figure does not reconcile, the job is to trace it: which rule ran, with
+            which period and scenario, which records were rejected and at what point the mapping
+            stopped transforming what it should.</dd>
+        </div>
+      </dl>
+
+      <details class="more">
+        <summary>What we worked with</summary>
+        <ul>
+          <li><strong>Oracle EPM Cloud and Hyperion Planning</strong>, with Essbase as the calculation engine of the model.</li>
+          <li><strong>Integrations</strong> with SAP and other business sources through ODI, FDMEE, Data Exchange and EPM Automate.</li>
+          <li><strong>Data and metadata loads</strong>, business rules, mappings and review of execution logs to locate the source of a difference.</li>
+          <li><strong>Validation in test environments</strong> before every production update.</li>
+          <li><strong>Analytical outputs</strong>: Data Forms, Task Lists, Smart View and dashboards for whoever has to decide.</li>
+        </ul>
+      </details>
+      <p class="case-with"><b>With</b> Oracle EPM Cloud, Hyperion Planning, Essbase, ODI, FDMEE, SAP, IFRS</p>
+    </article>
+
+    <!-- NOTA DE PUBLICACIÓN: el acelerador se describe por lo que hace, sin su
+         nombre interno de producto ni detalle de la metodología, por tratarse de
+         un activo interno. La demostración usa dominios numerados y niveles
+         inventados: no reproduce la metodología. -->
+    <article class="case" id="case-maturity" data-find="Project">
+      <header class="case-head">
+        <p class="case-kind">Internal initiative at Deloitte</p>
         <h3>From a spreadsheet methodology to a diagnostic tool</h3>
         <p class="case-lede">
           A methodology for assessing the <b>maturity of the finance function</b> lived scattered
           across spreadsheets. I developed the web application that replaces it: a team can walk
-          through it in a client conversation without losing the rigour of the model behind it.
-        </p>
+          through it in a client conversation without losing the rigour of the model behind it.</p>
+      </header>
 
-        <!-- Visual panel: it sums up what the facts below already say (so it is
-             hidden from screen readers, which read the text). -->
-        <div class="case-vis reveal" aria-hidden="true">
-          <p class="case-vis-k">Scope · multi-domain architecture</p>
-          <ol class="vis-domains"><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li><li>7</li><li>8</li><li>9</li></ol>
-          <p class="case-vis-cap"><b>From a first domain to nine</b>, all built into the tool.</p>
-          <p class="case-vis-k">Three levers</p>
-          <ul class="vis-levers"><li>Processes</li><li>Technology</li><li>Organisation</li></ul>
-          <p class="case-vis-k">Maturity from 1 to 5</p>
-          <ol class="vis-levels"><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li></ol>
+      <figure class="exhibit heat needs-js" id="heat">
+        <figcaption>
+          <strong>Nine domains, three levers, five levels</strong>
+          <span>The idea, with made-up data. Press a cell to change its level.</span>
+        </figcaption>
+        <div class="heat-grid" id="heatGrid" role="group" aria-label="Sample maturity levels"
+             data-levers="Processes|Technology|Organisation"
+             data-cell="Domain {d}, {l}: level {n} of 5"
+             data-levels="2,3,4,3,2,1,4,3,3;3,3,2,4,2,2,3,1,4;2,4,3,3,3,1,4,2,3"></div>
+        <svg class="heat-radar" id="heatRadar" viewBox="-130 -130 260 260" aria-hidden="true" focusable="false"></svg>
+        <p class="heat-say" id="heatSay" role="status"
+           data-gap="Widest gap against the target: domain {d}, {g} points away."
+           data-done="All nine domains reach the target."></p>
+      </figure>
+
+      <dl class="case-facts">
+        <div>
+          <dt>Context</dt>
+          <dd>The model assesses finance capabilities and sub-capabilities across three levers
+            (<b>processes, technology and organisation</b>), with maturity levels from 1 to 5,
+            key questions, evidence and associated initiatives.</dd>
         </div>
+        <div>
+          <dt>Challenge</dt>
+          <dd>Keep that methodological richness without overwhelming the person using it. A
+            spreadsheet holds the information, but you cannot navigate it in front of anyone.</dd>
+        </div>
+        <div>
+          <dt>My contribution</dt>
+          <dd><b>Full development of the tool</b>: functional interpretation and structuring of
+            the model, user-experience design and the incorporation of the nine domains, with
+            navigation, comparative radar charts, a maturity heatmap, gaps against the target,
+            priorities and <b>initiatives linked to the diagnosis</b>. The methodological content
+            was developed by the team.</dd>
+        </div>
+        <div>
+          <dt>Scope</dt>
+          <dd>From a first domain to a <b>multi-domain architecture of nine finance
+            domains</b>, all built into the tool: financial planning and analysis, controlling,
+            transactional processes and business finance, among others.</dd>
+        </div>
+      </dl>
 
-        <dl class="case-facts">
-          <div>
-            <dt>Context</dt>
-            <dd>The model assesses finance capabilities and sub-capabilities across three levers
-              —<b>processes, technology and organisation</b>— with maturity levels from 1 to 5,
-              key questions, evidence and associated initiatives.</dd>
-          </div>
-          <div>
-            <dt>Challenge</dt>
-            <dd>Keep that methodological richness without overwhelming the person using it. A
-              spreadsheet holds the information, but you cannot navigate it in front of anyone.</dd>
-          </div>
-          <div>
-            <dt>My contribution</dt>
-            <dd><b>Full development of the tool</b>: functional interpretation and structuring of
-              the model, user-experience design and the incorporation of the nine domains, with
-              navigation, comparative radar charts, a maturity heatmap, gaps against the target,
-              priorities and <b>initiatives linked to the diagnosis</b>. The methodological content
-              was developed by the team.</dd>
-          </div>
-          <div>
-            <dt>Scope</dt>
-            <dd>From a first domain to a <b>multi-domain architecture of nine finance
-              domains</b>, all built into the tool: financial planning and analysis, controlling,
-              transactional processes and business finance, among others.</dd>
-          </div>
-        </dl>
-
-        <details class="case-more">
-          <summary>How it was built</summary>
-          <ul>
-            <li><strong>Short iterations.</strong> A first usable version before a complete version on paper; then improvements in robustness, functionality and design before each review.</li>
-            <li><strong>Version control with Git and GitHub</strong>, with separate branches for development and publishing, and only stable versions merged into the main branch.</li>
-            <li><strong>Publishing with GitHub Pages</strong>, also solving everything around a deployment: caching, version updates and continuity between sessions.</li>
-            <li><strong>Shared persistence with Firebase</strong>, to move from data stored in a single browser to scenarios that several people can carry on.</li>
-            <li><strong>Industrialised domain onboarding</strong>: a parameterisable data structure that allows a new domain to be added without rebuilding the tool.</li>
-            <li><strong>Functional and edge-case testing</strong> before every delivery.</li>
-            <li><strong>Executive presentation and guided demo</strong>, already used in client conversations. Because it is an interactive tool, walking through it explains its value far better than a set of screenshots.</li>
-          </ul>
-        </details>
-
-        <ul class="tags">
-          <li class="chip">Maturity assessment</li>
-          <li class="chip">Multi-domain architecture</li>
-          <li class="chip">JavaScript</li>
-          <li class="chip">Git</li>
-          <li class="chip">GitHub Pages</li>
-          <li class="chip">Firebase</li>
-          <li class="chip">Data visualisation</li>
-          <li class="chip">Applied AI</li>
+      <details class="more">
+        <summary>How it was built</summary>
+        <ul>
+          <li><strong>Short iterations.</strong> A first usable version before a complete version on paper; then improvements in robustness, functionality and design before each review.</li>
+          <li><strong>Version control with Git and GitHub</strong>, with separate branches for development and publishing, and only stable versions merged into the main branch.</li>
+          <li><strong>Publishing with GitHub Pages</strong>, also solving everything around a deployment: caching, version updates and continuity between sessions.</li>
+          <li><strong>Shared persistence with Firebase</strong>, to move from data stored in a single browser to scenarios that several people can carry on.</li>
+          <li><strong>Industrialised domain onboarding</strong>: a parameterisable data structure that allows a new domain to be added without rebuilding the tool.</li>
+          <li><strong>Functional and edge-case testing</strong> before every delivery.</li>
+          <li><strong>Executive presentation and guided demo</strong>, already used in client conversations. Because it is an interactive tool, walking through it explains its value far better than a set of screenshots.</li>
         </ul>
-      </li>
+      </details>
+      <p class="case-with"><b>With</b> JavaScript, Git, GitHub Pages, Firebase, data visualisation, applied AI</p>
+    </article>
 
-      <li class="card work-card work-card--feature reveal">
-        <div class="work-top">
-          <span class="work-idx">Case 02</span>
-          <span class="work-kind">Client project · Deloitte</span>
-        </div>
-        <h3>Planning and controlling for an industrial group, moving to Oracle EPM Cloud</h3>
-        <p class="case-lede">
-          One of <b>Spain's ten largest business groups by revenue</b> ran its planning and
-          controlling on an earlier platform. The project moved those processes to Oracle EPM
-          Cloud without losing the business logic behind each figure.
-        </p>
-
-        <!-- Visual panel: it sums up the results the facts below already give
-             (hidden from screen readers, which read the text). -->
-        <div class="case-vis reveal" aria-hidden="true">
-          <p class="case-vis-k">Results · processing time</p>
-          <div class="vis-bar"><p>Calculation cube 1 <b>−80%</b></p><span class="vis-before">Before · 100</span><span class="vis-after vis-w20">20</span></div>
-          <div class="vis-bar"><p>Calculation cube 2 <b>−90%</b></p><span class="vis-before">Before · 100</span><span class="vis-after vis-w10">10</span></div>
-          <dl class="vis-kpis">
-            <div><dt>2 FTE</dt><dd>of manual workload removed by automating depreciation</dd></div>
-            <div><dt>≈100</dt><dd>calculation rules designed and validated</dd></div>
-            <div><dt>10+</dt><dd>integrations under functional coordination</dd></div>
-            <div><dt>30–40</dt><dd>mappings coordinated across systems</dd></div>
-          </dl>
-        </div>
-
-        <dl class="case-facts">
-          <div>
-            <dt>Context</dt>
-            <dd>Long-range planning scenarios, budget, forecast and actuals, covering margins,
-              prices, variance analysis, product profitability and <b>financial management of
-              R&amp;D and investments</b>.</dd>
-          </div>
-          <div>
-            <dt>Challenge</dt>
-            <dd>A model like this is not migrated by copying structures. You have to understand
-              what each dimension and each rule represents before rebuilding it, or the new system
-              returns numbers nobody recognises.</dd>
-          </div>
-          <div>
-            <dt>My contribution</dt>
-            <dd>I worked on the functional design of the dimensional model and the calculation
-              rules (around one hundred of them, for capitalisations, depreciation and financial
-              effects under <b>IFRS and tax criteria</b>), on the functional coordination of more
-              than ten integrations and between thirty and forty mappings, and on validating the
-              loaded data.</dd>
-          </div>
-          <div>
-            <dt>Results</dt>
-            <dd><b>Processing-time reductions of 80% and 90%</b> in two calculation cubes, and an
-              automated depreciation calculation that removed manual effort equivalent to
-              <b>two full-time employees</b>. The redesign of the rules and of the tax calculation
-              process also reduced recurring errors.</dd>
-          </div>
-          <div>
-            <dt>Diagnosis</dt>
-            <dd>When a figure does not reconcile, the job is to trace it: which rule ran, with
-              which period and scenario, which records were rejected and at what point the mapping
-              stopped transforming what it should.</dd>
-          </div>
-        </dl>
-
-        <details class="case-more">
-          <summary>What we worked with</summary>
-          <ul>
-            <li><strong>Oracle EPM Cloud and Hyperion Planning</strong>, with Essbase as the calculation engine of the model.</li>
-            <li><strong>Integrations</strong> with SAP and other business sources through ODI, FDMEE, Data Exchange and EPM Automate.</li>
-            <li><strong>Data and metadata loads</strong>, business rules, mappings and review of execution logs to locate the source of a difference.</li>
-            <li><strong>Validation in test environments</strong> before every production update.</li>
-            <li><strong>Analytical outputs</strong>: Data Forms, Task Lists, Smart View and dashboards for whoever has to decide.</li>
-          </ul>
-        </details>
-
-        <ul class="tags">
-          <li class="chip">Oracle EPM Cloud</li>
-          <li class="chip">Hyperion Planning</li>
-          <li class="chip">Essbase</li>
-          <li class="chip">ODI</li>
-          <li class="chip">FDMEE</li>
-          <li class="chip">SAP</li>
-          <li class="chip">IFRS</li>
-        </ul>
-      </li>
-
-      <li class="card work-card reveal">
-        <div class="work-top">
-          <span class="work-idx">03</span>
-          <span class="work-kind">Internal documentation</span>
-        </div>
+    <ul class="minor">
+      <li data-find="Project">
+        <p class="case-kind">Internal documentation</p>
         <h3>Oracle EPM user and administration guides</h3>
-        <dl class="work-facts">
-          <div>
-            <dt>Context</dt>
-            <dd>A planning and controlling solution does not run itself: the team and the client's
-              users need to know how to operate it and how to administer it.</dd>
-          </div>
-          <div>
-            <dt>Contribution</dt>
-            <dd>I wrote the <b>user and administration guides</b> for the Oracle EPM solution,
-              delivered to the team and the client, covering the processes, day-to-day operation
-              and the technical aspects needed to work with it independently.</dd>
-          </div>
-        </dl>
-        <ul class="tags">
-          <li class="chip">Functional documentation</li>
-          <li class="chip">Client deliverable</li>
-          <li class="chip">Oracle EPM</li>
-        </ul>
+        <p>
+          A planning and controlling solution does not run itself. I wrote the <b>user and
+          administration guides</b>, delivered to the team and the client, covering the processes,
+          day-to-day operation and the technical aspects needed to work with it independently.</p>
       </li>
-
-      <li class="card work-card reveal">
-        <div class="work-top">
-          <span class="work-idx">04</span>
-          <span class="work-kind">Internal initiative · Deloitte</span>
-        </div>
+      <li data-find="Project">
+        <p class="case-kind">Internal initiative at Deloitte</p>
         <h3>AI adoption session for the team</h3>
-        <dl class="work-facts">
-          <div>
-            <dt>Context</dt>
-            <dd>A team of <b>around 15 people</b>, curious about generative AI but with no shared
-              reference on when to use it in their daily work.</dd>
-          </div>
-          <div>
-            <dt>Contribution</dt>
-            <dd>I prepared and delivered a session with my own materials, comparing Claude, ChatGPT
-              and Gemini on real consulting cases: when each tool genuinely helps in day-to-day work
-              and when it is not worth it.</dd>
-          </div>
-        </dl>
-        <ul class="tags">
-          <li class="chip">Claude</li>
-          <li class="chip">ChatGPT</li>
-          <li class="chip">Gemini</li>
-          <li class="chip">Prompt Engineering</li>
-        </ul>
+        <p>
+          For <b>around 15 people</b>, curious about generative AI but with no shared reference on
+          when to use it. I prepared and delivered the session with my own materials, comparing
+          Claude, ChatGPT and Gemini on real consulting cases: when each tool genuinely helps and
+          when it is not worth it.</p>
       </li>
-
-      <li class="card work-card reveal">
-        <div class="work-top">
-          <span class="work-idx">05</span>
-          <span class="work-kind">Outreach</span>
-        </div>
+      <li data-find="Project">
+        <p class="case-kind">Outreach</p>
         <h3>Personal finance workshop at a secondary school</h3>
-        <dl class="work-facts">
-          <div>
-            <dt>Context</dt>
-            <dd>Teenagers with no prior financial education, in a workshop format.</dd>
-          </div>
-          <div>
-            <dt>Outcome</dt>
-            <dd>Students and school asked to repeat the experience. Explaining financial concepts
-              to someone starting from scratch is the same muscle I use when presenting a model to
-              the business.</dd>
-          </div>
-        </dl>
-        <ul class="tags">
-          <li class="chip">Financial education</li>
-          <li class="chip">Public Speaking</li>
-        </ul>
+        <p>
+          For teenagers with no prior financial education. Students and school asked to repeat the
+          experience. Explaining financial concepts to someone starting from scratch is the same
+          muscle I use when presenting a model to the business.</p>
       </li>
-
     </ul>
   </div>
 </section>
 
 <!-- ========================= TRAYECTORIA ========================= -->
-<section class="section section--alt" id="experience">
+<section class="section section--tone" id="experience" aria-labelledby="experienceTitle">
   <div class="wrap">
-    <div class="head head--wide reveal">
-      <p class="eyebrow">03 — Experience</p>
-      <h2 class="title">The path <em>so far</em></h2>
+    <div class="head">
+      <h2 class="title" id="experienceTitle">The path so far</h2>
       <p class="lede">
-        From analyst to consultant on finance and technology transformation projects, with a
-        steady increase in functional, technical and coordination responsibility.
-      </p>
+        From analyst to consultant on finance and technology transformation projects, with a steady
+        increase in functional, technical and coordination responsibility.</p>
     </div>
 
-    <!-- Staircase: the progression at a glance. Each step is as wide as it
-         lasted (6, 6, 12 and 6 months to date). It repeats the timeline
-         below, so it is hidden from screen readers. -->
-    <div class="steps reveal" aria-hidden="true">
-      <ol class="steps-bars">
-        <li class="step-1"><span class="step-when">Jul — Dec 2024</span><b>IT Business Consultant</b><span>CleverStrategy</span></li>
-        <li class="step-2"><span class="step-when">Jan — Jun 2025</span><b>Finance &amp; Technology Analyst</b><span>Deloitte</span></li>
-        <li class="step-3"><span class="step-when">Jul 2025 — Jun 2026</span><b>Finance &amp; Technology Senior Analyst</b><span>Deloitte · FY26 exceeds expectations</span></li>
-        <li class="step-4 step-now"><span class="step-when">Jul 2026 — Now</span><b>Finance &amp; Technology Consultant</b><span>Deloitte · current role</span></li>
-      </ol>
-      <p class="steps-axis"><span>Jul 2024</span><span>2025</span><span>2026</span><span>Now</span></p>
-    </div>
-
-    <ol class="timeline">
-
-      <!-- Los tres puestos en Deloitte forman una sola entrada: a la izquierda,
-           la empresa y el periodo total (fijos al desplazarse, en escritorio);
-           a la derecha, los puestos del más reciente al más antiguo, unidos
-           por un riel. Si se añade un puesto, actualizar también «3 roles». -->
-      <li class="tl-item tl-item--group">
-        <div class="tl-aside reveal">
-          <p class="tl-period"><time datetime="2025-01">Jan 2025</time> — Present</p>
-          <h3 class="tl-company">Deloitte</h3>
-          <p class="tl-count">3 roles</p>
+    <!-- Los puestos, del más reciente al más antiguo. --from y --len son
+         meses desde julio de 2024 y duración: dibujan la barra de cada uno
+         a escala (el puesto actual llega hasta --now, que calcula el JS). -->
+    <ol class="roles" id="roles">
+      <li class="role role--now" style="--from: 24; --len: 6" data-find="Role">
+        <div class="role-when">
+          <p><time datetime="2026-07">Jul 2026</time> to date</p>
+          <span class="role-bar" aria-hidden="true"><i></i></span>
         </div>
-        <ol class="tl-roles">
-
-          <li class="tl-role-item tl-role-item--now reveal">
-            <p class="tl-period"><span><time datetime="2026-07">Jul 2026</time> — Present</span> <span class="tl-now">Current role</span></p>
-            <h4 class="tl-role">Finance &amp; Technology Consultant</h4>
-            <p class="tl-desc">
-              Consultant on finance and technology transformation projects, focused on the
-              evolution of Oracle EPM Cloud solutions, functional and technical coordination and
-              the practical application of artificial intelligence in consulting.
-            </p>
-            <ul class="tl-list">
+        <div>
+          <h3><span lang="en">Finance &amp; Technology Consultant</span> <small>Deloitte</small></h3>
+          <p class="role-lede">
+            Consultant on finance and technology transformation projects, focused on the evolution
+            of Oracle EPM Cloud solutions, functional and technical coordination and the practical
+            application of artificial intelligence in consulting.</p>
+          <details class="more">
+            <summary>Responsibilities</summary>
+            <ul>
               <li>Functional and technical evolution of <strong>Oracle EPM Cloud</strong> solutions for planning, controlling, R&amp;D and investment processes.</li>
               <li><strong>Development of a digital accelerator for finance maturity assessment</strong>: functional interpretation of the model, incorporation of nine domains, deployment and industrialisation of new-domain onboarding.</li>
               <li><strong>Direct client interaction</strong> in progress meetings, and coordination with business and technology teams to turn finance requirements into implementable solutions.</li>
@@ -893,26 +664,25 @@
               <li><strong>Technical review and support</strong> for the work of team colleagues, and improvements in <strong>automation and delivery quality</strong>, bringing in AI tools where they add real value.</li>
               <li>A multi-platform specialisation built through <strong>20 artificial intelligence certifications</strong> from Anthropic, OpenAI, Google, Deloitte and Oracle, applied to real projects.</li>
             </ul>
-            <ul class="tags">
-              <li class="chip">Oracle EPM Cloud</li>
-              <li class="chip">Solution development</li>
-              <li class="chip">Applied AI</li>
-              <li class="chip">Data integration</li>
-              <li class="chip">Automation</li>
-              <li class="chip">Consulting</li>
-            </ul>
-          </li>
+          </details>
+        </div>
+      </li>
 
-          <li class="tl-role-item reveal">
-            <p class="tl-period"><span><time datetime="2025-07">Jul 2025</time> — <time datetime="2026-06">Jun 2026</time></span></p>
-            <h4 class="tl-role">Finance &amp; Technology Senior Analyst</h4>
-            <span class="edu-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-award"/></svg> FY26 · Exceeds expectations</span>
-            <p class="tl-desc">
-              Senior consultant on finance and technology transformation projects, taking part in
-              the functional definition and implementation of Oracle EPM Cloud solutions for large
-              organisations in the industrial sector.
-            </p>
-            <ul class="tl-list">
+      <li class="role" style="--from: 12; --len: 12" data-find="Role">
+        <div class="role-when">
+          <p><time datetime="2025-07">Jul 2025</time> to <time datetime="2026-06">Jun 2026</time></p>
+          <span class="role-bar" aria-hidden="true"><i></i></span>
+        </div>
+        <div>
+          <h3><span lang="en">Finance &amp; Technology Senior Analyst</span> <small>Deloitte</small></h3>
+          <p class="role-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-award"/></svg>FY26 review: exceeds expectations</p>
+          <p class="role-lede">
+            Senior consultant on finance and technology transformation projects, taking part in the
+            functional definition and implementation of Oracle EPM Cloud solutions for large
+            organisations in the industrial sector.</p>
+          <details class="more">
+            <summary>Responsibilities and achievements</summary>
+            <ul>
               <li>Functional design and implementation of <strong>Oracle EPM Cloud</strong> for planning and controlling processes (Budget, Forecast and Actuals) in R&amp;D and investments for one of Spain's ten largest business groups by revenue.</li>
               <li>Structuring of dimensional models through cubes, dimensions, hierarchies, attributes and calculation rules.</li>
               <li>Definition and validation of <strong>around one hundred business rules</strong> for capitalisations, depreciation and financial effects under IFRS and tax criteria.</li>
@@ -925,187 +695,189 @@
               <li>FY26 annual review rated <strong>exceeds expectations</strong>, with the highest score —4.0, excellent— in the four technical competencies, in analytical and critical thinking and in developing people.</li>
               <li><strong>10 Oracle certifications</strong> earned, six of them related to artificial intelligence, to strengthen the technology base applied to the project.</li>
             </ul>
-            <ul class="tags">
-              <li class="chip">Oracle EPM Cloud</li>
-              <li class="chip">Essbase</li>
-              <li class="chip">ODI</li>
-              <li class="chip">FDMEE</li>
-              <li class="chip">Smart View</li>
-              <li class="chip">IFRS</li>
-            </ul>
-          </li>
+          </details>
+        </div>
+      </li>
 
-          <li class="tl-role-item reveal">
-            <p class="tl-period"><span><time datetime="2025-01">Jan 2025</time> — <time datetime="2025-06">Jun 2025</time></span></p>
-            <h4 class="tl-role">Finance &amp; Technology Analyst</h4>
-            <p class="tl-desc">
-              Joined finance transformation projects with a focus on functional analysis,
-              requirements gathering, documentation and the initial configuration of Oracle EPM
-              Cloud solutions.
-            </p>
-            <ul class="tl-list">
+      <li class="role" style="--from: 6; --len: 6" data-find="Role">
+        <div class="role-when">
+          <p><time datetime="2025-01">Jan 2025</time> to <time datetime="2025-06">Jun 2025</time></p>
+          <span class="role-bar" aria-hidden="true"><i></i></span>
+        </div>
+        <div>
+          <h3><span lang="en">Finance &amp; Technology Analyst</span> <small>Deloitte</small></h3>
+          <p class="role-lede">
+            Joined finance transformation projects with a focus on functional analysis,
+            requirements gathering, documentation and the initial configuration of Oracle EPM Cloud
+            solutions.</p>
+          <details class="more">
+            <summary>Responsibilities</summary>
+            <ul>
               <li>Analysis of finance processes and translation of business needs into functional requirements.</li>
               <li>Support in the design and configuration of Oracle EPM Cloud solutions for planning and controlling.</li>
               <li>Preparation and maintenance of functional and techno-functional documentation.</li>
               <li>Validation of data, forms, business rules and results across the different project phases.</li>
               <li>Coordination with business and technology teams to follow up requirements, issues and decisions.</li>
             </ul>
-            <ul class="tags">
-              <li class="chip">Oracle EPM</li>
-              <li class="chip">Business Analysis</li>
-              <li class="chip">Requirements Gathering</li>
-              <li class="chip">Documentation</li>
-            </ul>
-          </li>
-
-        </ol>
+          </details>
+        </div>
       </li>
 
-      <li class="tl-item reveal">
-        <div class="tl-aside">
-          <p class="tl-period"><time datetime="2024-07">Jul 2024</time> — <time datetime="2024-12">Dec 2024</time></p>
-          <h3 class="tl-company">CleverStrategy</h3>
+      <li class="role" style="--from: 0; --len: 6" data-find="Role">
+        <div class="role-when">
+          <p><time datetime="2024-07">Jul 2024</time> to <time datetime="2024-12">Dec 2024</time></p>
+          <span class="role-bar" aria-hidden="true"><i></i></span>
         </div>
         <div>
-          <p class="tl-role">IT Business Consultant</p>
-          <p class="tl-desc">
+          <h3><span lang="en">IT Business Consultant</span> <small>CleverStrategy</small></h3>
+          <p class="role-lede">
             IT business consulting focused on digital transformation and artificial intelligence
-            applications for companies.
-          </p>
-          <ul class="tl-list">
-            <li>Development and implementation of <strong>churn prediction</strong> algorithms and Customer Lifetime Value (CLV) optimisation.</li>
-            <li>Creation of a confusion-matrix calculator to support decision-making and the ROI calculation of AI projects.</li>
-            <li>Design of materials for client acquisition and business relationship development.</li>
-          </ul>
-          <ul class="tags">
-            <li class="chip">Python</li>
-            <li class="chip">Power BI</li>
-            <li class="chip">Machine Learning</li>
-            <li class="chip">Agile</li>
-          </ul>
+            applications for companies, with Python, Power BI and machine learning.</p>
+          <details class="more">
+            <summary>Responsibilities</summary>
+            <ul>
+              <li>Development and implementation of <strong>churn prediction</strong> algorithms and Customer Lifetime Value (CLV) optimisation.</li>
+              <li>Creation of a confusion-matrix calculator to support decision-making and the ROI calculation of AI projects.</li>
+              <li>Design of materials for client acquisition and business relationship development.</li>
+            </ul>
+          </details>
         </div>
       </li>
-
     </ol>
   </div>
 </section>
 
-<!-- ========================== FORMACIÓN ========================== -->
-<section class="section" id="education">
+<!-- ========================= HERRAMIENTAS ========================= -->
+<!-- data-q: palabras con las que se busca cada herramienta en el resto de la
+     página. El JS convierte en botón solo las que aparecen en algún
+     proyecto, puesto o certificación; las demás se quedan como texto. -->
+<section class="section" id="tools" aria-labelledby="toolsTitle">
   <div class="wrap">
-    <div class="head head--wide reveal">
-      <p class="eyebrow">04 — Education</p>
-      <h2 class="title">Economics, business and <em>psychology</em></h2>
+    <div class="head">
+      <h2 class="title" id="toolsTitle">Every tool, with its proof</h2>
       <p class="lede">
-        An unusual foundation for a technical profile: understanding the numbers, the
-        international context and also the people who, in the end, have to work with the system.
-      </p>
+        <span class="needs-js">Press one to see which project, role or certification it appears in.</span>
+        Those with a level are the ones I use most.</p>
     </div>
 
-    <ul class="edu stagger">
-
-      <li class="card edu-card reveal">
-        <p class="edu-period"><time datetime="2019">2019</time> — <time datetime="2023">2023</time></p>
-        <h3>Universitat Pompeu Fabra</h3>
-        <p class="edu-degree">BSc in Economics</p>
-        <p class="edu-place">Barcelona</p>
-        <p class="edu-grade"><b>9.7</b> <span>out of 10</span></p>
-        <span class="edu-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-star"/></svg> Award-winning, published thesis</span>
-        <p class="edu-note">Thesis on the distributional implications of a carbon tax.</p>
-      </li>
-
-      <li class="card edu-card reveal">
-        <p class="edu-period"><time datetime="2021">2021</time> — <time datetime="2022">2022</time></p>
-        <h3>Università Milano-Bicocca</h3>
-        <p class="edu-degree">Erasmus — International Business Economics</p>
-        <p class="edu-place">Milan, Italy</p>
-        <p class="edu-grade"><b>29/30</b></p>
-        <span class="edu-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> <span lang="la">Magna Cum Laude</span></span>
-        <p class="edu-note">Courses: Global Management, Behavioral Economics, Data-Driven Decision Making.</p>
-      </li>
-
-      <li class="card edu-card reveal">
-        <p class="edu-period"><time datetime="2023">2023</time> — <time datetime="2025">2025</time></p>
-        <h3>Steinbeis University Berlin</h3>
-        <p class="edu-degree">MSc in Business and Organisational Psychology</p>
-        <p class="edu-place">Schools of Next Practices, Berlin</p>
-        <p class="edu-grade"><b>1.3</b> <span>grade A</span></p>
-        <p class="edu-note">Thesis: the impact of AI chatbots on employee engagement and wellbeing.</p>
-      </li>
-
-    </ul>
-
-    <ul class="langs reveal">
-      <li class="lang">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 15" class="lang-flag" aria-hidden="true">
-          <rect width="20" height="15" fill="#c60b1e"/>
-          <rect y="3.75" width="20" height="7.5" fill="#f1bf00"/>
-        </svg>
-        Spanish <span class="lang-level">Native</span>
-      </li>
-      <li class="lang">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 15" class="lang-flag" aria-hidden="true">
-          <rect width="20" height="15" fill="#FCDD09"/>
-          <rect y="1.67" width="20" height="1.67" fill="#DA121A"/>
-          <rect y="5" width="20" height="1.67" fill="#DA121A"/>
-          <rect y="8.33" width="20" height="1.67" fill="#DA121A"/>
-          <rect y="11.67" width="20" height="1.67" fill="#DA121A"/>
-        </svg>
-        Catalan <span class="lang-level">Native</span>
-      </li>
-      <li class="lang">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 15" class="lang-flag" aria-hidden="true">
-          <rect width="20" height="15" fill="#012169"/>
-          <path d="M0,0 L20,15 M20,0 L0,15" stroke="#fff" stroke-width="3"/>
-          <path d="M0,0 L20,15 M20,0 L0,15" stroke="#C8102E" stroke-width="1.8"/>
-          <path d="M10,0 V15 M0,7.5 H20" stroke="#fff" stroke-width="5"/>
-          <path d="M10,0 V15 M0,7.5 H20" stroke="#C8102E" stroke-width="3"/>
-        </svg>
-        English <span class="lang-level">C1</span>
-      </li>
-      <li class="lang">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 15" class="lang-flag" aria-hidden="true">
-          <rect width="20" height="15" fill="#CE2B37"/>
-          <rect width="13.3" height="15" fill="#fff"/>
-          <rect width="6.67" height="15" fill="#009246"/>
-        </svg>
-        Italian <span class="lang-level">B2</span>
-      </li>
-    </ul>
+    <div class="tools" id="toolList">
+      <div class="tool-group">
+        <h3 lang="en">Oracle &amp; EPM</h3>
+        <ul>
+          <li data-q="oracle epm|epm cloud"><span lang="en">Oracle EPM Cloud (Planning)</span> <em>Advanced</em></li>
+          <li data-q="oci|cloud infrastructure"><span lang="en">Oracle Cloud Infrastructure</span> <em>Advanced</em></li>
+          <li data-q="smart view|essbase"><span lang="en">Smart View &amp; Essbase</span> <em>Proficient</em></li>
+          <li data-q="odi|oracle data integrator"><span lang="en">Oracle Data Integrator (ODI)</span> <em>Proficient</em></li>
+          <li data-q="epm automate|data exchange"><span lang="en">EPM Automate &amp; Data Exchange</span> <em>Proficient</em></li>
+          <li data-q="hyperion"><span lang="en">Hyperion Planning</span></li>
+          <li data-q="epbcs|oracle epm cloud|planning"><span lang="en">EPBCS</span></li>
+          <li data-q="fdmee"><span lang="en">FDMEE</span></li>
+        </ul>
+      </div>
+      <div class="tool-group">
+        <h3>Data and analytics</h3>
+        <ul>
+          <li data-q="sql|database"><span lang="en">SQL &amp; Database Management</span> <em>Advanced</em></li>
+          <li data-q="data science"><span lang="en">OCI Data Science</span> <em>Proficient</em></li>
+          <li data-q="python|machine learning"><span lang="en">Python (Data &amp; ML)</span> <em>Proficient</em></li>
+          <li data-q="power bi"><span lang="en">Power BI</span> <em>Proficient</em></li>
+          <li data-q="mapeos|mappings"><span>Loads and mappings</span></li>
+          <li data-q="metadatos|metadata"><span>Metadata</span></li>
+          <li data-q="validacion|validation|validating"><span>Data validation</span></li>
+          <li data-q="sap"><span lang="en">SAP S/4HANA (FI)</span></li>
+        </ul>
+      </div>
+      <div class="tool-group">
+        <h3>Applied AI</h3>
+        <ul>
+          <li data-q="ia generativa|generative ai"><span lang="en">Generative AI &amp; Prompt Engineering</span> <em>Advanced</em></li>
+          <li data-q="agent"><span lang="en">AI Agents</span></li>
+          <li data-q="claude"><span lang="en">Anthropic Claude</span></li>
+          <li data-q="chatgpt|openai"><span lang="en">ChatGPT</span></li>
+          <li data-q="google|gemini"><span lang="en">Google AI</span></li>
+          <li data-q="copilot"><span lang="en">Microsoft 365 Copilot</span></li>
+          <li data-q="claude code"><span lang="en">AI-assisted development</span></li>
+        </ul>
+      </div>
+      <div class="tool-group">
+        <h3>Development and deployment</h3>
+        <ul>
+          <li data-q="html"><span lang="en">HTML</span></li>
+          <li data-q="css"><span lang="en">CSS</span></li>
+          <li data-q="javascript"><span lang="en">JavaScript</span></li>
+          <li data-q="git"><span lang="en">Git</span></li>
+          <li data-q="github"><span lang="en">GitHub</span></li>
+          <li data-q="github pages"><span lang="en">GitHub Pages</span></li>
+          <li data-q="firebase"><span lang="en">Firebase Realtime Database</span></li>
+          <li data-q="visualizacion de datos|data visualisation"><span>Data visualisation</span></li>
+          <li data-q="interfaz|experiencia de uso|user-experience|interface"><span>Interface design</span></li>
+        </ul>
+      </div>
+      <div class="tool-group">
+        <h3>Finance and management control</h3>
+        <ul>
+          <li data-q="planificacion|planning"><span lang="en">Financial Planning</span></li>
+          <li data-q="presupuesto|budget"><span lang="en">Budgeting</span></li>
+          <li data-q="forecast"><span lang="en">Forecasting</span></li>
+          <li data-q="controlling"><span lang="en">Controlling</span></li>
+          <li data-q="desviaciones|variance"><span>Variance analysis</span></li>
+          <li data-q="rentabilidad|profitability"><span>Product profitability</span></li>
+          <li data-q="i+d|r&amp;d"><span>R&amp;D and investments</span></li>
+          <li data-q="ifrs"><span lang="en">IFRS</span></li>
+          <li data-q="financial modelling"><span lang="en">Financial Modelling</span></li>
+          <li data-q="econometrics"><span lang="en">Econometrics</span></li>
+        </ul>
+      </div>
+      <div class="tool-group">
+        <h3>Methods and consulting</h3>
+        <ul>
+          <li data-q="business analysis"><span lang="en">Business Analysis</span></li>
+          <li data-q="agile"><span lang="en">Agile</span></li>
+          <li data-q="scrum"><span lang="en">Scrum</span></li>
+          <li data-q="itil"><span lang="en">ITIL 4</span></li>
+          <li data-q="six sigma"><span lang="en">Lean Six Sigma</span></li>
+          <li data-q="jira"><span lang="en">Jira</span></li>
+          <li data-q="documentacion funcional|functional documentation"><span>Functional documentation</span></li>
+          <li data-q="presentacion ejecutiva|presentaciones ejecutivas|executive presentation"><span>Executive presentations</span></li>
+          <li data-q="client relationship|interlocucion|client interaction"><span lang="en">Stakeholder Management</span></li>
+          <li data-q="psicologia|psychology"><span lang="en">Business Psychology</span></li>
+          <li data-q="requisitos|requirements"><span lang="en">Requirements Gathering</span></li>
+          <li data-q="taller|workshop"><span lang="en">Public Speaking</span></li>
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 
 <!-- ======================= CERTIFICACIONES ======================= -->
-<section class="section section--alt" id="certifications">
+<section class="section section--tone" id="certifications" aria-labelledby="certTitle">
   <div class="wrap">
-    <div class="head head--wide reveal">
-      <p class="eyebrow">05 — Continuous learning</p>
-      <h2 class="title">Certifications, <em>by track</em></h2>
+    <div class="head">
+      <h2 class="title" id="certTitle"><span id="certBig">34</span> certifications, month by month</h2>
       <p class="lede">
-        Three tracks that reinforce each other: artificial intelligence, Oracle technology and
-        project management. Filter the index to see only what interests you.
-      </p>
+        From <span id="certIssuers">7</span> issuers and on three tracks that reinforce each other:
+        artificial intelligence, Oracle technology and project management.</p>
     </div>
 
-    <!-- La barra de filtros la activa el JS: sin JS no aparecen controles
-         muertos y el índice completo se ve igualmente. -->
-    <!-- Total en grande. El JS lo recalcula desde el índice, igual que la
-         cifra del hero; el 34 y el 7 escritos aquí son el valor sin JS. -->
-    <p class="cert-big reveal"><b id="certBig">34</b> <span class="cert-big-l"><strong>certifications</strong> <span><span id="certIssuers">7</span> issuers · three tracks: artificial intelligence, Oracle Cloud and management</span></span></p>
-
-    <div class="cert-toolbar reveal" id="certToolbar" hidden>
+    <!-- La barra de filtros y el gráfico los activa el JS a partir del
+         índice: sin JS se ve el índice completo, sin controles muertos. -->
+    <div class="cert-toolbar" id="certToolbar" hidden>
       <button type="button" class="filter" data-filter="all" aria-pressed="true">All <i></i></button>
       <button type="button" class="filter" data-filter="ia" aria-pressed="false">Artificial intelligence <i></i></button>
       <button type="button" class="filter" data-filter="oracle" aria-pressed="false">Oracle Cloud <i></i></button>
       <button type="button" class="filter" data-filter="gestion" aria-pressed="false">Management and consulting <i></i></button>
-      <p class="cert-count" id="certCount" role="status" aria-live="polite" data-one="certification" data-many="certifications"></p>
+      <p class="sr-only" id="certCount" role="status" aria-live="polite" data-one="certification" data-many="certifications"></p>
     </div>
+
+    <!-- Una cuenta por certificación, en el mes en que se obtuvo. Repite el
+         índice de abajo, así que va oculto a los lectores de pantalla. -->
+    <div class="cert-chart" id="certChart" aria-hidden="true" hidden></div>
 
     <!-- Fuente única de la verdad: cada certificación aparece una sola vez.
          data-track admite varios itinerarios (las seis de Oracle sobre IA
-         pertenecen a "ia" y a "oracle" a la vez). Los recuentos de los
-         filtros se calculan desde aquí, así que no pueden desincronizarse. -->
-    <div class="cert-index reveal" id="certIndex">
+         pertenecen a "ia" y a "oracle" a la vez). Los recuentos, el gráfico
+         y las cifras del resumen se calculan desde aquí. -->
+    <div class="cert-index" id="certIndex">
 
       <div class="cert-group">
         <div class="cert-issuer">
@@ -1308,168 +1080,175 @@
 
     </div>
 
-    <p class="cert-note reveal">
-      The six Oracle certifications focused on artificial intelligence belong to two tracks at
-      once, so they appear under both the AI filter and the Oracle filter. In the index they are
-      listed only once.
-    </p>
+    <p class="cert-note">
+      The six Oracle certifications focused on artificial intelligence belong to two tracks at once,
+      so they appear under both the AI filter and the Oracle filter. In the index they are listed
+      only once.</p>
+  </div>
+</section>
+
+<!-- ========================== FORMACIÓN ========================== -->
+<section class="section" id="education" aria-labelledby="educationTitle">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="title" id="educationTitle">Economics, business and psychology</h2>
+      <p class="lede">
+        An unusual foundation for a technical profile: understanding the numbers, the international
+        context and also the people who, in the end, have to work with the system.</p>
+    </div>
+
+    <ul class="edu">
+      <li data-find="Education">
+        <p class="edu-grade"><b>9.7</b> out of 10 for the thesis</p>
+        <h3>BSc in Economics</h3>
+        <p class="edu-place">Universitat Pompeu Fabra, Barcelona, <time datetime="2019">2019</time>–<time datetime="2023">2023</time></p>
+        <p>Award-winning, published thesis on the distributional implications of a carbon tax.</p>
+      </li>
+      <li data-find="Education">
+        <p class="edu-grade"><b>29/30</b> <span lang="la">Magna Cum Laude</span></p>
+        <h3>Erasmus, <span lang="en">International Business Economics</span></h3>
+        <p class="edu-place">Università Milano-Bicocca, Milan, <time datetime="2021">2021</time>–<time datetime="2022">2022</time></p>
+        <p>Courses: <span lang="en">Global Management, Behavioral Economics, Data-Driven Decision Making</span>.</p>
+      </li>
+      <li data-find="Education">
+        <p class="edu-grade"><b>1.3</b> grade A</p>
+        <h3>MSc in Business and Organisational Psychology</h3>
+        <p class="edu-place">Steinbeis University Berlin, <span lang="en">Schools of Next Practices</span>, <time datetime="2023">2023</time>–<time datetime="2025">2025</time></p>
+        <p>Thesis on the impact of AI chatbots on employee engagement and wellbeing.</p>
+      </li>
+    </ul>
+
+    <dl class="langs">
+      <div><dt>Spanish</dt><dd>Native</dd></div>
+      <div><dt>Catalan</dt><dd>Native</dd></div>
+      <div><dt>English</dt><dd>C1</dd></div>
+      <div><dt>Italian</dt><dd>B2</dd></div>
+    </dl>
   </div>
 </section>
 
 <!-- ============================ MÉTODO ============================ -->
-<section class="section" id="approach">
+<section class="section section--rule" id="approach" aria-labelledby="approachTitle">
   <div class="wrap">
-    <div class="head head--wide reveal">
-      <p class="eyebrow">06 — Approach</p>
-      <h2 class="title">How I <em>work</em></h2>
+    <div class="head">
+      <h2 class="title" id="approachTitle">How I work</h2>
       <p class="lede">
         The same cycle, whether the deliverable is a planning model or a tool. It is short on
-        purpose: hardly anyone can describe what they need until they can see it working.
-      </p>
+        purpose: hardly anyone can describe what they need until they can see it working.</p>
     </div>
 
-    <ul class="method stagger">
-      <li class="method-item reveal">
-        <span class="method-idx">01 — Understand</span>
-        <h3>Turn the need into a concrete improvement</h3>
+    <ol class="method">
+      <li>
+        <h3>Understand</h3>
         <p>
-          Before configuring or coding anything, understand how an organisation plans, closes
-          and decides. Much of the value lies in finance and systems meaning the same thing when
-          they talk about the same figure.
-        </p>
+          Before configuring or coding anything, understand how an organisation plans, closes and
+          decides. Much of the value lies in finance and systems meaning the same thing when they
+          talk about the same figure.</p>
       </li>
-      <li class="method-item reveal">
-        <span class="method-idx">02 — Build</span>
-        <h3>Incrementally and under control</h3>
+      <li>
+        <h3>Build</h3>
         <p>
-          A first usable version before a complete version on paper. It is easier to correct
-          something you can touch than to argue over a requirements document.
-        </p>
+          Incrementally: a first usable version before a complete version on paper. It is easier to
+          correct something you can touch than to argue over a requirements document.</p>
       </li>
-      <li class="method-item reveal">
-        <span class="method-idx">03 — Test</span>
-        <h3>Functionality, readability and edge cases</h3>
+      <li>
+        <h3>Test</h3>
         <p>
-          A tool that fails in a demo stops being useful even if the model behind it is right.
-          And data that arrives correctly does not always arrive complete.
-        </p>
+          Functionality, readability and edge cases. A tool that fails in a demo stops being useful
+          even if the model is right. And data that arrives correctly does not always arrive
+          complete.</p>
       </li>
-      <li class="method-item reveal">
-        <span class="method-idx">04 — Share</span>
-        <h3>Publish, document and gather feedback</h3>
+      <li>
+        <h3>Share</h3>
         <p>
-          What only one person knows is not a solution, it is a dependency. Documenting and
-          teaching people to use it is part of the delivery, not an extra at the end.
-        </p>
+          Publish, document and gather feedback. What only one person knows is not a solution, it is
+          a dependency. Teaching people to use it is part of the delivery, not an extra at the end.</p>
       </li>
-    </ul>
+    </ol>
   </div>
 </section>
 
-<!-- ==================== BANDA DE CIERRE: CONTACTO ==================== -->
-<div class="band">
-
-  <section class="section contact" id="contact">
-    <div class="wrap">
-      <div class="contact-inner">
-        <div class="reveal">
-          <p class="eyebrow">07 — Contact</p>
-          <h2 class="contact-title">Shall we talk about your <em>project</em>?</h2>
-          <p class="contact-lede">
-            Open to conversations about Oracle EPM Cloud, data integration, automation, applied
-            artificial intelligence, and finance and technology transformation projects.
-          </p>
-          <a href="mailto:danielnavarrodelgado16@gmail.com" class="contact-mail">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>
-            danielnavarrodelgado16@gmail.com
-          </a>
-          <!-- Copiar el correo: solo aparece con JS y portapapeles disponible. -->
-          <button type="button" class="contact-copy" id="copyMail" hidden
-            data-copy="danielnavarrodelgado16@gmail.com" data-label="Copy" data-label-done="Copied" data-label-fail="Could not copy"
-            aria-label="Copy the email address"><span>Copy</span></button>
-        </div>
-
-        <ul class="contact-links reveal">
-          <li>
-            <a class="contact-link" href="https://www.linkedin.com/in/daniel-navarro-delgado" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-linkedin"/></svg>
-              <span>LinkedIn</span>
-              <small>Career and posts</small>
-              <svg class="icon contact-go" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
-            </a>
-          </li>
-          <li>
-            <a class="contact-link" href="https://github.com/danielnavarro1600" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
-              <span>GitHub</span>
-              <small>Projects and tools</small>
-              <svg class="icon contact-go" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
-            </a>
-          </li>
-          <li>
-            <a class="contact-link" href="mailto:danielnavarrodelgado16@gmail.com">
-              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>
-              <span>Email</span>
-              <small>Direct reply</small>
-              <svg class="icon contact-go" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
-            </a>
-          </li>
-          <li>
-            <a class="contact-link" href="../cv/daniel-navarro-delgado.vcf" type="text/vcard">
-              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-contact"/></svg>
-              <span>Save contact</span>
-              <small>vCard, for your phone</small>
-              <svg class="icon contact-go" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg>
-            </a>
-          </li>
-          <li>
-            <a class="contact-link" href="../cv/cv-daniel-navarro-delgado-en.pdf" download>
-              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg>
-              <span>CV</span>
-              <small>PDF, two pages</small>
-              <svg class="icon contact-go" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg>
-            </a>
-          </li>
-          <li>
-            <a class="contact-link" href="../cv/cv-daniel-navarro-delgado.pdf" download hreflang="es">
-              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg>
-              <span>CV in Spanish</span>
-              <small>PDF, two pages</small>
-              <svg class="icon contact-go" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg>
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Dos formas más de conocer el trabajo -->
-      <ul class="contact-extra reveal">
-        <li>
-          <a class="contact-feature" href="../video/showreel-en.mp4" data-reel>
-            <span class="contact-feature-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg></span>
-            <span><b>Showreel · 1:00</b><small>My work, in one minute and with sound.</small></span>
-          </a>
-        </li>
-        <li>
-          <a class="contact-feature" href="explore/" data-folder>
-            <span class="contact-feature-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cube"/></svg></span>
-            <span><b>The valley of data · 3D</b><small>My professional path turned into a landscape you explore with the camera, from source data to the decision.</small></span>
-          </a>
-        </li>
-      </ul>
+<!-- ========================== CONTACTO ========================== -->
+<section class="contact" id="contact" aria-labelledby="contactTitle">
+  <div class="wrap contact-inner">
+    <div>
+      <h2 class="contact-title" id="contactTitle">Shall we talk about your project?</h2>
+      <p class="lede">
+        Open to conversations about Oracle EPM Cloud, data integration, automation, applied
+        artificial intelligence, and finance and technology transformation projects.</p>
+      <p class="contact-mail">
+        <a href="mailto:danielnavarrodelgado16@gmail.com">danielnavarrodelgado16<wbr />@gmail.com</a>
+        <!-- Copiar el correo: solo aparece con JS y portapapeles disponible. -->
+        <button type="button" class="btn btn--line" id="copyMail" hidden
+          data-copy="danielnavarrodelgado16@gmail.com" data-label="Copy" data-label-done="Copied" data-label-fail="Could not copy"
+          aria-label="Copy the email address"><span>Copy</span></button>
+      </p>
     </div>
-  </section>
 
-</div>
+    <ul class="contact-links">
+      <li><a href="https://www.linkedin.com/in/daniel-navarro-delgado" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-linkedin"/></svg>LinkedIn <small>Career and posts</small></a></li>
+      <li><a href="https://github.com/danielnavarro1600" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>GitHub <small>Projects and tools</small></a></li>
+      <li><a href="../cv/daniel-navarro-delgado.vcf" type="text/vcard"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-contact"/></svg>Save contact <small>Card for your phone</small></a></li>
+      <li><a href="../cv/cv-daniel-navarro-delgado-en.pdf" download><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg>CV <small>PDF, two pages</small></a></li>
+      <li><a href="../cv/cv-daniel-navarro-delgado.pdf" download><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span lang="es">CV en español</span> <small>PDF, two pages</small></a></li>
+      <li><a href="../video/showreel-en.mp4" data-reel><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Video <small>My work in one minute, with sound</small></a></li>
+      <li><a href="explore/" data-folder><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cube"/></svg>The valley of data, in 3D <small>My path as a landscape</small></a></li>
+    </ul>
+  </div>
+
+  <footer class="footer wrap">
+    <p>Daniel Navarro Delgado, finance and technology transformation consultant</p>
+    <p>Barcelona, <span id="footerYear">2026</span> <a href="#hero">Back to top</a></p>
+  </footer>
+</section>
 
 </main>
 
-<!-- ============================ PIE ============================ -->
-<footer class="footer">
-  <div class="wrap">
-    <p><b>Daniel Navarro Delgado</b> — Finance and technology transformation consultant</p>
-    <p class="footer-meta">Barcelona · <span id="footerYear">2026</span> · <a href="#hero">Back to top</a></p>
+<!-- ====================== EN 30 SEGUNDOS ====================== -->
+<!-- Resumen para quien selecciona. Solo repite datos que ya están en la
+     página: si cambia uno, se cambia también aquí. -->
+<dialog class="sheet brief" id="brief" aria-labelledby="briefTitle">
+  <div class="sheet-inner">
+    <form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close the summary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button></form>
+    <div id="briefText">
+      <h2 id="briefTitle">Daniel Navarro Delgado</h2>
+      <p class="brief-role">Finance &amp; Technology Consultant at Deloitte, Barcelona. Finance transformation, Oracle EPM Cloud, data integration and applied AI.</p>
+      <ul class="brief-points">
+        <li>Cut the processing time of two calculation cubes by <b>80%</b> and <b>90%</b>, on a project for one of Spain's ten largest groups by revenue.</li>
+        <li>Automated a depreciation calculation that took the equivalent of <b>two full-time employees</b>.</li>
+        <li>Developed a web application that assesses the maturity of the finance function across <b>nine domains</b>.</li>
+        <li>Three roles at Deloitte since January 2025, from analyst to consultant. FY26 review: <b>exceeds expectations</b>.</li>
+        <li><b><span id="certTotalHero">34</span> certifications</b>, <span id="certAiHero">20</span> of them in artificial intelligence.</li>
+        <li>Economics at UPF, Erasmus at Milano-Bicocca and an MSc in Business Psychology. Native Spanish and Catalan, English C1, Italian B2.</li>
+      </ul>
+    </div>
+    <div class="brief-actions">
+      <a class="btn btn--solid" href="mailto:danielnavarrodelgado16@gmail.com">Email Daniel</a>
+      <a class="btn btn--line" href="../cv/cv-daniel-navarro-delgado-en.pdf" download>Download CV</a>
+      <button type="button" class="btn btn--line" id="briefCopy" hidden data-label="Copy summary" data-label-done="Summary copied" data-label-fail="Could not copy"><span>Copy summary</span></button>
+    </div>
   </div>
-</footer>
+</dialog>
+
+<!-- ========================= BUSCADOR ========================= -->
+<!-- Busca en el propio texto de la página: no envía nada a ningún sitio.
+     Se abre con el botón de la barra, con la tecla «/» o con Ctrl+K. -->
+<dialog class="sheet finder" id="finder" aria-label="Search this page"
+  data-none="Nothing for “{q}”. Try a tool, a role or a certification."
+  data-one="1 result" data-many="{n} results" data-certs="Certification">
+  <div class="sheet-inner">
+    <form method="dialog" class="sheet-close"><button class="icon-btn" aria-label="Close the search"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button></form>
+    <label class="finder-field">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+      <span class="sr-only">Search this page</span>
+      <input type="search" id="finderInput" autocomplete="off" spellcheck="false" placeholder="Essbase, IFRS, agents…" aria-controls="finderList" />
+    </label>
+    <p class="finder-count" id="finderCount" role="status"></p>
+    <ul class="finder-list" id="finderList"></ul>
+    <p class="finder-try" id="finderTry">Try
+      <button type="button">Essbase</button> <button type="button">IFRS</button> <button type="button">Python</button> <button type="button">documentation</button> <button type="button">agents</button></p>
+  </div>
+</dialog>
 
 <!-- ========================== SHOWREEL ========================== -->
 <!-- Ventana nativa: el navegador atrapa el foco, cierra con Escape y
@@ -1492,8 +1271,44 @@
   </div>
 </dialog>
 
-<!-- ============================ JS ============================ -->
-<script src="../assets/site.js"></script>
+<!-- Textos que escribe el JS (assets/demos.js), en el idioma de la página. -->
+<script type="application/json" id="simText">
+{
+  "say": {
+    "flat": "You are on budget. Move something.",
+    "up": "Up €{d}M against budget. The biggest driver is {k}.",
+    "down": "Down €{d}M against budget. The biggest driver is {k}.",
+    "even": "The levers cancel out: the result stays on budget.",
+    "loss": "With these levers the company loses money. The biggest driver is {k}."
+  },
+  "drivers": { "volume": "volume", "price": "price", "cost": "cost per unit", "capex": "investment" },
+  "money": "€{n}M",
+  "margin": "€M, {m} of sales",
+  "trace": "Where it comes from: {row}, {n}",
+  "calc": "Not loaded: calculated",
+  "rows": {
+    "sales": { "source": "SAP, accounts 700 and 705: {src}", "map": "700 and 705 go to Sales", "rule": "{u} units × €{p}" },
+    "cogs": { "source": "SAP, group 60, purchases", "map": "60x goes to Cost of sales", "rule": "{u} units × €{c}" },
+    "gross": { "rule": "Sales {sales} − cost {cogs}" },
+    "fixed": { "source": "SAP, groups 62 and 64", "map": "62x and 64x go to Fixed costs", "rule": "Budget carried forward" },
+    "da": { "source": "SAP, group 68, and investment plan", "map": "68x goes to Depreciation", "rule": "{base} current + {x} ÷ 8 years" },
+    "ebit": { "rule": "Margin {gross} − fixed {fixed} − depreciation {da}" }
+  },
+  "report": "Forecast, full year",
+  "check": { "ok": "Reconciles", "bad": "Does not reconcile: {n} missing" },
+  "hunt": {
+    "title": "{n} of sales is missing. Where did it go?",
+    "start": "Press a step to inspect it.",
+    "source": "The extraction is complete: {src} at source, 0 records lost. Not here.",
+    "map": "Here it is: account 705, services rendered, has no target. The record was rejected.",
+    "rule": "The rule ran without errors, on what it received. Not here.",
+    "report": "The report shows what is in the model. The problem is further back.",
+    "fix": "Map 705 to Sales",
+    "won": "It reconciles. That is how a figure is traced: from the report to the source, step by step."
+  },
+  "break": { "on": "Break the reconciliation", "off": "Fix it without looking" }
+}
+</script>
 
 </body>
 </html>
