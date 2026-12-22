@@ -360,7 +360,7 @@
   // Parte de la pantalla que no tapa el panel: a su izquierda en escritorio,
   // por encima de la hoja en móvil y en tabletas en vertical (la misma
   // condición que en world.css).
-  const SHEET = window.matchMedia('(max-width: 720px), (orientation: portrait) and (max-width: 1100px)');
+  const SHEET = window.matchMedia('(orientation: portrait) and (max-width: 1100px), (max-width: 720px) and (min-height: 501px)');
   function freeArea() {
     const w = window.innerWidth, h = window.innerHeight, wide = !SHEET.matches, open = document.body.classList.contains('panel-open') && !panel.hidden;
     return { w, h, wide, open, pw: open && wide ? panel.offsetWidth + 24 : 0, ph: open && !wide ? panel.offsetHeight : 0 };

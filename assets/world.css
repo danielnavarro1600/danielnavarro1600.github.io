@@ -635,7 +635,7 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
 @media (max-width: 1040px) {
   .w-back span { display: none; }
 }
-@media (max-width: 720px), (orientation: portrait) and (max-width: 1100px) {
+@media (orientation: portrait) and (max-width: 1100px), (max-width: 720px) and (min-height: 501px) {
   .w-bar { grid-template-columns: auto 1fr; padding: 10px 12px 24px; gap: 8px; }
   .w-back { padding: 0.6rem; }
   .w-actions { grid-column: 2; gap: 6px; }
@@ -709,9 +709,17 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
   .w-map { width: 88px; height: 88px; }
   .w-mid { bottom: 12px; width: min(420px, 50vw); }
   .w-caption { padding: 8px 14px; font-size: 0.86rem; }
-  .w-toast { top: 58px; }
+  .w-toast { top: 58px; padding: 8px 16px; border-radius: 18px; font-size: 0.9rem; }
+  body.panel-open .w-toast { left: calc((100vw - min(380px, 46vw) - 14px) / 2); max-width: calc(100vw - min(380px, 46vw) - 34px); }
   .w-race { top: 54px; }
   .w-race-t { font-size: 2.4rem; }
+}
+@media (max-height: 500px) and (max-width: 600px) and (orientation: landscape) {
+  .w-bar { padding-inline: 8px; gap: 6px; }
+  .w-actions { gap: 5px; }
+  .w-hud { padding-inline: 0.6rem; gap: 8px; }
+  .w-pips { gap: 3px; }
+  .w-pips i { width: 6px; height: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
