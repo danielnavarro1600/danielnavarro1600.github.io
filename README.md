@@ -37,8 +37,8 @@ Features:
 - A 30-second summary (`/#30s`) that can be copied, and a hero that greets the recipient (`/?para=Company`, `/en/?for=Company`)
 - A search over the page's own content (`/` or Ctrl/Cmd+K), with nothing sent anywhere
 - Filterable certification index whose counts and monthly chart are derived from the DOM
-- A one-minute showreel in each language (original animation and music, generated from the site's own data by `tools/showreel/`) that opens in an accessible modal and only downloads when played
-- An explorable 3D world, "The valley of data", in both languages: a sunset valley where each structure is a real part of my work, with a guided tour, free exploration and a text fallback. A Night button (or the N key) turns the sunset into a starry night lit by lanterns and the river of light; by default the valley follows the visitor's clock (night from 21:00 to 07:00). Clicking or tapping a building flies the camera there. A Sound button (or the M key) adds a generated ambience (wind, water, crickets at night and a bell at each place), off by default
+- A one-minute showreel in each language, in landscape and portrait: a single unbroken shot of thousands of gold beads that only form a face, a figure or a staircase when the camera reaches the right angle. The animation engine and the music are original code in `tools/showreel/`. It opens in an accessible modal and only downloads when played
+- A 3D world to wake up, "The valley of data", in both languages: the valley has fallen asleep and the visitor flies a paper bird, folded from a spreadsheet, to bring the light back place by place. Each of its ten places is a real part of my work and has something to do in it; there is also a guided tour, a race along the river, day and night, generated music and a text fallback
 - Full keyboard navigation, visible focus states and AA contrast in both themes
 - Motion that respects `prefers-reduced-motion`, and a full reading version without JavaScript
 - Readable print stylesheet
@@ -101,15 +101,17 @@ danielnavarro1600.github.io/
 │   ├── valle-atardecer.webp, valle-noche.webp  (still valley, sunset and night; `-movil` for phones)
 │   ├── og-image.jpg      (social preview, Spanish)
 │   ├── og-image-en.jpg   (social preview, English)
-│   ├── showreel-poster.webp     (showreel poster, Spanish)
-│   └── showreel-poster-en.webp  (showreel poster, English)
+│   ├── showreel-poster.webp, showreel-poster-en.webp            (showreel posters)
+│   └── showreel-poster-vertical.webp, showreel-poster-vertical-en.webp
 ├── tools/
 │   └── showreel/         (source that generates the showreel; not loaded by any page)
 ├── video/
 │   ├── showreel.mp4      (1-minute showreel, Spanish, 1080p)
-│   ├── showreel-720.mp4  (light version for phones)
+│   ├── showreel-720.mp4  (light version for small screens)
+│   ├── showreel-vertical.mp4  (vertical version for phones)
 │   ├── showreel-en.mp4   (1-minute showreel, English, 1080p)
-│   └── showreel-en-720.mp4
+│   ├── showreel-en-720.mp4
+│   └── showreel-vertical-en.mp4
 └── index.html            (Spanish page)
 ```
 
