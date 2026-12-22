@@ -1528,6 +1528,8 @@
       const COL = { ia: 0xf0b429, both: 0xe07b3c, oracle: 0xc4532a, gestion: 0xfff0d2 }, ORDER = ['ia', 'both', 'oracle', 'gestion'];
       const order = certs.map((c, i) => i).sort((a, b) => ORDER.indexOf(kind(certs[a])) - ORDER.indexOf(kind(certs[b])) || a - b);
       const mat = std({ metalness: 0.35, roughness: 0.18, envMapIntensity: 1.3, flatShading: true });
+      // Un cristal encendido luce su color aunque el suelo siga dormido
+      mat.defines = Object.assign({ NO_SLEEP: '' }, mat.defines);
       const N = certs.length, litA = new T.InstancedBufferAttribute(new Float32Array(N).fill(1), 1), geo = new T.OctahedronGeometry(1, 0);
       geo.setAttribute('aLit', litA);
       const gainU = { value: 0.5 };
@@ -1535,7 +1537,7 @@
       mat.onBeforeCompile = (sh) => {
         withEnv(sh); sh.uniforms.uGain = gainU;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLit;\nvarying float vLit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit = aLit;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit;\nuniform float uGain;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vLit * uGain;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit;\nuniform float uGain;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(dot(diffuseColor.rgb, vec3(0.33)) * vec3(0.3, 0.38, 0.6), diffuseColor.rgb, clamp(vLit * 2.0, 0.0, 1.0));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vLit * uGain;');
       };
       const im = live(new T.InstancedMesh(geo, mat, N)); im.castShadow = SHADOWS; im.frustumCulled = false; g.add(im);
       const cs = Array(N), o = new T.Object3D(), col = new T.Color();
@@ -1629,8 +1631,8 @@
   const SHOTS = {
     inicio: { anchor: [150, H('inicio') + 34, -262], cam: [196, H('inicio') + 32, -282], look: [146, H('inicio') + 17, -258], r: 60 },
     flujo: { anchor: [0, 70, -150], cam: [-215, 165, -205], look: [6, 26, -84], r: 110 },
-    capacidades: { anchor: [-168, 80, -30], cam: [-58, 74, 132], look: [-170, 44, -40], r: 90 },
-    caso1: { anchor: [168, H('caso1') + 90, -58], cam: [226, H('caso1') + 92, 30], look: [168, H('caso1') + 26, -56], r: 80 },
+    capacidades: { anchor: [-168, 80, -30], cam: [-40, 84, 160], look: [-172, 52, -40], r: 90 },
+    caso1: { anchor: [168, H('caso1') + 90, -58], cam: [238, H('caso1') + 100, 48], look: [168, H('caso1') + 34, -56], r: 80 },
     caso2: { anchor: [150, H('caso2') + 80, 58], cam: [40, H('caso2') + 46, 4], look: [150, H('caso2') + 34, 60], r: 80 },
     trayectoria: { anchor: [-186, 80, 184], cam: [-284, 112, 92], look: [-186, 58, 184], r: 85 },
     formacion: { anchor: [0, 66, 222], cam: [84, 44, 146], look: [2, 28, 224], r: 75 },

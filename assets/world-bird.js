@@ -115,9 +115,9 @@
       for (let i = 0; i < TN; i++) {
         const p = i === 0 ? v1 : h[Math.min(i - 1, h.length - 1)], q = h[Math.min(i, h.length - 1)];
         v2.subVectors(p, q); if (v2.lengthSq() < 0.0001) v2.set(0, 0, 1);
-        v3.subVectors(cam, p).cross(v2).normalize().multiplyScalar(0.13 * (1 - i / TN) + 0.03);
+        v3.subVectors(cam, p).cross(v2).normalize().multiplyScalar(0.1 * (1 - i / TN) + 0.03);
         // Se apagan al pasar junto a la cámara, que vuela justo detrás
-        const k = (r * TN + i) * 6, f = 0.6 * Math.pow(1 - i / (TN - 1), 1.6) * clamp(speed / 40, 0, 1) * sstep(5, 17, cam.distanceTo(p));
+        const k = (r * TN + i) * 6, f = 0.6 * Math.pow(1 - i / (TN - 1), 1.6) * clamp(speed / 40, 0, 1) * sstep(8, 19, cam.distanceTo(p));
         tPos[k] = p.x + v3.x; tPos[k + 1] = p.y + v3.y; tPos[k + 2] = p.z + v3.z; tPos[k + 3] = p.x - v3.x; tPos[k + 4] = p.y - v3.y; tPos[k + 5] = p.z - v3.z;
         tA[(r * TN + i) * 2] = tA[(r * TN + i) * 2 + 1] = f;
       }
@@ -177,7 +177,7 @@
   // vuelan hacia el pájaro.
   const SPARKS = (function () {
     const list = [], geo = new T.BufferGeometry();
-    let arr = null, mat = null;
+    let arr = null, mat = null, size = 6.2;
     return {
       list, taken: 0,
       build(points) {
@@ -201,7 +201,8 @@
           arr[i * 3] = s.p.x; arr[i * 3 + 1] = y; arr[i * 3 + 2] = s.p.z;
         }
         geo.attributes.position.needsUpdate = true;
-        mat.size = 6.2 + Math.sin(t * 3) * 0.7;
+        // En vuelo se ven de lejos; en un lugar se achican para no taparlo
+        size += ((active ? 6.2 : 2.8) - size) * (1 - Math.exp(-dt * 2)); mat.size = size + Math.sin(t * 3) * 0.6;
       },
     };
   })();
@@ -218,14 +219,15 @@
     for (let i = 0; i < N; i++) im.setColorAt(i, c.set([0xffe6ae, 0xf2c94c, 0xfffaf0, 0xffb84a][i % 4]).multiplyScalar(HDR ? 1.7 : 1));
     let life = 0, colK = 0;
     return {
-      burst(at, power) {
-        life = 4.5; im.visible = true;
+      // power: con qué fuerza; share: qué parte de los papelitos (1 = todos)
+      burst(at, power, share) {
+        life = 4.5; im.visible = true; im.count = Math.round(N * (share || 1));
         bits.forEach((b) => { const a = rrange(0, 6.28), r = rrange(0, 1); b.p.copy(at).add(V(Math.cos(a) * r * 4, rrange(-2, 2), Math.sin(a) * r * 4)); b.v.set(Math.cos(a) * r * 22 * power, rrange(10, 44) * power, Math.sin(a) * r * 22 * power); });
       },
       column(at) { col.position.set(at.x, height(at.x, at.z) + 205, at.z); colK = 1; col.visible = true; },
       update(dt) {
         const e = Math.min(dt, 0.05);
-        if (colK > 0) { colK = Math.max(0, colK - e * 0.3); col.material.userData.u.uOpacity.value = sstep(0, 0.35, colK) * sstep(1, 0.9, colK) * 0.9; const w = 1 + (1 - colK) * 1.6; col.scale.set(w, 1, w); col.visible = colK > 0; }
+        if (colK > 0) { colK = Math.max(0, colK - e * 0.3); col.material.userData.u.uOpacity.value = sstep(0, 0.35, colK) * sstep(1, 0.9, colK) * 0.5; const w = 0.8 + (1 - colK) * 1.4; col.scale.set(w, 1, w); col.visible = colK > 0; }
         if (life > 0) {
           life -= e; const s = sstep(0, 1.2, life);
           bits.forEach((b, i) => { b.v.multiplyScalar(Math.exp(-e * 1.3)); b.v.y -= e * 7; b.p.addScaledVector(b.v, e); b.r.addScaledVector(b.w, e); o3.position.copy(b.p); o3.rotation.set(b.r.x, b.r.y, b.r.z, 'XYZ'); o3.scale.setScalar(s); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); });

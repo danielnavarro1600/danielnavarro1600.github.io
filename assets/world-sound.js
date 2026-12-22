@@ -120,7 +120,7 @@
         clearTimeout(offTimer);
         if (!ctx) init();
         if (ctx.state !== 'running') ctx.resume();
-        ramp(master.gain, 1.05, 0.6);
+        ramp(master.gain, 1.5, 0.6);
         nextChirp = ctx.currentTime + 0.5; nextStep = ctx.currentTime + 0.3;
       } else if (ctx) {
         ramp(master.gain, 0, 0.2);

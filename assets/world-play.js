@@ -59,7 +59,7 @@
   const awakeCount = () => st.filter((s) => s.awake).length;
   function baseLight() {
     const n = awakeCount();
-    if (asleep) return nightOn ? { night: 0.6, sleep: 0.4 } : { sleep: 1 - 0.045 * n, dawn: 0.045 * n };
+    if (asleep) return nightOn ? { night: 0.42, sleep: 0.58 } : { sleep: 1 - 0.045 * n, dawn: 0.045 * n };
     if (nightOn) return { night: 1 };
     return n === N ? { dawn: 1 } : { day: 1 };
   }
@@ -146,7 +146,7 @@
     refresh();
     if (n === N) after(tour ? 4.2 : 5, finale);
   }
-  function check(i, delay) { if (!st[i].awake && progress(i) >= 0.999) { if (st[i].due) return; st[i].due = true; after(delay, () => awaken(i)); } }
+  function check(i, delay) { if (!st[i].awake && progress(i) >= 0.999) { if (st[i].due) return; st[i].due = true; after(still() ? 0.15 : delay, () => awaken(i)); } }
 
   // ---- Pasos ----
   const STEP_DUR = { inicio: [2.2], flujo: [1.6, 2.2, 2.4, 2.6], capacidades: [2.4, 2.4, 2.4, 2.4], trayectoria: [1.5, 1.5, 1.5, 1.7], formacion: [1.4, 1.4, 1.4], metodo: [1.1, 1.1, 1.1, 1.1], contacto: [2] };
@@ -212,16 +212,15 @@
   function easeParts(dt) {
     const e = still() ? 1 : 1 - Math.exp(-dt * 7);
     for (let j = 0; j < 9; j++) if (Math.abs(lv.cur[j] - lv.to[j]) > 0.002) { lv.cur[j] += (lv.to[j] - lv.cur[j]) * e; PARTS.caso1.level(j, lv.cur[j]); }
-    for (let c = 0; c < 100; c++) { const to = ru.to[c] >= 1 ? 1 : 0; if (ru.cur[c] !== to && (to || !asleepTween())) { ru.cur[c] += (to - ru.cur[c]) * e; if (Math.abs(ru.cur[c] - to) < 0.004) ru.cur[c] = to; PARTS.caso2.rule(c, ru.cur[c]); } }
+    for (let c = 0; c < 100; c++) { const to = ru.to[c] >= 1 ? 1 : 0; if (ru.cur[c] !== to) { ru.cur[c] += (to - ru.cur[c]) * e; if (Math.abs(ru.cur[c] - to) < 0.004) ru.cur[c] = to; PARTS.caso2.rule(c, ru.cur[c]); } }
     PARTS.certificaciones.crystals.forEach((q, c) => { if (cr.to[c] !== undefined && q.k !== cr.to[c]) { q.k += (cr.to[c] - q.k) * (still() ? 1 : 1 - Math.exp(-dt * 3.2)); if (Math.abs(q.k - cr.to[c]) < 0.004) q.k = cr.to[c]; } });
   }
-  const asleepTween = () => false;
 
   // =========================================================
   //  VOLAR
   // =========================================================
   const keys = new Set(), hold = { on: false, x: 0, y: 0 };
-  let yawVel = 0, push = 0, flown = 0, race = null;
+  let yawVel = 0, push = 0, race = null;
   const inp = { turn: 0, climb: 0, thrust: 0, boost: false, lift: 0 }, dir = V(0, 0, 0), vPrev = V(0, 0, 0);
   function readInput() {
     const k = (...a) => (a.some((x) => keys.has(x)) ? 1 : 0);
@@ -260,7 +259,6 @@
     if (p.y < min) p.y += (min - p.y) * e(9); p.y = clamp(p.y, g - 1.5, 330);
     SOLID.forEach(([x, z, r, top]) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz); if (d < r + 3 && p.y < top + 2) { const k = (r + 3 - d) / Math.max(d, 0.1); p.x += dx * k; p.z += dz * k; } });
     const rr = Math.hypot(p.x, p.z - 20); if (rr > 690) { p.x *= 690 / rr; p.z = 20 + (p.z - 20) * 690 / rr; }
-    if (pose.speed > 8) flown += dt;
     if (!race) flyTriggers();
   }
   // Volar cerca de una pieza dormida también la activa.
@@ -330,7 +328,7 @@
     rig.p.setFromSpherical(sph).add(p.lookV); rig.p.y = Math.max(rig.p.y, Math.max(height(rig.p.x, rig.p.z), 0) + 5);
     lookQ(rig.p, p.lookV, rig.q);
   }
-  function finaleRig(t) { const a = 0.52 + (still() ? 0 : Math.sin((t - finT) * 0.05) * 0.5); rig.p.set(10 - Math.sin(a) * 330, 150, 70 - Math.cos(a) * 330); lookQ(rig.p, tmpV.set(20, 40, 90), rig.q); }
+  function finaleRig(t) { const a = 0.52 + (still() ? 0 : Math.sin((t - finT) * 0.05) * 0.5); rig.p.set(10 - Math.sin(a) * 340, 138, 70 - Math.cos(a) * 340); lookQ(rig.p, tmpV.set(10, 74, 90), rig.q); }
   // Viaje a un lugar: una curva que se eleva sobre el terreno.
   let trip = null;
   const bez = (a, b, c, d, t, out) => { const u = 1 - t; return out.copy(a).multiplyScalar(u * u * u).addScaledVector(b, 3 * u * u * t).addScaledVector(c, 3 * u * t * t).addScaledVector(d, t * t * t); };
@@ -376,10 +374,13 @@
   //  IR DE UN SITIO A OTRO
   // =========================================================
   const seen = new Set();
+  // Quien entra directo a la carrera encuentra el valle despierto: se duerme
+  // en cuanto va a un lugar, para que haya algo que despertar.
+  const storyOn = () => { if (!asleep && !finaleDone) fallAsleep(4.4); };
   function goTo(i, opts) {
     const o = opts || {};
     if (race) endRace(true);
-    hideFinale();
+    hideFinale(); raceHud.hidden = true; storyOn();
     if (o.tour !== undefined) tour = o.tour;
     // En el recorrido, lo que quede por despertar se termina al salir
     if (place >= 0 && tour && !st[place].awake && place !== i) complete(place, true);
@@ -426,7 +427,6 @@
     if (k === 'rules') for (let j = 0; j < 5; j++) acts.push([0.75, runBatch]);
     if (k === 'crystals') PLACES[i].tracks.forEach((t) => acts.push([1.5, () => ringTrack(t.id)]));
     let n = 0;
-    (function next() { if (place !== i || !tour || n >= acts.length) return; const [gap, fn] = acts[n++]; fn(); autoJob = after(gap, next); });
     const run = () => { if (place !== i || !tour || n >= acts.length) return; const [gap, fn] = acts[n++]; fn(); autoJob = after(gap, run); };
     autoJob = after(1.1, run);
   }
@@ -439,11 +439,10 @@
     started = true;
     intro.classList.add('gone'); after(0.7, () => { intro.hidden = true; });
     document.body.classList.add('started');
-    fallAsleep(4.4);
     // La hoja de cálculo se pliega y nace el pájaro
     const born = () => {
       const yaw = Math.atan2(cam.p.x - perch.x, cam.p.z - perch.z);
-      const fly = () => { pose.pos.copy(perch); pose.yaw = yaw + 0.5; BIRD.show(true); SPARKS.mesh.visible = true; if (!still()) FX.burst(perch, 0.12); const S = SND(); if (S) S.ping(9, 1); if (tour) autoplay(i); refresh(); };
+      const fly = () => { pose.pos.copy(perch); pose.yaw = yaw + 0.5; BIRD.show(true); SPARKS.mesh.visible = true; if (!still()) FX.burst(perch, 0.3, 0.12); const S = SND(); if (S) S.ping(9, 1); if (tour) autoplay(i); refresh(); };
       if (still()) fly(); else tween(2.1, (k) => BIRD.fold(k, perch, yaw), fly);
     };
     goTo(i, { tour: asTour, focus, dur: 5, then: born });
@@ -460,7 +459,7 @@
     finT = now; startBlend(5); setMode('finale'); tour = false; place = -1;
     if (!nightOn) setLight({ dawn: 1 }, 7);
     const r0 = wk.slice(0, N).map((w) => w.z);
-    tween(6, (k) => { for (let i = 0; i < N; i++) { const w = PARTS[PLACES[i].id].wake; wk[i].set(w.x, w.z, lerp(r0[i], 1500, k * k), 0.7 * (1 - k)); } }, () => { ENV.uSleep.value = 0; wk.forEach((w) => w.set(0, 0, 0, 0)); });
+    tween(6, (k) => { for (let i = 0; i < N; i++) { const w = PARTS[PLACES[i].id].wake; wk[i].set(w.x, w.z, lerp(r0[i], 1500, k * k), 0.45 * (1 - k)); } }, () => { ENV.uSleep.value = 0; wk.forEach((w) => w.set(0, 0, 0, 0)); });
     if (!still()) FLOCK.wild(true);
     const S = SND(); if (S) { S.wave(0); after(1.2, () => S.wave(1)); after(2.4, () => S.wave(2)); }
     const m = Math.round(now - storyT0);
@@ -472,7 +471,7 @@
   $('finaleRace').addEventListener('click', () => startRace());
   function wakeEverything() {
     togglePlaces(false);
-    if (!started) { begin(0, false, false); }
+    if (!started) begin(0, false, false); else storyOn();
     let n = 0; PLACES.forEach((p, i) => { if (!st[i].awake) after(0.4 + (now - storyT0 < 5 ? 5 : 0) + n++ * 0.45, () => complete(i, true)); });
   }
 
@@ -510,7 +509,7 @@
     const r = RINGS.list[race.i], S = SND(); tmpV.subVectors(pose.pos, r.p); const side = tmpV.dot(r.n);
     if (side > 0) {
       const off = tmpV.addScaledVector(r.n, -side).length();
-      if (off < 13) { race.got++; push += 10; if (S) S.ping(5 + race.i, 1); if (!still()) FX.burst(r.p, 0.25); } else { race.t += 1; if (S) S.thud(); }
+      if (off < 13) { race.got++; push += 10; if (S) S.ping(5 + race.i, 1); if (!still()) FX.burst(r.p, 0.4, 0.25); } else { race.t += 1; if (S) S.thud(); }
       race.i++;
     }
     raceInfo.textContent = fmt(UI.raceRings, { n: race.got, t: RINGS.list.length });
@@ -522,10 +521,10 @@
     if (!best || t < best) best = t;
     raceTime.textContent = secs(t) + ' s'; raceInfo.textContent = fmt(UI.raceEnd, { n: got, t: RINGS.list.length, b: secs(best) });
     raceEnd.hidden = false; $('raceAgain').focus({ preventScroll: true });
-    const S = SND(); if (S) S.wave(1); if (!still()) FX.burst(pose.pos, 1);
+    const S = SND(); if (S) S.wave(1); if (!still()) FX.burst(tmpV.copy(pose.pos).addScaledVector(dir, 42), 1, 0.6);
   }
   $('raceAgain').addEventListener('click', startRace);
-  $('raceClose').addEventListener('click', () => { raceHud.hidden = true; stage.focus({ preventScroll: true }); });
+  $('raceClose').addEventListener('click', () => { raceHud.hidden = true; storyOn(); stage.focus({ preventScroll: true }); });
 
   // =========================================================
   //  INTERFAZ
@@ -589,7 +588,7 @@
   }
   function openStep(j, open, only) { ui.steps.forEach((s, k) => { const o = k === j ? open : only ? false : s.open; s.open = o; s.x.hidden = !o; s.b.setAttribute('aria-expanded', String(o)); }); }
   function onStep(i, j) {
-    if (shown === i && ui.steps[j]) { openStep(j, true, !tour); if (!tour) ui.steps[j].b.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }); }
+    if (shown === i && ui.steps[j]) { openStep(j, true, !tour); ui.steps[j].b.parentNode.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }); }
     refresh();
   }
   // Caso 01: nueve barras. Se arrastra por encima como en un ecualizador; con
@@ -633,13 +632,17 @@
     const n = awakeCount();
     $('hudN').textContent = n; $('hudSparks').textContent = SPARKS.taken; $('hudText').textContent = fmt(UI.count, { n, t: N });
     if (!quick) { pips.forEach((e, i) => e.classList.toggle('on', st[i].awake)); menuItems.forEach((m, i) => { m.b.classList.toggle('on', started && st[i].awake); m.s.textContent = !started ? '' : st[i].awake ? UI.awake : UI.asleep; }); markers.forEach((m, i) => m.el.classList.toggle('awake', st[i].awake)); $('wakeAll').hidden = n === N; }
-    hots.forEach((q, j) => { if (kind(q.i) === 'levels') q.el.textContent = lv.to[j]; else q.el.classList.toggle('done', !!st[q.i].done[j]); });
+    hots.forEach((q, j) => { if (kind(q.i) === 'levels') { q.el.textContent = Math.round(lv.to[j]); q.el.classList.toggle('done', lv.set[j]); } });
     if (shown < 0) return;
     const p = PLACES[shown], s = st[shown], k = kind(shown);
     ui.state.textContent = s.awake ? UI.awake : UI.asleep; ui.state.classList.toggle('on', s.awake);
     const goal = s.awake ? p.done : p.goal; if (ui.goal.textContent !== goal) ui.goal.textContent = goal; ui.goal.classList.toggle('on', s.awake);
     ui.steps.forEach((q, j) => { q.b.classList.toggle('done', !!s.done[j]); });
-    if (ui.act) ui.act.hidden = k === 'rules' ? progress(shown) >= 1 : !!s.done[0];
+    if (ui.act) {
+      const hide = k === 'rules' ? progress(shown) >= 1 : !!s.done[0];
+      if (hide && document.activeElement === ui.act) panel.focus({ preventScroll: true }); // que el foco no se pierda con el botón
+      ui.act.hidden = hide;
+    }
     if (k === 'levels') {
       ui.bars.forEach((b, j) => { const l = lv.to[j], on = lv.set[j]; b.style.setProperty('--l', on ? l : 0.35); b.classList.toggle('on', on); b.setAttribute('aria-valuenow', Math.round(l)); b.setAttribute('aria-valuetext', fmt(p.level, { l: Math.round(l) })); });
       const set = lv.set.filter(Boolean).length, mean = lv.to.reduce((a, b, j) => a + (lv.set[j] ? b : 0), 0) / Math.max(set, 1); ui.mean.textContent = set ? fmt(p.mean, { n: set, m: secs(mean) }) : p.empty;
@@ -647,15 +650,17 @@
     if (k === 'rules') { const q = progress(shown), c = Math.round(q * 100); ui.times.forEach((t) => { const v = Math.round(100 - t.end * q); t.i.style.transform = 'scaleX(' + v / 100 + ')'; t.v.textContent = q >= 0.999 ? '−' + t.end + ' %' : v + ' %'; }); ui.mean.textContent = fmt(p.count, { n: c }); }
     if (k === 'crystals') ui.mean.textContent = fmt(p.count, { n: cr.to.filter((x) => x > 0.5).length, t: cr.to.length });
     tourNav.hidden = !tour; freeNav.hidden = tour; tourCount.textContent = fmt(UI.tourCount, { n: shown + 1, t: N });
-    const nx = nextAsleep(shown); nextBtn.hidden = false; nextBtn.dataset.to = nx < 0 ? (shown + 1) % N : nx;
-    $('nextName').textContent = PLACES[+nextBtn.dataset.to].marker; nextBtn.classList.toggle('w-btn--solid', s.awake); $('flyBtn').classList.toggle('w-btn--solid', !s.awake && false);
+    const nx = nextAsleep(shown); nextBtn.dataset.to = nx < 0 ? (shown + 1) % N : nx;
+    $('nextName').textContent = PLACES[+nextBtn.dataset.to].marker; nextBtn.classList.toggle('w-btn--solid', s.awake); 
   }
   // Cada apertura o cierre anula lo que quedara pendiente del anterior.
   let panelTok = 0;
   function showPanel(i, focus) {
     const tok = ++panelTok; if (shown !== i) { shown = i; renderPanel(i); }
     if (st[i].awake) ui.steps.forEach((s, j) => openStep(j, true));
+    const fresh = panel.hidden || !panel.classList.contains('open');
     refresh(); panel.hidden = false; document.body.classList.add('panel-open');
+    if (fresh) panelBody.scrollTop = 0; // oculto no se puede desplazar: se hace al mostrarlo
     if (CAPTURE || still()) panel.classList.add('open'); else requestAnimationFrame(() => { if (tok === panelTok) panel.classList.add('open'); });
     if (focus) panel.focus({ preventScroll: true });
   }
@@ -721,6 +726,13 @@
     if (st[i].done[j]) { if (ui.steps[j]) openStep(j, true, true); return; }
     if (trigger(i, j)) visit(part(i).steps[j].at);
   }
+  // Dónde va la etiqueta de una pieza: sobre ella, que dormida es más baja
+  const hotV = V(0, 0, 0);
+  function hotAt(q) {
+    if (kind(q.i) === 'levels') return PARTS.caso1.top(q.j);
+    const a = part(q.i).steps[q.j].at, g = Math.max(height(a.x, a.z), 0);
+    return hotV.clone().set(a.x, lerp(g + 8, a.y, lerp(0.5, 1, st[q.i].k[q.j] || 0)), a.z);
+  }
   const proj = V(0, 0, 0);
   function put(el, v, w, hh) { proj.copy(v).project(camera); const x = (proj.x + 1) / 2 * w, y = (1 - proj.y) / 2 * hh; el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`; return { x, y, ok: proj.z < 1 }; }
   function updateLabels() {
@@ -734,13 +746,13 @@
     });
     // En un lugar: sus piezas. Si dos etiquetas se pisan, la más lejana sube.
     const used = [];
-    hots.map((q) => ({ q, v: kind(q.i) === 'levels' ? PARTS.caso1.top(q.j) : part(q.i).steps[q.j].at })).map((o) => Object.assign(o, { d: cam.p.distanceTo(o.v) })).sort((a, b) => a.d - b.d).forEach(({ q, v }) => {
+    hots.map((q) => ({ q, v: hotAt(q) })).map((o) => Object.assign(o, { d: cam.p.distanceTo(o.v) })).sort((a, b) => a.d - b.d).forEach(({ q, v }) => {
       proj.copy(v).project(camera); let x = (proj.x + 1) / 2 * w, y = (1 - proj.y) / 2 * hh; const bw = (q.bw = q.bw || q.el.offsetWidth || 60) / 2;
-      const ok = mode === 'place' && proj.z < 1 && x > -60 && x < w - pw + 60; x = clamp(x, bw + 8, w - pw - bw - 8); y = clamp(y, 104, hh - ph - 10);
+      const ok = mode === 'place' && proj.z < 1 && x > -60 && x < w - pw + 60 && !(st[q.i].done[q.j] && kind(q.i) === 'steps'); x = clamp(x, bw + 8, w - pw - bw - 8); y = clamp(y, 104, hh - ph - 10);
       for (let n = 0; n < 5; n++) { const c = used.find((b) => Math.abs(b.x - x) < b.bw + bw + 4 && Math.abs(b.y - y) < 32); if (!c) break; y = c.y - 34; }
-      if (y < 60) y = 104; used.push({ x, y, bw }); q.el.classList.toggle('show', ok); q.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+      if (y < 60) y = 104; if (ok) used.push({ x, y, bw }); q.el.classList.toggle('show', ok); q.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
     });
-    if (tipAt >= 0) { const v = PARTS.certificaciones.crystalAt(tipAt, V(0, 0, 0)); v.y += 10; proj.copy(v).project(camera); const bw = tipEl.offsetWidth / 2 + 8; tipEl.style.transform = `translate(${clamp((proj.x + 1) / 2 * w, bw, w - pw - bw).toFixed(1)}px, ${clamp((1 - proj.y) / 2 * hh, 130, hh - ph - 8).toFixed(1)}px) translate(-50%, -100%)`; }
+    if (tipAt >= 0) { const v = PARTS.certificaciones.crystalAt(tipAt, V(0, 0, 0)); v.y += 10; proj.copy(v).project(camera); tipEl.classList.toggle('off', proj.z > 1 || Math.abs(proj.x) > 1.05); const bw = tipEl.offsetWidth / 2 + 8; tipEl.style.transform = `translate(${clamp((proj.x + 1) / 2 * w, bw, w - pw - bw).toFixed(1)}px, ${clamp((1 - proj.y) / 2 * hh, 130, hh - ph - 8).toFixed(1)}px) translate(-50%, -100%)`; }
     // ¿Se puede uno posar aquí?
     if (mode === 'fly' && !race) {
       let b = -1, bd = 1e9; PLACES.forEach((p, i) => { const c = part(i).wake, d = Math.hypot(pose.pos.x - (i ? c.x : 150), pose.pos.z - c.z); if (d < p.r + 14 && d < bd) { bd = d; b = i; } });
@@ -792,7 +804,7 @@
     if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8) tap = null;
     if (!p) { hoverMouse(e); return; }
     if (mode === 'fly' && first) { setHold(e); if (!tap) hold.on = true; }
-    if (mode === 'place' && paint >= 0) { const c = pieceAt(e.clientX, e.clientY); if (c >= 0 && c !== paint) { paint = c; touchPiece(c); } } else if (mode === 'place' && pointers.size === 1 && !tap) { user.yaw = clamp(user.yaw - (e.clientX - p.x) * 0.0042, -1.3, 1.3); user.pitch = clamp(user.pitch - (e.clientY - p.y) * 0.003, -0.55, 0.5); }
+    if (mode === 'place' && paint >= 0) { const c = pieceAt(e.clientX, e.clientY); if (c >= 0 && c !== paint) { paint = c; touchPiece(c); } } else if (mode === 'place' && pointers.size === 1 && !tap) { user.yaw = clamp(user.yaw - (e.clientX - p.x) * 0.0042, -0.95, 0.95); user.pitch = clamp(user.pitch - (e.clientY - p.y) * 0.003, -0.55, 0.5); }
     p.x = e.clientX; p.y = e.clientY;
     if (mode === 'place' && pointers.size === 2) { const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y); user.zoom = clamp(user.zoom * pinch / Math.max(d, 1), 0.55, 1.35); pinch = d; }
   });

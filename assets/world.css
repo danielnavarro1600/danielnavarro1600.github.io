@@ -36,6 +36,7 @@ body {
   line-height: 1.5;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 a { color: inherit; }
 button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
@@ -212,7 +213,7 @@ body.booting #world { opacity: 0; }
 body:not(.started) .w-bar { z-index: 21; }
 body:not(.started) .w-places { z-index: 22; }
 .w-intro-inner { max-width: 640px; }
-.w-kicker { font-size: 1rem; font-weight: 700; color: var(--gold-hi); }
+.w-kicker { font-size: 1rem; font-weight: 700; text-shadow: 0 1px 14px rgba(0,0,0,0.7); }
 .w-title {
   font-family: var(--font-display);
   font-weight: 400;
@@ -478,10 +479,10 @@ body:not(.started) .w-places { z-index: 22; }
 .m-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--gold-hi); }
 .w-marker.awake .m-dot { background: var(--gold-hi); box-shadow: 0 0 10px rgba(232,184,32,0.9); }
 .w-marker:hover, .w-marker.hover, .w-hot:hover { border-color: var(--gold); color: var(--gold-hi); }
-/* Las piezas por tocar laten; las ya hechas se apartan */
+/* Las piezas por tocar laten; al tocarlas, su etiqueta desaparece */
 .w-hot { border-color: var(--gold); background: rgba(38,28,8,0.78); color: #f9e7b0; animation: hot 2.4s var(--ease) infinite; }
-.w-hot.done { border-color: var(--line-2); background: rgba(10,10,15,0.5); color: var(--text-2); animation: none; }
 .w-hot--n { width: 34px; padding: 0; justify-content: center; font-family: var(--font-mono); animation: none; }
+.w-hot--n.done { background: var(--gold); color: var(--gold-on); }
 @keyframes hot { 0% { box-shadow: 0 0 0 0 rgba(242,201,76,0.5); } 70%, 100% { box-shadow: 0 0 0 14px rgba(242,201,76,0); } }
 
 /* El nombre de la certificación que se está tocando */
@@ -498,6 +499,7 @@ body:not(.started) .w-places { z-index: 22; }
   transition: opacity 0.2s var(--ease);
 }
 .w-tip.on { opacity: 1; }
+.w-tip.off { opacity: 0; }
 .w-tip b, .w-tip span { display: block; }
 .w-tip span { font-size: 0.82rem; color: var(--text-2); }
 
@@ -505,7 +507,7 @@ body:not(.started) .w-places { z-index: 22; }
 .w-foot {
   position: fixed; z-index: 8;
   left: var(--edge); bottom: 18px;
-  display: flex; align-items: flex-end; gap: 14px;
+  display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 12px;
   max-width: calc(100vw - 2 * var(--edge));
   pointer-events: none;
 }
@@ -567,19 +569,24 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
   transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
 }
 .w-toast.on { opacity: 1; transform: translate(-50%, 0); }
+/* Con el panel abierto, centrado en lo que queda a su izquierda */
+@media (min-width: 721px) and (orientation: landscape), (min-width: 1101px) { body.panel-open .w-toast { left: calc((100vw - 454px) / 2); max-width: calc(100vw - 500px); } }
 
 /* ---- La carrera ---- */
 .w-race {
   position: fixed; z-index: 11;
   left: 50%; top: 76px;
   transform: translateX(-50%);
-  display: grid; justify-items: center; gap: 4px;
-  width: calc(100vw - 32px);
+  display: grid; justify-items: center; gap: 2px;
+  width: max-content; max-width: calc(100vw - 32px);
+  padding: 10px 24px 14px;
+  border-radius: 22px;
+  background: rgba(10,10,15,0.62);
   text-align: center;
   pointer-events: none;
 }
-.w-race-t { font-family: var(--font-display); font-size: clamp(3rem, 8vw, 4.6rem); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 30px rgba(0,0,0,0.6); }
-.w-race-i { padding: 5px 14px; border-radius: var(--r-pill); background: rgba(10,10,15,0.6); font-size: 0.92rem; font-weight: 600; }
+.w-race-t { font-family: var(--font-display); font-size: clamp(2.6rem, 6vw, 3.6rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.w-race-i { font-size: 0.92rem; font-weight: 600; }
 .w-race .w-ctas { justify-content: center; margin-top: 12px; pointer-events: auto; }
 
 /* ---- El final ---- */
@@ -620,7 +627,7 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
   background: radial-gradient(ellipse at 50% 40%, #1c1626, var(--ink) 70%);
 }
 .w-fallback[hidden] { display: none; }
-.w-fallback .w-lede { color: var(--text-2); }
+.w-fallback .w-lede { margin-inline: auto; color: var(--text-2); }
 
 /* ---- Móvil y tabletas en vertical ----
    El panel pasa a ser una hoja inferior (misma condición que SHEET en
@@ -635,7 +642,7 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
   .w-actions .w-btn { padding: 0.55rem 0.85rem; font-size: 0.86rem; min-height: 40px; }
   .w-hud { grid-column: 1 / -1; grid-row: 2; justify-self: center; padding: 0.3rem 0.8rem; font-size: 0.76rem; pointer-events: none; }
   .w-pips i { width: 8px; height: 8px; }
-  .w-intro { padding-inline: 22px; background: linear-gradient(0deg, rgba(10,10,15,0.88) 0%, rgba(10,10,15,0.62) 45%, rgba(10,10,15,0) 80%); }
+  .w-intro { padding-inline: 22px; background: linear-gradient(0deg, rgba(10,10,15,0.9) 0%, rgba(10,10,15,0.7) 48%, rgba(10,10,15,0.3) 78%, rgba(10,10,15,0) 100%); }
   .w-finale { padding-inline: 22px; background: linear-gradient(0deg, rgba(10,10,15,0.85) 0%, rgba(10,10,15,0.55) 45%, rgba(10,10,15,0) 80%); }
   .w-panel {
     top: auto; bottom: 10px;
@@ -645,15 +652,18 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
     max-height: 47svh;
   }
   .w-panel-scroll { padding: 16px 16px 14px; }
-  .p-title { font-size: 1.6rem; }
+  .p-title { margin-top: 6px; font-size: 1.55rem; }
+  .p-goal { margin-top: 9px; padding: 10px 12px; font-size: 0.93rem; }
+  .p-act { margin-top: 9px; padding-block: 0.75rem; }
   .p-levels { height: 104px; }
   .w-tour { padding: 9px 10px; }
   .w-places { top: 62px; right: 12px; }
-  .w-foot { left: 12px; right: 12px; bottom: 12px; align-items: flex-end; gap: 10px; max-width: none; }
+  .w-foot { left: 12px; right: 12px; bottom: 12px; flex-direction: row; align-items: flex-end; gap: 10px; max-width: none; }
   .w-map { width: 96px; height: 96px; }
   body.panel-open .w-foot { visibility: hidden; }
-  .w-hint { max-width: none; }
-  .w-mid { width: calc(100vw - 32px); bottom: 122px; }
+  .w-hint { position: absolute; left: 0; right: 0; bottom: 108px; max-width: 460px; }
+  .w-mid { left: 120px; right: 12px; bottom: 14px; transform: none; align-items: flex-end; width: auto; }
+  .w-mid .w-btn { max-width: 100%; white-space: normal; line-height: 1.25; }
   .w-toast { top: 104px; border-radius: 18px; }
   .w-race { top: 100px; }
 }
@@ -664,6 +674,17 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap;
   }
+}
+
+@media (max-width: 720px) and (max-height: 620px) {
+  .w-panel { max-height: 52svh; }
+}
+@media (max-width: 420px) {
+  .w-bar { padding-inline: 6px; }
+  .w-back { padding-inline: 0.4rem; }
+  .w-actions { gap: 5px; }
+  .w-actions .w-btn { padding-inline: 0.68rem; font-size: 0.8rem; }
+  .w-btn--icon { padding-inline: 0.6rem !important; }
 }
 
 /* Móvil en horizontal: poca altura, así que todo más compacto. */
