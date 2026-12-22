@@ -232,15 +232,15 @@
           float on = 1. - smoothstep(.09, .13, abs(co / .74 - n));
           vec3 p = aCube;
           p = rotX(rotY(p, .62 + .16 * sin(uT * .13) + uPtr.x * .5), .44 - uPtr.y * .3);
-          q = proj(p); q.z *= mix(1.15, 2.1, on);
+          q = proj(p); q.z *= mix(1.4, 2.1, on);
           float edge = step(.72, max(max(min(abs(aCube.x), abs(aCube.y)), min(abs(aCube.y), abs(aCube.z))), min(abs(aCube.x), abs(aCube.z))));
-          c = vec4(mix(mix(deep, gold, .35 + .3 * p.z), pale, max(on, edge * .6)), mix(.40, 1., max(on, edge * .7)));
+          c = vec4(mix(mix(deep, gold, .35 + .3 * p.z), pale, max(on, edge * .6)), mix(.66, 1., max(on, edge * .7)));
         } else {                                           // 4 · real, forecast y presupuesto
           vec3 p = vec3(aBar.xy, 0.);
           p = rotX(rotY(p, -.16 + uPtr.x * .16), .06 - uPtr.y * .08);
           q = proj(p);
           float fc = step(.5, aBar.z) * step(aBar.z, 1.5), bg = step(1.5, aBar.z);
-          c = vec4(mix(gold, pale, bg), mix(mix(1., .42, fc), 1., bg));
+          c = vec4(mix(gold, pale, bg), mix(mix(1., .56, fc), 1., bg));
           q.z *= mix(1.65, 1.9, bg);
           c.a *= mix(1., .8 + .2 * sin(uT * 1.6 - aBar.x * 7.), fc);
         }
