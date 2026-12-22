@@ -1,12 +1,14 @@
 /* =========================================================
    MUNDO 3D: arranque con progreso real
    Descarga el motor (three.min.js, unos 600 KB) midiendo los bytes que
-   llegan, y después carga world.js. Mientras tanto, la línea de debajo de
+   llegan, y después carga, en orden, los archivos del mundo: los que
+   nombra data-world, separados por espacios (el paisaje, el sonido, el
+   pájaro y el juego). Mientras tanto, la línea de debajo de
    los botones de entrada dice qué está pasando y la barra de arriba y la
    del botón principal se llenan. No contiene textos visibles: las etapas
    están en los data-label-* de #loader, en el HTML de cada página.
    Si no se puede medir (abierto con doble clic, navegador antiguo...),
-   carga los dos archivos con etiquetas <script> normales, como antes.
+   carga todo con etiquetas <script> normales.
    ========================================================= */
 (function () {
   'use strict';
@@ -15,7 +17,7 @@
   var body = document.body;
   var bar = document.getElementById('loadBar');
   var meta = document.getElementById('loader');
-  var buttons = [document.getElementById('startTour'), document.getElementById('startFree')];
+  var buttons = [document.getElementById('startStory'), document.getElementById('startTour')];
   var restText = meta.textContent;
   var label = document.createElement('span');
   var pct = document.createElement('span');
@@ -48,7 +50,7 @@
     watch.disconnect();
   }
 
-  // world.js marca sus etapas en <body>: loading (empieza a montar el
+  // El mundo marca sus etapas en <body>: loading (empieza a montar el
   // valle), ready (listo para entrar) y no-webgl (no se puede mostrar).
   var watch = new MutationObserver(function () {
     var c = body.classList;
@@ -63,7 +65,12 @@
     s.onload = s.onerror = then || null;
     body.appendChild(s);
   }
-  function startWorld() { stage('build'); show(0.88); load(src.world); }
+  // Uno detrás de otro: cada archivo usa lo que ha preparado el anterior.
+  function loadWorld() {
+    var files = src.world.split(' ');
+    (function next() { if (files.length) load(files.shift(), next); })();
+  }
+  function startWorld() { stage('build'); show(0.88); loadWorld(); }
 
   function hasWebGL() {
     try {
@@ -76,7 +83,7 @@
   show(0);
 
   // Sin WebGL no hace falta el motor: world.js muestra directamente el aviso.
-  if (!hasWebGL()) { load(src.world); return; }
+  if (!hasWebGL()) { loadWorld(); return; }
 
   var canMeasure = /^https?:$/.test(location.protocol) && window.fetch && window.ReadableStream && window.Blob && window.URL && URL.createObjectURL;
   if (!canMeasure) { show(0.3); load(src.three, startWorld); return; }
