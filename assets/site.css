@@ -295,7 +295,7 @@ p { text-wrap: pretty; }
 .skills-steps a:hover { color: var(--on-ink); }
 .skills-steps a[aria-current] { color: var(--on-ink); border-color: var(--gold); }
 
-.journey-step { min-height: 105vh; min-height: 105svh; display: grid; align-content: center; max-width: 33rem; }
+.journey-step { min-height: 105vh; min-height: 105svh; display: grid; align-content: center; max-width: min(33rem, 38vw); }
 .step-body { display: grid; gap: 1.2rem; }
 .journey-step h3 { font-size: clamp(2.6rem, 5vw, 4.6rem); line-height: 0.98; }
 .journey-step p { font-size: var(--fs-lede); line-height: 1.55; color: #ddd6ca; }
@@ -305,7 +305,7 @@ p { text-wrap: pretty; }
   .skills-rail { padding-block: 0.7rem 1.6rem; }
   .skills-rail h2 { font-size: 1.35rem; }
   .skills-steps { width: 100%; justify-content: space-between; }
-  .journey-step { min-height: 118svh; align-content: end; padding-bottom: 9svh; }
+  .journey-step { min-height: 118svh; align-content: end; padding-bottom: 9svh; max-width: 33rem; }
   /* Aquí el texto sube por delante de la figura: lleva su propio fondo. */
   .step-body { position: relative; gap: 0.9rem; }
   .step-body::before { content: ''; position: absolute; z-index: -1; inset: -4.5rem calc(-1 * var(--gutter)) -4rem; background: linear-gradient(transparent, rgba(10, 10, 15, 0.93) 4.5rem, rgba(10, 10, 15, 0.93) calc(100% - 4rem), transparent); }

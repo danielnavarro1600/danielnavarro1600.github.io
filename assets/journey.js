@@ -394,7 +394,7 @@
       const asp = W / H, phone = asp < 0.95;
       layout = phone
         ? { hor: 0.555, sun: 0.27 * asp, end: 0.12 * asp, off: [0, 0.605], scale: Math.min(0.2, asp * 0.35) }
-        : { hor: asp > 1.85 ? 0.25 : 0.285, sun: 0.355 * asp, end: 0.20 * asp, off: [0.235 * asp, 0.455], scale: Math.min(0.345, asp * 0.195) };
+        : { hor: asp > 1.85 ? 0.25 : 0.285, sun: 0.385 * asp, end: 0.235 * asp, off: [0.235 * asp, 0.455], scale: Math.min(0.345, asp * 0.195) };
     }
 
     // ---- ESTADO ----
