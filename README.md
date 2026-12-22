@@ -66,8 +66,11 @@ danielnavarro1600.github.io/
 │   ├── site.css          (all styles, shared by both pages)
 │   ├── site.js           (all interactivity, shared by both pages)
 │   ├── world.css         (3D world interface)
-│   ├── world.js          (3D world: landscape, places, camera, tour, light and day/night)
-│   ├── world-boot.js     (3D world: downloads the engine with progress, then world.js)
+│   ├── world.js          (3D world: landscape, places, light and rendering)
+│   ├── world-sound.js    (3D world: generated ambience and music)
+│   ├── world-bird.js     (3D world: paper bird, flock, sparks and rings)
+│   ├── world-play.js     (3D world: everything the visitor does)
+│   ├── world-boot.js     (3D world: downloads the engine with progress, then the rest)
 │   └── vendor/
 │       ├── three.min.js  (Three.js r149)
 │       └── three-LICENSE.txt
