@@ -6,6 +6,7 @@
 //   travel  viaje automático hacia un lugar
 //   place   en un lugar: el panel abierto y sus piezas para tocar
 //   fly     pilotando el pájaro
+//   rouse   despertar del tirón: el valle desde el aire, encendiéndose
 //   finale  el valle entero despierto
 // El recorrido guiado (tour) es lo mismo, pero cada lugar se despierta solo.
 //
@@ -111,7 +112,7 @@
   // El valle se duerme: la luz se retira hacia el mirador y las piezas caen.
   function fallAsleep(dur) {
     asleep = true; storyT0 = now; fallEnd = now + dur;
-    wk.forEach((w) => w.set(0, 0, 0, 0));
+    wk.forEach((w) => w.set(0, 0, 0, 0)); refresh();
     const c = PARTS.inicio.wake;
     ENV.uSleep.value = still() ? 1 : 0.001;
     nightOn = false; nightBtn.setAttribute('aria-pressed', 'false');
@@ -151,7 +152,7 @@
     if (n < N) setLight(baseLight(), 3.4);
     toast(fmt(UI.woke, { p: PLACES[i].woke, n, t: N }));
     refresh();
-    if (n === N) after(tour ? 4.2 : 5, finale);
+    if (n === N) after(rousing ? 2.8 : tour ? 4.2 : 5, finale);
   }
   function check(i, delay) { if (!st[i].awake && progress(i) >= 0.999) { if (st[i].due) return; st[i].due = true; after(still() ? 0.15 : delay, () => awaken(i)); } }
 
@@ -348,7 +349,7 @@
     if (trip.t >= 1) { const f = trip.done; trip = null; f(); }
   }
   function updateCamera(t, dt) {
-    if (mode === 'intro') introRig(t * (still() ? 0.15 : 1));
+    if (mode === 'intro' || mode === 'rouse') introRig((t - skyT0) * (still() ? 0.15 : 1));
     else if (mode === 'travel' && trip) tripRig(dt);
     else if (mode === 'place') placeRig(t);
     else if (mode === 'fly') chaseRig(dt);
@@ -482,10 +483,25 @@
   function hideFinale() { if (finaleEl.hidden) return; finaleEl.classList.remove('open'); after(0.5, () => { finaleEl.hidden = true; }); }
   $('finaleFly').addEventListener('click', () => takeOff());
   $('finaleRace').addEventListener('click', () => startRace());
+  // Para quien no quiere hacer todo el recorrido: el valle se ve desde el aire,
+  // los lugares que falten despiertan uno tras otro y amanece. Desde la entrada
+  // la cámara ya está arriba y no se mueve.
+  let rousing = false, skyT0 = 0;
   function wakeEverything() {
-    togglePlaces(false);
-    if (!started) begin(0, false, false); else storyOn();
-    let n = 0; PLACES.forEach((p, i) => { if (!st[i].awake) after(0.4 + (now - storyT0 < 5 ? 5 : 0) + n++ * 0.45, () => complete(i, true)); });
+    if (rousing || awakeCount() === N) return;
+    rousing = true;
+    const cold = !started;
+    if (cold) startAwake();
+    if (race) endRace(true);
+    togglePlaces(false); storyOn();
+    cancel(autoJob); tour = false; trip = null; errand = null; keys.clear(); hold.on = false;
+    hidePanel(true); setHots(-1); clearLocal(); place = -1; raceHud.hidden = true; hintEl.classList.remove('on');
+    if (!cold) { skyT0 = now; startBlend(2.6); }
+    setMode('rouse'); stage.focus({ preventScroll: true });
+    const t0 = Math.max(fallEnd - now, cold ? 0 : 1.8) + 0.4;
+    if (!BIRD.group.visible) after(t0, () => { const c = PARTS.inicio.wake; if (!BIRD.group.visible) pose.pos.set(c.x, height(c.x, c.z) + 40, c.z); showBird(); });
+    let n = 0; PLACES.forEach((p, i) => { if (!st[i].awake) after(t0 + n++ * 0.5, () => complete(i, true)); });
+    refresh();
   }
 
   // =========================================================
@@ -507,7 +523,7 @@
     const a = RINGS.list[0], b = RINGS.list[1];
     pose.pos.copy(a.p).add(V(10, 8, -34)); pose.pos.x = clamp(pose.pos.x, -14, 14); pose.pos.z = -291; pose.yaw = chase.yaw = Math.atan2(-(b.p.x - pose.pos.x), -(b.p.z - pose.pos.z)); pose.pitch = chase.pitch = pose.speed = yawVel = push = 0; BIRD.clearTrail();
     setMode('fly'); blend.k = 1;
-    race = { i: 0, got: 0, t: 0, go: false }; RINGS.g.visible = true;
+    race = { i: 0, got: 0, t: 0, go: false }; RINGS.g.visible = true; refresh(true);
     raceHud.hidden = false; raceEnd.hidden = true; raceInfo.textContent = UI.raceReady; raceTime.textContent = '3';
     const S = SND(), me = race; stage.focus({ preventScroll: true });
     [3, 2, 1].forEach((n, k) => after(0.6 + k * 0.8, () => { if (race !== me) return; raceTime.textContent = String(n); if (S) S.ping(5, 0.8); }));
@@ -528,7 +544,7 @@
     if (race.i >= RINGS.list.length) endRace(false);
   }
   function endRace(quit) {
-    const t = race.t, got = race.got; race = null; RINGS.g.visible = false;
+    const t = race.t, got = race.got; race = null; RINGS.g.visible = false; refresh(true);
     if (quit) { raceHud.hidden = true; return; }
     if (!best || t < best) best = t;
     raceTime.textContent = secs(t) + ' s'; raceInfo.textContent = fmt(UI.raceEnd, { n: got, t: RINGS.list.length, b: secs(best) });
@@ -643,7 +659,8 @@
   function refresh(quick) {
     const n = awakeCount();
     $('hudN').textContent = n; $('hudSparks').textContent = SPARKS.taken; $('hudText').textContent = fmt(UI.count, { n, t: N });
-    if (!quick) { pips.forEach((e, i) => e.classList.toggle('on', st[i].awake)); menuItems.forEach((m, i) => { m.b.classList.toggle('on', started && st[i].awake); m.s.textContent = !started ? '' : st[i].awake ? UI.awake : UI.asleep; }); markers.forEach((m, i) => m.el.classList.toggle('awake', st[i].awake)); $('wakeAll').hidden = n === N; }
+    if (!quick) { pips.forEach((e, i) => e.classList.toggle('on', st[i].awake)); menuItems.forEach((m, i) => { m.b.classList.toggle('on', started && st[i].awake); m.s.textContent = !started ? '' : st[i].awake ? UI.awake : UI.asleep; }); markers.forEach((m, i) => m.el.classList.toggle('awake', st[i].awake)); }
+    $('wakeAll').hidden = !asleep || rousing || !!race || n === N;
     hots.forEach((q, j) => { if (kind(q.i) === 'levels') { q.el.textContent = Math.round(lv.to[j]); q.el.classList.toggle('done', lv.set[j]); } });
     if (shown < 0) return;
     const p = PLACES[shown], s = st[shown], k = kind(shown);
@@ -696,7 +713,7 @@
     b.addEventListener('click', () => { togglePlaces(false); if (started) goTo(i, { focus: true }); else begin(i, false, true); });
     placesList.append(h('li', null, b)); return { b, s };
   });
-  $('wakeAll').addEventListener('click', wakeEverything);
+  ['wakeAll', 'startAll'].forEach((id) => $(id).addEventListener('click', wakeEverything));
   $('raceBtn').addEventListener('click', () => { if (!started) { startAwake(); } startRace(); });
   // Entrar con el valle tal como está en la portada (para ir directo a la carrera)
   function startAwake() { started = true; intro.classList.add('gone'); after(0.7, () => { intro.hidden = true; }); document.body.classList.add('started'); }
@@ -752,7 +769,7 @@
     const inside = (x, y, bw) => x - bw > 4 && x + bw < w - pw - 4 && y > 96 && y < hh - ph - 6;
     // En vuelo: como mucho cinco lugares, los más cercanos, sin pisarse
     markers.map((m, i) => ({ m, i, d: cam.p.distanceTo(PLACES[i].anchorV) })).sort((a, b) => a.d - b.d).forEach(({ m, i, d }) => {
-      let ok = mode === 'fly' && !race && boxes.length < 5 && d < 620 && d > 30;
+      let ok = mode === 'rouse' ? st[i].awake : mode === 'fly' && !race && boxes.length < 5 && d < 620 && d > 30;
       if (ok) { proj.copy(PLACES[i].anchorV).project(camera); const x = (proj.x + 1) / 2 * w, y = (1 - proj.y) / 2 * hh, bw = m.w / 2 + 6; ok = proj.z < 1 && inside(x, y, bw) && !boxes.some((b) => Math.abs(b.x - x) < b.bw + bw && Math.abs(b.y - y) < 36); if (ok) { boxes.push({ x, y, bw }); put(m.el, PLACES[i].anchorV, w, hh); m.el.style.opacity = String(clamp(1.35 - d / 560, 0.45, 1)); } }
       m.el.classList.toggle('show', ok); m.el.tabIndex = ok ? 0 : -1;
     });
@@ -803,8 +820,9 @@
     const k = kind(place); return k === 'rules' ? W.pickInstance(PARTS.caso2.mesh, x, y) : k === 'crystals' ? W.pickInstance(PARTS.certificaciones.mesh, x, y) : -1;
   }
   const touchPiece = (c) => { if (kind(place) === 'rules') runRules(around(c)); else ring(c); };
+  const watching = () => mode === 'intro' || mode === 'travel' || mode === 'rouse'; // solo se mira
   canvas.addEventListener('pointerdown', (e) => {
-    if (mode === 'intro' || mode === 'travel') return;
+    if (watching()) return;
     canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     tap = pointers.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; paint = -1;
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
@@ -823,7 +841,7 @@
   const endPointer = (e) => { pointers.delete(e.pointerId); if (!pointers.size) { hold.on = false; paint = -1; } };
   canvas.addEventListener('pointerup', (e) => {
     const quick = tap && pointers.size === 1 && performance.now() - tap.t < 420, x = e.clientX, y = e.clientY; endPointer(e); tap = null;
-    if (!quick || mode === 'intro' || mode === 'travel' || race) return;
+    if (!quick || watching() || race) return;
     const q = W.pickAt(x, y); if (!q) return; const i = IDX[q.place];
     if (mode === 'place' && i === place) { if (q.step >= 0 && kind(i) !== 'rules' && kind(i) !== 'crystals') act(i, q.step); } else goTo(i, { focus: false });
   });
@@ -833,7 +851,7 @@
   // Con ratón, la mano dice qué se puede tocar
   let hoverP = -1;
   function hoverMouse(e) {
-    if (e.pointerType !== 'mouse' || hoverQ || mode === 'intro' || mode === 'travel') return; hoverQ = true; const x = e.clientX, y = e.clientY;
+    if (e.pointerType !== 'mouse' || hoverQ || watching()) return; hoverQ = true; const x = e.clientX, y = e.clientY;
     requestAnimationFrame(() => {
       hoverQ = false; const c = pieceAt(x, y);
       if (c >= 0) { canvas.classList.add('can-pick'); if (kind(place) === 'crystals' && c !== tipAt) tip(c); return; }
@@ -844,12 +862,12 @@
   const MOVE = ['w', 'a', 's', 'd', 'q', 'e', 'c', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'];
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase(), t = e.target, inUi = t.closest && t.closest('#panel, #placesMenu, #finale'), ctl = t.closest && t.closest('button, a, [role="slider"]');
-    if (e.key === 'Escape') { if (!placesMenu.hidden) togglePlaces(false); else if (race) endRace(true); else if (mode === 'place' || mode === 'finale') takeOff(); return; }
+    if (e.key === 'Escape') { if (!placesMenu.hidden) togglePlaces(false); else if (race) endRace(true); else if (mode === 'place' || mode === 'finale' || mode === 'rouse') takeOff(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (k === 'n') { setNight(!nightOn); return; }
     if (k === 'm') { toggleSound(); return; }
     if (k === 'enter' && !ctl && mode === 'fly' && !landBtn.hidden) { landBtn.click(); return; }
-    if (!MOVE.includes(k) || mode === 'intro' || mode === 'travel') return;
+    if (!MOVE.includes(k) || watching()) return;
     if (k === ' ' && ctl) return;                          // espacio sobre un botón: lo pulsa
     if (inUi && (k.startsWith('arrow') || k === ' ')) return; // en el panel, las flechas desplazan el texto
     if (k === 'shift' && mode !== 'fly') return;
@@ -913,7 +931,7 @@
     poseAll(1); nightBtn.setAttribute('aria-pressed', String(nightOn)); setLight(baseLight(), 0);
     introRig(0); cam.p.copy(rig.p); cam.q.copy(rig.q); setMode('intro'); refresh();
     $('loadBar').style.transform = 'scaleX(1)'; document.body.classList.add('ready');
-    $('startStory').disabled = false; $('startTour').disabled = false;
+    ['startStory', 'startTour', 'startAll'].forEach((id) => { $(id).disabled = false; });
   }
   const fontsReady = document.fonts ? Promise.race([document.fonts.load('400 132px "Instrument Serif"').then(() => document.fonts.load('500 25px "JetBrains Mono"')), new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
 

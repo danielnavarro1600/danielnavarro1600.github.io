@@ -32,6 +32,7 @@
 <svg class="sr-only" aria-hidden="true" focusable="false">
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v4M9.5 6 12 3.5 14.5 6M4.5 11l1.7 1.2M19.5 11l-1.7 1.2"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
   <symbol id="i-bird" viewBox="0 0 24 24"><path d="M3 11 21 4l-6 16-4-7z"/><path d="M11 13l10-9"/></symbol>
@@ -50,12 +51,15 @@
     <svg class="icon icon--back" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
     <span>Back to the website</span>
   </a>
-  <p class="w-hud" id="hud">
-    <span class="w-pips" id="hudPips" aria-hidden="true"></span>
-    <span class="w-hud-n" aria-hidden="true"><b id="hudN">0</b>/10</span>
-    <span class="w-hud-s" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-spark"/></svg><b id="hudSparks">0</b></span>
-    <span class="sr-only" id="hudText"></span>
-  </p>
+  <div class="w-status">
+    <p class="w-hud" id="hud">
+      <span class="w-pips" id="hudPips" aria-hidden="true"></span>
+      <span class="w-hud-n" aria-hidden="true"><b id="hudN">0</b>/10</span>
+      <span class="w-hud-s" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-spark"/></svg><b id="hudSparks">0</b></span>
+      <span class="sr-only" id="hudText"></span>
+    </p>
+    <button type="button" class="w-btn w-wake" id="wakeAll" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sunrise"/></svg><span class="w-wake-label">Wake it all<span class="sr-only"> at once</span></span></button>
+  </div>
   <nav class="w-actions" aria-label="Valley controls">
     <button type="button" class="w-btn" id="tourBtn">Tour</button>
     <button type="button" class="w-btn" id="placesBtn" aria-expanded="false" aria-controls="placesMenu">Places</button>
@@ -69,7 +73,6 @@
   <ol id="placesList"></ol>
   <div class="w-places-more">
     <button type="button" id="raceBtn">Fly the data route</button>
-    <button type="button" id="wakeAll">Wake everything at once</button>
   </div>
   <details class="w-keys">
     <summary>Controls</summary>
@@ -94,6 +97,7 @@
         <button type="button" class="w-btn w-btn--solid" id="startStory" disabled>Wake the valley</button>
         <button type="button" class="w-btn" id="startTour" disabled>Guided tour</button>
       </div>
+      <button type="button" class="w-lazy" id="startAll" disabled>In a hurry? Wake it all in one go</button>
       <p class="w-intro-meta" id="loader" role="status" data-label-engine="Loading the 3D engine" data-label-build="Raising the valley">10 places to wake · better with sound</p>
     </div>
   </section>
@@ -118,7 +122,7 @@
   <section class="w-finale" id="finale" aria-labelledby="finaleTitle" hidden>
     <div class="w-finale-in">
       <h2 class="w-title" id="finaleTitle" tabindex="-1">The valley is awake</h2>
-      <p class="w-lede">You have travelled the whole path, from source data to the decision. If any of it reminded you of a project of yours, let’s talk.</p>
+      <p class="w-lede">This is the whole path, from source data to the decision. If any of it reminded you of a project of yours, let’s talk.</p>
       <p class="w-stats" id="finaleStats"></p>
       <div class="w-ctas">
         <a class="w-btn w-btn--solid" href="mailto:danielnavarrodelgado16@gmail.com">Write to me</a>

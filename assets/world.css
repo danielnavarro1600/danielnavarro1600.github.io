@@ -114,9 +114,12 @@ body[data-mode="fly"] #world { cursor: crosshair; }
 .w-back:hover { color: var(--gold-hi); }
 .w-actions { grid-column: 3; justify-self: end; display: flex; gap: 8px; }
 
-/* Contador: una luz por lugar despierto, y las chispas recogidas */
+/* Contador: una luz por lugar despierto, y las chispas recogidas. A su lado,
+   mientras quede algo dormido, el botón que lo despierta todo. */
+.w-status { grid-column: 2; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.w-wake { padding: 0.5rem 1rem; border-color: var(--gold); background: rgba(58,42,8,0.72); color: var(--gold-hi); font-size: 0.86rem; }
+.w-wake:hover { background: var(--gold); color: var(--gold-on); }
 .w-hud {
-  grid-column: 2;
   display: flex; align-items: center; gap: 14px;
   padding: 0.5rem 1rem;
   border-radius: var(--r-pill);
@@ -233,7 +236,16 @@ body:not(.started) .w-places { z-index: 22; }
 }
 .w-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 .w-ctas .w-btn { padding: 0.85rem 1.5rem; font-size: 0.95rem; }
-.w-intro-meta { margin-top: 20px; font-size: 0.9rem; color: var(--text-2); }
+.w-lazy {
+  display: block;
+  margin-top: 16px; padding: 6px 0;
+  font-size: 0.95rem; font-weight: 600; text-align: left; color: var(--text);
+  text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+  text-shadow: 0 1px 14px rgba(0,0,0,0.7);
+}
+.w-lazy:hover { color: var(--gold-hi); }
+.w-lazy:disabled { opacity: 0.5; cursor: progress; }
+.w-intro-meta { margin-top: 12px; font-size: 0.9rem; color: var(--text-2); }
 
 /* ---- Panel del lugar ---- */
 .w-panel {
@@ -640,7 +652,9 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
   .w-back { padding: 0.6rem; }
   .w-actions { grid-column: 2; gap: 6px; }
   .w-actions .w-btn { padding: 0.55rem 0.85rem; font-size: 0.86rem; min-height: 40px; }
-  .w-hud { grid-column: 1 / -1; grid-row: 2; justify-self: center; padding: 0.3rem 0.8rem; font-size: 0.76rem; pointer-events: none; }
+  .w-status { grid-column: 1 / -1; grid-row: 2; pointer-events: none; }
+  .w-hud { padding: 0.3rem 0.8rem; font-size: 0.76rem; }
+  .w-wake { min-height: 34px; padding: 0.3rem 0.8rem; font-size: 0.8rem; pointer-events: auto; }
   .w-pips i { width: 8px; height: 8px; }
   .w-intro { padding-inline: 22px; background: linear-gradient(0deg, rgba(10,10,15,0.9) 0%, rgba(10,10,15,0.7) 48%, rgba(10,10,15,0.3) 78%, rgba(10,10,15,0) 100%); }
   .w-finale { padding-inline: 22px; background: linear-gradient(0deg, rgba(10,10,15,0.85) 0%, rgba(10,10,15,0.55) 45%, rgba(10,10,15,0) 80%); }
@@ -667,7 +681,7 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
   .w-toast { top: 104px; border-radius: 18px; }
   .w-race { top: 100px; }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 960px) and (orientation: landscape) {
   /* Solo queda el icono: el texto sigue ahí para los lectores de pantalla */
   .w-btn--icon { padding-inline: 0.7rem !important; }
   .w-btn--icon .w-btn-label {
@@ -676,6 +690,10 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
   }
 }
 
+/* Apaisado y estrecho: el contador se queda en la cifra para dejar sitio */
+@media (max-width: 800px) and (orientation: landscape) {
+  .w-pips { display: none; }
+}
 @media (max-width: 720px) and (max-height: 620px) {
   .w-panel { max-height: 52svh; }
 }
@@ -685,6 +703,19 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
   .w-actions { gap: 5px; }
   .w-actions .w-btn { padding-inline: 0.68rem; font-size: 0.8rem; }
   .w-btn--icon { padding-inline: 0.6rem !important; }
+  .w-hud { gap: 10px; padding-inline: 0.65rem; }
+  .w-pips { gap: 4px; }
+  .w-wake .icon { display: none; }
+}
+
+@media (max-width: 350px) {
+  .w-pips { display: none; }
+  .w-actions { gap: 4px; }
+  .w-actions .w-btn { padding-inline: 0.5rem; font-size: 0.76rem; }
+  .w-btn--icon { padding-inline: 0.5rem !important; }
+  .w-intro { padding-block: 70px 22px; }
+  .w-intro .w-title { margin-block: 6px 12px; font-size: 2.7rem; }
+  .w-intro .w-lede { margin-bottom: 18px; line-height: 1.5; }
 }
 
 /* Móvil en horizontal: poca altura, así que todo más compacto. */
@@ -692,13 +723,15 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
   .w-bar { padding: 8px 14px 18px; }
   .w-actions .w-btn { padding: 0.45rem 0.8rem; font-size: 0.84rem; }
   .w-hud { padding: 0.35rem 0.8rem; }
+  .w-wake { padding: 0.4rem 0.8rem; font-size: 0.82rem; }
+  .w-lazy { margin-top: 6px; font-size: 0.88rem; }
   .w-pips i { width: 7px; height: 7px; }
   .w-intro, .w-finale { padding-block: 58px 20px; }
   .w-intro { background: linear-gradient(80deg, rgba(10,10,15,0.9) 0%, rgba(10,10,15,0.72) 42%, rgba(10,10,15,0) 78%); }
   .w-title, .w-finale .w-title { font-size: 2.7rem; margin: 4px 0 8px; }
   .w-lede, .w-finale .w-lede { margin-bottom: 12px; font-size: 0.95rem; line-height: 1.45; }
   .w-ctas .w-btn { padding: 0.65rem 1.1rem; }
-  .w-intro-meta, .w-stats { margin: 8px 0; }
+  .w-intro-meta, .w-stats { margin: 4px 0; }
   .w-panel { top: 56px; bottom: 8px; max-height: none; width: min(380px, 46vw); }
   .w-panel-scroll { padding: 12px 16px 10px; }
   .p-title { font-size: 1.4rem; }
@@ -718,8 +751,11 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
   .w-bar { padding-inline: 8px; gap: 6px; }
   .w-actions { gap: 5px; }
   .w-hud { padding-inline: 0.6rem; gap: 8px; }
-  .w-pips { gap: 3px; }
-  .w-pips i { width: 6px; height: 6px; }
+  .w-hud-s { display: none; }
+  .w-intro { padding-bottom: 12px; }
+  .w-intro .w-title { font-size: 2.2rem; }
+  .w-intro .w-lede { margin-bottom: 9px; }
+  .w-actions .w-btn { padding-inline: 0.68rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

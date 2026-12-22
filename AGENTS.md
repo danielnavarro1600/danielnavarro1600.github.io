@@ -36,6 +36,7 @@ For changes to the 3D world, check both world pages:
 
 - "Despertar el valle" / "Wake the valley" flies to the lookout, the valley falls asleep and the bird unfolds; each of the ten places can be woken from the panel and by clicking its pieces, and the counter and the minimap follow.
 - "Recorrido guiado" / "Guided tour" wakes each place by itself; Next and Previous move between them, and flying away ends the tour.
+- "Despertar todo" / "Wake it all", next to the counter, wakes whatever is still asleep from any place or in flight and leads to the sunrise; the link on the intro screen does the same. It hides when nothing is asleep and during the race.
 - With the tenth place awake the sun rises and the contact card appears; its links work and "keep flying" closes it.
 - Flying works with the mouse, a finger, WASD or the arrow keys; Enter lands, Escape leaves, and clicking a building flies to it.
 - The race counts its 17 rings and shows the time.
