@@ -40,6 +40,30 @@ No hay build, gestor de paquetes ni tests automatizados. La web son dos páginas
 - **Iconos**: SVG propios, sin librería. Se definen como `<symbol id="i-…">` en el sprite `.icon-sprite` del principio de `<body>` (el mismo en las dos páginas) y se usan con `<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-…"/></svg>`. `.icon` pone tamaño (1.2em), color (el del texto) y trazo; LinkedIn y GitHub traen su relleno en el sprite. Para añadir un icono, se añade un `<symbol>` con `viewBox="0 0 24 24"`.
 - Idioma del contenido: español en `index.html` (`<html lang="es">`, con `lang="en"` en los términos y títulos que están en inglés) e inglés en `en/index.html` (`<html lang="en">`, con `lang="es"` en los títulos que se mantienen en español).
 
+## Mundo 3D: «El valle del dato»
+
+`explora/index.html` (español) y `en/explore/index.html` (inglés). Es la descripción que vale: si otra parte de este documento cuenta el mundo 3D de otra forma, manda esta.
+
+- **La idea**: el valle se ha quedado dormido (hora azul) y el visitante lo despierta. Pilota un pájaro de papel, plegado con una hoja de cálculo, y en cada uno de los diez lugares hace algo con las manos. Al despertar un lugar, una ola le devuelve el color, tres pájaros se suman a la bandada, la música gana una voz y el amanecer se acerca. Con los diez despiertos sale el sol junto al faro y aparece el contacto.
+- **Dos formas de empezar**: «Despertar el valle» (`#startStory`) y «Recorrido guiado» (`#startTour`), que hace lo mismo solo. «Lugares» lleva a cualquier sitio, abre la carrera y explica los controles.
+- **Despertarlo todo del tirón** (`wakeEverything()`, modo `rouse`): el botón «Despertar todo» (`#wakeAll`), junto al contador, está a la vista mientras quede algo dormido, y en la entrada hay un enlace que hace lo mismo (`#startAll`). La cámara sube, los lugares que faltan despiertan uno tras otro y amanece. Se esconde durante la carrera.
+- **Qué se hace en cada lugar** (`KIND` en `world-play.js`): encender el mirador; abrir el río en cuatro pasos; levantar cuatro torres; poner un nivel de 1 a 5 a cada dominio del caso 01 (es un ejemplo del visitante, no datos de nadie); ejecutar bloques de reglas en el caso 02; subir la escalera desde el primer puesto; abrir tres puertas o cruzarlas volando; hacer sonar los cristales por itinerario o uno a uno; encender las piedras del método en su orden; y encender el faro.
+- **Archivos**, en el orden en que se cargan:
+  - `assets/world.js`: el paisaje, las diez construcciones, la luz y la imagen final. No sabe nada del visitante: deja en `window.VALLE` las piezas que se mueven (`PARTS`), los encuadres (`SHOTS`) y las paletas de luz (`PAL`: `day`, `night`, `sleep` y `dawn`).
+  - `assets/world-sound.js`: el ambiente y la música, generados con Web Audio, sin archivos.
+  - `assets/world-bird.js`: el pájaro, la bandada, las chispas, las ráfagas de hojas y los aros.
+  - `assets/world-play.js`: lo que hace el visitante. Modos (`intro`, `travel`, `place`, `fly`, `rouse`, `finale`), cámaras, vuelo, panel, minimapa, teclado y bucle.
+  - `assets/world.css`: la interfaz.
+- **Textos y datos**: el JS no contiene textos visibles. Todo sale del JSON `#worldData` de cada página, con los mismos `id` en los dos idiomas y solo con datos que ya están en la web. **Las 34 certificaciones están también aquí** (`certs`: `t` itinerarios, `i` emisor, `n` nombre, `d` fecha, `l` idioma): al añadir o quitar una en `#certIndex`, se cambia en las dos páginas 3D, junto con el «34» escrito en `title`, `facts` y `done`. El número de cristales y los recuentos por itinerario salen de esa lista.
+- **Controles**: clic o toque en una construcción vuela hasta ella; al volar, ratón o dedo mantenido, WASD o flechas y Mayús para ir más rápido; Intro para posarse, Escape para salir, N noche y M sonido. Todo lo que se toca en el mundo tiene su botón en el panel, para teclado y lector de pantalla.
+- **La carrera** («Volar la ruta del dato»): 17 aros siguiendo el río, con el tiempo en pantalla. Los tiempos solo viven mientras la página está abierta: no se guarda nada en el navegador.
+- **Hora y sonido**: empieza al atardecer, o de noche entre las 21:00 y las 7:00 según el reloj del visitante; `?noche` / `?night` y `?atardecer` / `?sunset` lo fuerzan. El sonido está apagado hasta pulsar su botón y se calla con la pestaña oculta.
+- **Enlaces directos**: `explora/#caso2` abre ese lugar sin pasar por la entrada. Valen los diez `id` del JSON, iguales en inglés.
+- **Rendimiento**: con pantalla táctil o pequeña (`LITE`) no hay sombras, reflejo en el agua ni rayos de sol. Si el equipo va lento, `adapt()` baja la calidad por pasos. En los shaders, acotar siempre con `clamp` antes de un `pow()`: un valor negativo da manchas negras en tarjetas gráficas reales y aquí no se ve.
+- **Accesibilidad**: con `prefers-reduced-motion` los viajes son cortes con fundido y no hay animaciones largas. Sin WebGL o sin JavaScript se muestra un aviso con enlace a la web.
+- **Carga**: las páginas enlazan `assets/world-boot.js` con `data-three`, `data-three-size` y `data-world` (los cuatro archivos, separados por espacios). Descarga el motor midiendo los bytes, escribe la etapa en `#loader` (textos en `data-label-*`) y llena `#loadBar` y el botón principal (variable `--load`). Deduce el final de las clases de `<body>` (`loading`, `ready`, `no-webgl`). Con doble clic (`file://`) no puede medir y carga los archivos sin más. Si cambia `three.min.js`, actualizar `data-three-size` en las dos páginas.
+- **Grabar o probar**: con `?capture` la página no se mueve sola y expone `window.__world`: `await __world.ready`, `renderAt(t, { cam, look, night, dawn, wake, bird })` para una imagen exacta y `step(dt, n)` para avanzar el mundo con todo lo que hace el visitante (`state()` dice cómo va). Como se crea después de la descarga, hay que esperar a que exista `window.__world`.
+
 ## Reglas de trabajo
 
 - Trabajar únicamente con los archivos locales del repositorio actual.

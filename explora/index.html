@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>El valle del dato — Daniel Navarro Delgado en 3D</title>
-  <meta name="description" content="Mi trayectoria profesional convertida en un paisaje 3D que se explora: del dato de origen a la decisión, proyectos, trayectoria, formación y certificaciones." />
+  <meta name="description" content="Pilota un pájaro de papel por un valle 3D y despierta diez lugares: proyectos, trayectoria, formación y certificaciones de Daniel Navarro Delgado." />
   <meta name="author" content="Daniel Navarro Delgado" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#0a0a0f" />
   <meta property="og:title" content="El valle del dato — Daniel Navarro Delgado en 3D" />
-  <meta property="og:description" content="Mi trayectoria profesional convertida en un paisaje 3D: del dato de origen a la decisión." />
+  <meta property="og:description" content="Mi trayectoria profesional convertida en un valle que se vuela y se despierta, lugar a lugar." />
   <meta property="og:image" content="https://danielnavarro1600.github.io/img/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -32,13 +32,18 @@
 <svg class="sr-only" aria-hidden="true" focusable="false">
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v4M9.5 6 12 3.5 14.5 6M4.5 11l1.7 1.2M19.5 11l-1.7 1.2"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-bird" viewBox="0 0 24 24"><path d="M3 11 21 4l-6 16-4-7z"/><path d="M11 13l10-9"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.8 5.4 3.6 8.2 9 9-5.4.8-8.2 3.6-9 9-.8-5.4-3.6-8.2-9-9 5.4-.8 8.2-3.6 9-9z"/></symbol>
 </svg>
 
 <!-- El valle: decorativo para los lectores de pantalla. Todo su contenido
-     está también en texto, en los paneles y en la web. -->
+     está también en texto, en los paneles y en la web, y todo lo que se hace
+     tocándolo se puede hacer con los botones de los paneles. -->
 <canvas id="world" aria-hidden="true"></canvas>
+<div class="w-stage" id="stage" role="group" tabindex="-1" aria-label="Vuelo sobre el valle. Flechas para avanzar y girar, E y Q para subir y bajar, Escape para dejar un lugar."></div>
 <div class="w-load" id="loadBar"></div>
 
 <header class="w-bar">
@@ -46,36 +51,59 @@
     <svg class="icon icon--back" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
     <span>Volver a la web</span>
   </a>
-  <p class="w-brand">Daniel Navarro Delgado · <b>El valle del dato</b></p>
-  <nav class="w-actions" aria-label="Recorrido">
+  <div class="w-status">
+    <p class="w-hud" id="hud">
+      <span class="w-pips" id="hudPips" aria-hidden="true"></span>
+      <span class="w-hud-n" aria-hidden="true"><b id="hudN">0</b>/10</span>
+      <span class="w-hud-s" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-spark"/></svg><b id="hudSparks">0</b></span>
+      <span class="sr-only" id="hudText"></span>
+    </p>
+    <button type="button" class="w-btn w-wake" id="wakeAll" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sunrise"/></svg><span class="w-wake-label">Despertar todo<span class="sr-only"> el valle de una vez</span></span></button>
+  </div>
+  <nav class="w-actions" aria-label="Controles del valle">
     <button type="button" class="w-btn" id="tourBtn">Recorrido</button>
     <button type="button" class="w-btn" id="placesBtn" aria-expanded="false" aria-controls="placesMenu">Lugares</button>
-    <button type="button" class="w-btn w-btn--night" id="nightBtn" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><span class="w-btn-label">Noche</span></button>
-    <button type="button" class="w-btn w-btn--sound" id="soundBtn" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg><span class="w-btn-label">Sonido</span></button>
+    <button type="button" class="w-btn w-btn--icon" id="nightBtn" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><span class="w-btn-label">Noche</span></button>
+    <button type="button" class="w-btn w-btn--icon" id="soundBtn" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg><span class="w-btn-label">Sonido</span></button>
     <a class="w-btn" href="../en/explore/" hreflang="en" lang="en" data-folder aria-label="English version">EN</a>
   </nav>
 </header>
 
 <nav class="w-places" id="placesMenu" aria-label="Lugares del valle" hidden>
   <ol id="placesList"></ol>
+  <div class="w-places-more">
+    <button type="button" id="raceBtn">Volar la ruta del dato</button>
+  </div>
+  <details class="w-keys">
+    <summary>Controles</summary>
+    <dl>
+      <div><dt>Volar</dt><dd>Ratón o dedo pulsado, o W A S D y flechas</dd></div>
+      <div><dt>Subir y bajar</dt><dd>E y Q</dd></div>
+      <div><dt>Más rápido</dt><dd>Mayús, o un segundo dedo</dd></div>
+      <div><dt>Posarse en un lugar</dt><dd>Intro, clic o toque</dd></div>
+      <div><dt>Echar a volar</dt><dd>Escape</dd></div>
+      <div><dt>Noche y sonido</dt><dd>N y M</dd></div>
+    </dl>
+  </details>
 </nav>
 
 <main>
   <section class="w-intro" id="intro">
     <div class="w-intro-inner">
-      <p class="w-kicker">Daniel Navarro Delgado · 3D</p>
-      <h1 class="w-title">El valle <em>del dato</em></h1>
-      <p class="w-lede">Mi trayectoria profesional convertida en un paisaje: cada construcción es una parte real de mi trabajo, del dato de origen a la decisión.</p>
+      <p class="w-kicker">Daniel Navarro Delgado</p>
+      <h1 class="w-title">El valle del dato</h1>
+      <p class="w-lede">Mi trayectoria profesional convertida en un paisaje. Se ha quedado dormido: pilota un pájaro de papel, plegado con una hoja de cálculo, y devuélvele la luz lugar a lugar.</p>
       <div class="w-ctas">
-        <button type="button" class="w-btn w-btn--solid" id="startTour" disabled>Empezar el recorrido</button>
-        <button type="button" class="w-btn" id="startFree" disabled>Explorar libremente</button>
+        <button type="button" class="w-btn w-btn--solid" id="startStory" disabled>Despertar el valle</button>
+        <button type="button" class="w-btn" id="startTour" disabled>Recorrido guiado</button>
       </div>
-      <p class="w-intro-meta" id="loader" role="status" data-label-engine="Cargando el motor 3D" data-label-build="Levantando el valle">10 lugares · unos 3 minutos</p>
+      <button type="button" class="w-lazy" id="startAll" disabled>¿Te da pereza? Despiértalo del tirón</button>
+      <p class="w-intro-meta" id="loader" role="status" data-label-engine="Cargando el motor 3D" data-label-build="Levantando el valle">10 lugares por despertar · mejor con sonido</p>
     </div>
   </section>
 
-  <aside class="w-panel" id="panel" aria-live="polite" hidden>
-    <button type="button" class="w-panel-close" id="panelClose" aria-label="Cerrar el panel">
+  <aside class="w-panel" id="panel" aria-labelledby="panelTitle" hidden>
+    <button type="button" class="w-panel-close" id="panelClose" aria-label="Cerrar el panel y volar">
       <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
     </button>
     <div class="w-panel-scroll" id="panelBody"></div>
@@ -84,16 +112,55 @@
       <span class="w-tour-count" id="tourCount"></span>
       <button type="button" class="w-btn w-btn--solid" id="tourNext">Siguiente <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></button>
     </div>
+    <div class="w-tour" id="freeNav" hidden>
+      <button type="button" class="w-btn" id="flyBtn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bird"/></svg> Volar</button>
+      <button type="button" class="w-btn" id="nextBtn"><span class="w-next"><span class="sr-only">Siguiente: </span><span id="nextName"></span></span> <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></button>
+    </div>
   </aside>
+
+  <!-- El final: los diez lugares despiertos -->
+  <section class="w-finale" id="finale" aria-labelledby="finaleTitle" hidden>
+    <div class="w-finale-in">
+      <h2 class="w-title" id="finaleTitle" tabindex="-1">El valle está despierto</h2>
+      <p class="w-lede">Este es el camino entero, del dato de origen a la decisión. Si algo te ha recordado a un proyecto tuyo, hablemos.</p>
+      <p class="w-stats" id="finaleStats"></p>
+      <div class="w-ctas">
+        <a class="w-btn w-btn--solid" href="mailto:danielnavarrodelgado16@gmail.com">Escríbeme</a>
+        <a class="w-btn" href="https://www.linkedin.com/in/daniel-navarro-delgado" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <button type="button" class="w-btn" id="finaleRace">Volar la ruta del dato</button>
+        <button type="button" class="w-btn" id="finaleFly">Seguir volando</button>
+      </div>
+    </div>
+  </section>
 </main>
 
 <div class="w-markers" id="markers"></div>
-<p class="w-hint" id="hint"></p>
+<div class="w-tip" id="tip" aria-hidden="true"></div>
+
+<div class="w-foot">
+  <canvas class="w-map" id="map" aria-hidden="true"></canvas>
+  <p class="w-hint" id="hint" role="status"></p>
+</div>
+<div class="w-mid">
+  <p class="w-caption" id="caption" role="status"></p>
+  <button type="button" class="w-btn w-btn--solid" id="landBtn" hidden><span>Posarse aquí · <b id="landName"></b></span></button>
+</div>
+<p class="w-toast" id="toast" role="status"></p>
+
+<!-- La carrera por los aros del río -->
+<div class="w-race" id="raceHud" hidden>
+  <p class="w-race-t" id="raceTime" aria-hidden="true"></p>
+  <p class="w-race-i" id="raceInfo" role="status"></p>
+  <div class="w-ctas" id="raceEnd" hidden>
+    <button type="button" class="w-btn w-btn--solid" id="raceAgain">Otra vez</button>
+    <button type="button" class="w-btn" id="raceClose">Seguir volando</button>
+  </div>
+</div>
 <div class="w-fade" id="fade"></div>
 
 <div class="w-fallback" id="fallback" hidden>
   <div>
-    <h1 class="w-title">El valle <em>del dato</em></h1>
+    <h1 class="w-title">El valle del dato</h1>
     <p class="w-lede">Tu navegador no puede mostrar este mundo en 3D. Toda la información está también en la web.</p>
     <a class="w-btn w-btn--solid" href="../" data-folder>Ir a la web</a>
   </div>
@@ -101,7 +168,7 @@
 <noscript>
   <div class="w-fallback">
     <div>
-      <h1 class="w-title">El valle <em>del dato</em></h1>
+      <h1 class="w-title">El valle del dato</h1>
       <p class="w-lede">Este mundo en 3D necesita JavaScript. Toda la información está también en la web.</p>
       <a class="w-btn w-btn--solid" href="../index.html">Ir a la web</a>
     </div>
@@ -109,24 +176,44 @@
 </noscript>
 
 <!-- Contenido de los lugares. Es un resumen de la web: si cambia algo
-     importante allí (un puesto, las certificaciones...), se actualiza aquí
-     y en en/explore/index.html. El orden es el del recorrido. -->
+     importante allí (un puesto, una certificación...), se actualiza aquí
+     y en en/explore/index.html. El orden es el del recorrido.
+     goal y done: lo que se lee antes y después de despertar el lugar.
+     items: sus pasos, en orden; tag es su etiqueta sobre el valle.
+     certs: las certificaciones, una por cristal (t: itinerarios, i: emisor,
+     n: nombre, d: fecha, l: idioma del nombre). -->
 <script type="application/json" id="worldData">
 {
   "ui": {
     "more": "Ver en la web",
-    "of": "de",
-    "hintMouse": "Arrastra para mirar · Haz clic en un edificio para ir · WASD o flechas para moverte · Q / E para bajar y subir · Mayús para ir más rápido · N para la noche · M para el sonido",
-    "hintTouch": "Arrastra para mirar · Pellizca para avanzar · Toca un edificio o una etiqueta para ir"
+    "awake": "Despierto",
+    "asleep": "Dormido",
+    "woke": "{p} · {n} de {t}",
+    "count": "{n} de {t} lugares despiertos",
+    "tourCount": "{n} de {t}",
+    "order": "El método tiene un orden: ahora toca «{p}».",
+    "race": "Volar la ruta del dato",
+    "raceReady": "Cruza los aros, del manantial al faro",
+    "raceRings": "{n} de {t} aros",
+    "raceEnd": "{n} de {t} aros · tu mejor tiempo: {b} s",
+    "finaleStats": "{m} minutos · {s} chispas recogidas · {b} pájaros en tu bandada",
+    "hintFlyMouse": "Mantén pulsado el ratón y el pájaro vuela hacia él · También con WASD o flechas, E y Q para subir y bajar · Mayús para ir más rápido",
+    "hintFlyTouch": "Mantén el dedo en la pantalla y el pájaro vuela hacia él · Con dos dedos va más rápido",
+    "hintPlaceMouse": "Haz clic en las piezas del valle o usa el panel · Arrastra para girar",
+    "hintPlaceTouch": "Toca las piezas del valle o usa el panel · Desliza para girar"
   },
   "places": [
     {
       "id": "inicio",
-      "marker": "Inicio",
+      "marker": "Mirador",
       "kicker": "El mirador",
       "title": "Daniel Navarro Delgado",
       "subtitle": "Finance & Technology Consultant",
       "subtitleLang": "en",
+      "goal": "El valle se ha quedado dormido. Enciende el mirador para empezar a despertarlo.",
+      "woke": "El mirador despierta",
+      "done": "El mirador brilla. En su círculo se encenderá una luz por cada lugar que despiertes.",
+      "action": "Encender el mirador",
       "body": [
         "Transformación financiera, Oracle EPM e inteligencia artificial aplicada.",
         "Entiendo una necesidad financiera, la traduzco a una estructura funcional, la construyo sobre sistemas y datos empresariales y la dejo probada, documentada y lista para usar."
@@ -144,15 +231,17 @@
       "marker": "Del dato a la decisión",
       "kicker": "El río de luz",
       "title": "Del dato de origen a la decisión financiera",
+      "goal": "El río está seco. Abre su camino en cuatro pasos: origen, integración, modelo y salida.",
+      "woke": "El río vuelve a correr",
+      "done": "El dato ya fluye: entra crudo por el manantial y sale convertido en decisión.",
       "body": [
-        "La corriente de luz cruza el valle: nace en el manantial, pasa por las tres esclusas del acueducto, se ordena en el cubo flotante y sube al observatorio.",
         "Automatización e IA aplicada, en cualquiera de los cuatro pasos: donde reducen trabajo manual, mejoran la documentación o elevan la calidad de la entrega. No donde solo quedan bien."
       ],
       "items": [
-        { "title": "Origen · Sistemas de negocio", "meta": "El manantial", "text": "SAP y otras fuentes financieras y operativas de la organización." },
-        { "title": "Integración · Metadatos, mappings y cargas", "meta": "Las esclusas del acueducto", "text": "ODI, Data Exchange y EPM Automate para que los datos lleguen completos y trazables." },
-        { "title": "Modelo · Oracle EPM Cloud", "meta": "El cubo flotante", "text": "Cubos, dimensiones, jerarquías y reglas de negocio que representan cómo planifica la empresa." },
-        { "title": "Salida · Presupuesto, forecast y reporting", "meta": "El observatorio", "text": "Data Forms, Task Lists, Smart View y dashboards para quien tiene que decidir." }
+        { "title": "Origen · Sistemas de negocio", "meta": "El manantial", "text": "SAP y otras fuentes financieras y operativas de la organización.", "tag": "Origen" },
+        { "title": "Integración · Metadatos, mappings y cargas", "meta": "Las esclusas del acueducto", "text": "ODI, Data Exchange y EPM Automate para que los datos lleguen completos y trazables.", "tag": "Integración" },
+        { "title": "Modelo · Oracle EPM Cloud", "meta": "El cubo flotante", "text": "Cubos, dimensiones, jerarquías y reglas de negocio que representan cómo planifica la empresa.", "tag": "Modelo" },
+        { "title": "Salida · Presupuesto, forecast y reporting", "meta": "El observatorio", "text": "Data Forms, Task Lists, Smart View y dashboards para quien tiene que decidir.", "tag": "Salida" }
       ],
       "link": "../#skills"
     },
@@ -161,14 +250,17 @@
       "marker": "Capacidades",
       "kicker": "Cuatro torres",
       "title": "Qué sé resolver",
+      "goal": "Hay cuatro torres a medio construir. Levántalas y descubre qué sé resolver.",
+      "woke": "Las cuatro torres, en pie",
+      "done": "Las cuatro torres están en pie: del proceso financiero a la solución explicada.",
       "body": [
         "No son cuatro especialidades sueltas, sino un mismo recorrido: entender el proceso financiero, modelar y mover sus datos, construir la solución y dejarla explicada para que alguien más la use."
       ],
       "items": [
-        { "title": "Entender el proceso financiero", "meta": "La torre de losas", "text": "Planificación, presupuesto, forecast y datos reales; análisis de desviaciones, rentabilidad de producto y gestión financiera de I+D e inversiones." },
-        { "title": "Modelar y mover los datos", "meta": "La torre de cubos", "text": "Modelos dimensionales en Oracle EPM Cloud e integraciones con SAP, ODI, Data Exchange y EPM Automate: cargas, mapeos, metadatos y el diagnóstico de por qué una cifra no cuadra." },
-        { "title": "Construir la solución", "meta": "La torre en voladizo", "text": "Cuando la respuesta no es otra hoja de cálculo, la construyo: interfaz, visualización de datos, control de versiones, despliegue y persistencia compartida." },
-        { "title": "Explicarla para que se use", "meta": "La torre del libro abierto", "text": "Documentación funcional, guías de usuario y de administración, presentaciones ejecutivas y demos navegadas. Una solución que nadie sabe usar todavía no está terminada." }
+        { "title": "Entender el proceso financiero", "meta": "La torre de losas", "text": "Planificación, presupuesto, forecast y datos reales; análisis de desviaciones, rentabilidad de producto y gestión financiera de I+D e inversiones.", "tag": "Entender" },
+        { "title": "Modelar y mover los datos", "meta": "La torre de cubos", "text": "Modelos dimensionales en Oracle EPM Cloud e integraciones con SAP, ODI, Data Exchange y EPM Automate: cargas, mapeos, metadatos y el diagnóstico de por qué una cifra no cuadra.", "tag": "Modelar" },
+        { "title": "Construir la solución", "meta": "La torre en voladizo", "text": "Cuando la respuesta no es otra hoja de cálculo, la construyo: interfaz, visualización de datos, control de versiones, despliegue y persistencia compartida.", "tag": "Construir" },
+        { "title": "Explicarla para que se use", "meta": "La torre del libro abierto", "text": "Documentación funcional, guías de usuario y de administración, presentaciones ejecutivas y demos navegadas. Una solución que nadie sabe usar todavía no está terminada.", "tag": "Explicar" }
       ],
       "link": "../#skills"
     },
@@ -177,6 +269,13 @@
       "marker": "Caso 01",
       "kicker": "Caso 01 · Iniciativa interna · Deloitte",
       "title": "De una metodología en hojas de cálculo a una herramienta de diagnóstico",
+      "goal": "Haz tú el diagnóstico: ponle un nivel, del 1 al 5, a cada uno de los nueve dominios.",
+      "woke": "Las nueve agujas brillan",
+      "done": "Diagnóstico completo: nueve dominios en un solo radar. Puedes seguir cambiando los niveles.",
+      "domain": "Dominio {n}",
+      "level": "Nivel {l} de 5",
+      "mean": "{n} de 9 dominios · media {m} sobre 5",
+      "empty": "Arrastra las barras, como en un ecualizador. Es una demostración: los niveles los pones tú.",
       "body": [
         "Una metodología para evaluar la madurez de la función financiera vivía repartida en hojas de cálculo. Desarrollé la aplicación web que la sustituye: un equipo puede recorrerla en una conversación con cliente sin perder el rigor del modelo que hay detrás.",
         "Las nueve agujas son sus nueve dominios financieros; el radar dorado del centro, el diagnóstico. El contenido metodológico lo desarrolló el equipo."
@@ -192,6 +291,15 @@
       "marker": "Caso 02",
       "kicker": "Caso 02 · Proyecto de cliente · Deloitte",
       "title": "Planificación y controlling de un grupo industrial, hacia Oracle EPM Cloud",
+      "goal": "Las reglas están paradas. Ejecútalas y mira cómo baja el tiempo de proceso.",
+      "woke": "La bóveda se abre",
+      "done": "Todas las reglas en marcha y la bóveda abierta: los dos cubos de cálculo tardan un 80 % y un 90 % menos.",
+      "action": "Ejecutar un bloque de reglas",
+      "count": "Reglas en marcha: {n} de unas 100. También puedes pasar el dedo o el ratón por la bóveda.",
+      "cubes": [
+        { "label": "Cubo de cálculo 1", "end": 80 },
+        { "label": "Cubo de cálculo 2", "end": 90 }
+      ],
       "body": [
         "Uno de los 10 mayores grupos empresariales de España por facturación llevaba su planificación y su controlling en una plataforma anterior. El proyecto consistió en trasladar esos procesos a Oracle EPM Cloud sin perder la lógica de negocio que había detrás de cada cifra.",
         "La bóveda guarda sus reglas de cálculo: alrededor de un centenar."
@@ -209,14 +317,17 @@
       "marker": "Trayectoria",
       "kicker": "La escalera de terrazas",
       "title": "El camino hasta aquí",
+      "goal": "La escalera se ha hundido. Levántala peldaño a peldaño, desde el primer puesto.",
+      "woke": "La escalera llega hasta hoy",
+      "done": "La escalera llega hasta hoy.",
       "body": [
         "De analista a consultor en proyectos de transformación financiera y tecnológica, con una progresión constante en responsabilidad funcional, técnica y de coordinación."
       ],
       "items": [
-        { "title": "Finance & Technology Consultant", "lang": "en", "meta": "Deloitte · Jul 2026 — Presente", "text": "Evolución de soluciones Oracle EPM Cloud, coordinación funcional y técnica e IA aplicada en consultoría." },
-        { "title": "Finance & Technology Senior Analyst", "lang": "en", "meta": "Deloitte · Jul 2025 — Jun 2026", "text": "Diseño funcional e implementación de Oracle EPM Cloud para grandes organizaciones del sector industrial. Evaluación FY26: supera expectativas." },
-        { "title": "Finance & Technology Analyst", "lang": "en", "meta": "Deloitte · Ene 2025 — Jun 2025", "text": "Análisis funcional, levantamiento de requisitos, documentación y configuración inicial de soluciones Oracle EPM Cloud." },
-        { "title": "IT Business Consultant", "lang": "en", "meta": "CleverStrategy · Jul 2024 — Dic 2024", "text": "Consultoría de negocio IT con foco en transformación digital y aplicaciones de inteligencia artificial para empresas." }
+        { "title": "IT Business Consultant", "lang": "en", "meta": "CleverStrategy · Jul 2024 — Dic 2024", "text": "Consultoría de negocio IT con foco en transformación digital y aplicaciones de inteligencia artificial para empresas.", "tag": "2024", "plate": ["Jul", "2024"] },
+        { "title": "Finance & Technology Analyst", "lang": "en", "meta": "Deloitte · Ene 2025 — Jun 2025", "text": "Análisis funcional, levantamiento de requisitos, documentación y configuración inicial de soluciones Oracle EPM Cloud.", "tag": "Analyst", "tagLang": "en", "plate": ["Ene", "2025"] },
+        { "title": "Finance & Technology Senior Analyst", "lang": "en", "meta": "Deloitte · Jul 2025 — Jun 2026", "text": "Diseño funcional e implementación de Oracle EPM Cloud para grandes organizaciones del sector industrial. Evaluación FY26: supera expectativas.", "tag": "Senior Analyst", "tagLang": "en", "plate": ["Jul", "2025"] },
+        { "title": "Finance & Technology Consultant", "lang": "en", "meta": "Deloitte · Jul 2026 — Presente", "text": "Evolución de soluciones Oracle EPM Cloud, coordinación funcional y técnica e IA aplicada en consultoría.", "tag": "Consultant", "tagLang": "en", "plate": ["Jul", "2026"] }
       ],
       "link": "../#experience"
     },
@@ -225,13 +336,16 @@
       "marker": "Formación",
       "kicker": "Tres puertas",
       "title": "Economía, negocio y psicología",
+      "goal": "Tres puertas cerradas sobre el río. Ábrelas, o crúzalas volando.",
+      "woke": "Las tres puertas se abren",
+      "done": "Tres puertas abiertas: economía, negocio internacional y psicología.",
       "body": [
         "Una base poco habitual en perfiles técnicos: entender los números, el contexto internacional y también a las personas que tienen que trabajar con el sistema al final."
       ],
       "items": [
-        { "title": "Universitat Pompeu Fabra", "meta": "Grado en Economía · 2019 — 2023", "text": "TFG premiado y publicado. Nota: 9,7/10." },
-        { "title": "Università Milano-Bicocca", "meta": "Erasmus · International Business Economics · 2021 — 2022", "text": "29/30 · Magna Cum Laude." },
-        { "title": "Steinbeis University Berlin", "meta": "Máster en Psicología Empresarial y Organizativa · 2023 — 2025", "text": "Nota 1,3 — A. Tesis sobre el impacto de los chatbots de IA en el compromiso y el bienestar de los empleados." }
+        { "title": "Universitat Pompeu Fabra", "meta": "Grado en Economía · 2019 — 2023", "text": "TFG premiado y publicado. Nota: 9,7/10.", "tag": "Pompeu Fabra" },
+        { "title": "Università Milano-Bicocca", "meta": "Erasmus · International Business Economics · 2021 — 2022", "text": "29/30 · Magna Cum Laude.", "tag": "Milano-Bicocca" },
+        { "title": "Steinbeis University Berlin", "meta": "Máster en Psicología Empresarial y Organizativa · 2023 — 2025", "text": "Nota 1,3 — A. Tesis sobre el impacto de los chatbots de IA en el compromiso y el bienestar de los empleados.", "tag": "Steinbeis" }
       ],
       "body2": "Español y catalán nativos · Inglés C1 · Italiano B2",
       "link": "../#education"
@@ -241,6 +355,15 @@
       "marker": "Certificaciones",
       "kicker": "El bosque de cristal",
       "title": "34 certificaciones, por itinerario",
+      "goal": "Los cristales están apagados. Hazlos sonar por itinerario, o uno a uno.",
+      "woke": "El bosque de cristal despierta",
+      "done": "Los 34 cristales brillan. Toca cualquiera para ver qué certificación es.",
+      "count": "{n} de {t} cristales encendidos",
+      "tracks": [
+        { "id": "ia", "label": "Inteligencia artificial" },
+        { "id": "oracle", "label": "Oracle" },
+        { "id": "gestion", "label": "Gestión" }
+      ],
       "body": [
         "Tres itinerarios que se refuerzan entre sí: inteligencia artificial, tecnología Oracle y gestión de proyectos. Cada cristal es una certificación: dorados los de IA, cobrizos los de Oracle y claros los de gestión."
       ],
@@ -250,21 +373,60 @@
         { "value": "10", "label": "gestión y consultoría" },
         { "value": "7", "label": "emisores: Oracle, LinkedIn Learning, Deloitte, Google, Anthropic, OpenAI y Udemy" }
       ],
-      "link": "../#certifications"
+      "link": "../#certifications",
+      "certs": [
+        { "t": ["ia", "oracle"], "i": "Oracle", "n": "OCI Certified Data Science Professional", "d": "Ene 2026", "l": "en" },
+        { "t": ["ia", "oracle"], "i": "Oracle", "n": "Oracle AI Autonomous Database Professional", "d": "Dic 2025", "l": "en" },
+        { "t": ["oracle"], "i": "Oracle", "n": "Oracle Cloud EPM Data Integration Professional", "d": "Dic 2025", "l": "en" },
+        { "t": ["oracle"], "i": "Oracle", "n": "Oracle Data Platform Certified Associate", "d": "Dic 2025", "l": "en" },
+        { "t": ["oracle"], "i": "Oracle", "n": "Oracle Guided Learning Administrator Associate", "d": "Dic 2025", "l": "en" },
+        { "t": ["ia", "oracle"], "i": "Oracle", "n": "Oracle Certified AI Associate", "d": "Sep 2025", "l": "en" },
+        { "t": ["ia", "oracle"], "i": "Oracle", "n": "OCI Generative AI Professional", "d": "Sep 2025", "l": "en" },
+        { "t": ["ia", "oracle"], "i": "Oracle", "n": "Oracle Fusion AI Agent Studio Associate", "d": "Sep 2025", "l": "en" },
+        { "t": ["oracle"], "i": "Oracle", "n": "Oracle Certified Associate (OCI Foundations)", "d": "Sep 2025", "l": "en" },
+        { "t": ["ia", "oracle"], "i": "Oracle", "n": "Oracle AI in Enterprise Performance Management", "d": "Ago 2025", "l": "en" },
+        { "t": ["gestion"], "i": "LinkedIn Learning", "n": "Service Management with ITIL® 4", "d": "Mar 2026", "l": "en" },
+        { "t": ["gestion"], "i": "LinkedIn Learning", "n": "Hybrid Project Management", "d": "Mar 2026", "l": "en" },
+        { "t": ["gestion"], "i": "LinkedIn Learning", "n": "Agile Project Management", "d": "Sep 2024", "l": "en" },
+        { "t": ["gestion"], "i": "LinkedIn Learning", "n": "Scrum Master Framework", "d": "Sep 2024", "l": "en" },
+        { "t": ["gestion"], "i": "LinkedIn Learning", "n": "Lean Six Sigma", "d": "Sep 2024", "l": "en" },
+        { "t": ["gestion"], "i": "LinkedIn Learning", "n": "Consulting: Client Relationship Management", "d": "Sep 2024", "l": "en" },
+        { "t": ["gestion"], "i": "LinkedIn Learning", "n": "Project Management", "d": "May 2024", "l": "en" },
+        { "t": ["gestion"], "i": "LinkedIn Learning", "n": "Business Analysis", "d": "May 2024", "l": "en" },
+        { "t": ["ia"], "i": "Deloitte", "n": "Copilot Foundations I", "d": "Jun 2026", "l": "en" },
+        { "t": ["ia"], "i": "Deloitte", "n": "Copilot Foundations II", "d": "Jun 2026", "l": "en" },
+        { "t": ["gestion"], "i": "Deloitte", "n": "The Deloitte Way — Project Management", "d": "Mar 2026", "l": "en" },
+        { "t": ["ia"], "i": "Deloitte", "n": "Fundamentos de la IA", "d": "May 2025" },
+        { "t": ["ia"], "i": "Deloitte", "n": "IA Generativa Aplicada a la Empresa", "d": "May 2025" },
+        { "t": ["ia"], "i": "Google", "n": "AI Fundamentals", "d": "Abr 2026", "l": "en" },
+        { "t": ["ia"], "i": "Google", "n": "AI for Data Analysis", "d": "Abr 2026", "l": "en" },
+        { "t": ["ia"], "i": "Google", "n": "AI for Brainstorming and Planning", "d": "Abr 2026", "l": "en" },
+        { "t": ["ia"], "i": "Google", "n": "AI for Research and Insights", "d": "Abr 2026", "l": "en" },
+        { "t": ["ia"], "i": "Anthropic", "n": "Claude 101", "d": "Ago 2026", "l": "en" },
+        { "t": ["ia"], "i": "Anthropic", "n": "Claude Code", "d": "Ago 2026", "l": "en" },
+        { "t": ["ia"], "i": "Anthropic", "n": "Claude Cowork", "d": "Ago 2026", "l": "en" },
+        { "t": ["ia"], "i": "OpenAI", "n": "AI Foundations", "d": "Ago 2026", "l": "en" },
+        { "t": ["ia"], "i": "OpenAI", "n": "Applied AI", "d": "Ago 2026", "l": "en" },
+        { "t": ["ia"], "i": "OpenAI", "n": "AI Agents and Workflows", "d": "Ago 2026", "l": "en" },
+        { "t": ["gestion"], "i": "Udemy", "n": "Consulting Approach to Problem Solving", "d": "Mar 2026", "l": "en" }
+      ]
     },
     {
       "id": "metodo",
       "marker": "Método",
       "kicker": "El círculo de piedra",
       "title": "Cómo trabajo",
+      "goal": "Cuatro piedras que solo se encienden en orden. ¿Por cuál empezarías?",
+      "woke": "El círculo se completa",
+      "done": "El círculo está completo, y vuelve a empezar con cada proyecto.",
       "body": [
         "El mismo ciclo, tanto si el entregable es un modelo de planificación como si es una herramienta. Es corto a propósito: casi nadie sabe describir lo que necesita hasta que puede verlo funcionando."
       ],
       "items": [
-        { "title": "01 — Entender", "text": "Traducir la necesidad en una mejora concreta." },
-        { "title": "02 — Construir", "text": "De forma incremental y controlada." },
-        { "title": "03 — Probar", "text": "Funcionalidad, legibilidad y casos límite." },
-        { "title": "04 — Compartir", "text": "Publicar, documentar y recoger comentarios." }
+        { "title": "Entender", "text": "Traducir la necesidad en una mejora concreta.", "tag": "Entender" },
+        { "title": "Construir", "text": "De forma incremental y controlada.", "tag": "Construir" },
+        { "title": "Probar", "text": "Funcionalidad, legibilidad y casos límite.", "tag": "Probar" },
+        { "title": "Compartir", "text": "Publicar, documentar y recoger comentarios.", "tag": "Compartir" }
       ],
       "link": "../#approach"
     },
@@ -273,6 +435,10 @@
       "marker": "Contacto",
       "kicker": "El faro",
       "title": "¿Hablamos de tu proyecto?",
+      "goal": "El faro está apagado. Enciéndelo: es la señal para hablar.",
+      "woke": "El faro se enciende",
+      "done": "La luz está encendida. Escríbeme cuando quieras.",
+      "action": "Encender el faro",
       "body": [
         "Abierto a conversaciones sobre Oracle EPM Cloud, integración de datos, automatización, inteligencia artificial aplicada y proyectos de transformación financiera y tecnológica."
       ],
@@ -287,7 +453,8 @@
   ]
 }
 </script>
-<!-- Descarga el motor 3D con progreso y después carga world.js (ver assets/world-boot.js). -->
-<script src="../assets/world-boot.js" data-three="../assets/vendor/three.min.js" data-three-size="608081" data-world="../assets/world.js"></script>
+<!-- Descarga el motor 3D con progreso y después carga, en orden, los cuatro
+     archivos del mundo (ver assets/world-boot.js). -->
+<script src="../assets/world-boot.js" data-three="../assets/vendor/three.min.js" data-three-size="608081" data-world="../assets/world.js ../assets/world-sound.js ../assets/world-bird.js ../assets/world-play.js"></script>
 </body>
 </html>
