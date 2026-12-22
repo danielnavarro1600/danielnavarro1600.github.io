@@ -28,7 +28,7 @@
   const part = (i) => PARTS[PLACES[i].id];
   const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
 
-  let mode = 'intro', tour = false, place = -1, now = 0, storyT0 = 0;
+  let mode = 'intro', tour = false, place = -1, now = 0, storyT0 = 0, fallEnd = 0;
 
   // =========================================================
   //  EL TIEMPO DEL MUNDO
@@ -110,7 +110,7 @@
 
   // El valle se duerme: la luz se retira hacia el mirador y las piezas caen.
   function fallAsleep(dur) {
-    asleep = true; storyT0 = now;
+    asleep = true; storyT0 = now; fallEnd = now + dur;
     wk.forEach((w) => w.set(0, 0, 0, 0));
     const c = PARTS.inicio.wake;
     ENV.uSleep.value = still() ? 1 : 0.001;
@@ -129,6 +129,13 @@
   };
   // Un círculo pequeño de color alrededor de lo que se acaba de tocar
   function localWake(slot, x, z, r, dur) { const w = wk[LOCAL + slot], r0 = Math.hypot(w.x - x, w.y - z) < 1 ? w.z : 0; tween(dur, (k) => { if (place < 0 || !st[place].awake) w.set(x, z, lerp(r0, r, easeInOut(k)), 0.8 * (1 - k)); }); }
+  // Al volver a un lugar a medias, el color de lo que ya estaba hecho
+  function restoreLocal(i) {
+    if (st[i].awake || !progress(i)) return;
+    const P = part(i), w = P.wake;
+    if (P.steps) P.steps.forEach((s, j) => { if (st[i].done[j] && P.steps.length > 1) localWake(j, s.at.x, s.at.z, 24, 0.8); });
+    else localWake(0, w.x, w.z, 14 + 38 * progress(i), 0.8);
+  }
   const clearLocal = () => { for (let j = 0; j < NLOC; j++) wk[LOCAL + j].set(0, 0, 0, 0); };
 
   function awaken(i) {
@@ -265,6 +272,7 @@
   let lastRule = 0;
   function flyTriggers() {
     const p = pose.pos;
+    if (now < fallEnd) return;
     PLACES.forEach((q, i) => {
       if (st[i].awake || !asleep) return;
       const P = part(i), k = kind(i);
@@ -376,7 +384,7 @@
   const seen = new Set();
   // Quien entra directo a la carrera encuentra el valle despierto: se duerme
   // en cuanto va a un lugar, para que haya algo que despertar.
-  const storyOn = () => { if (!asleep && !finaleDone) fallAsleep(4.4); };
+  const storyOn = () => { if (!asleep && !finaleDone) fallAsleep(started && mode !== 'intro' ? 2 : 4.4); };
   function goTo(i, opts) {
     const o = opts || {};
     if (race) endRace(true);
@@ -390,9 +398,9 @@
     if (keep) showPanel(i, o.focus); else hidePanel(true);
     setHots(-1); setMode('travel');
     const arrive = () => {
-      setMode('place'); setHots(i); if (!keep) showPanel(i, o.focus);
+      setMode('place'); setHots(i); restoreLocal(i); if (!keep) showPanel(i, o.focus);
       const S = SND(); if (S) S.ping(i + 5, 0.9);
-      if (o.then) o.then(); else if (tour) autoplay(i);
+      if (!hatched) hatch(i); else if (tour) autoplay(i);
       if (!seen.has('place') && !tour) { seen.add('place'); hint(coarse ? UI.hintPlaceTouch : UI.hintPlaceMouse, 9); }
     };
     const p0 = cam.p.clone(), d = p0.distanceTo(p.camV);
@@ -408,8 +416,9 @@
   function takeOff(keepFocus) {
     if (mode === 'fly' || mode === 'intro') return;
     hideFinale(); cancel(autoJob); tour = false; trip = null; errand = null;
-    hidePanel(true); setHots(-1); clearLocal(); place = -1;
+    hidePanel(true); setHots(-1); place = -1;
     // El pájaro sale hacia donde mira la cámara
+    if (!BIRD.group.visible) { pose.pos.set(0, -5, -26).applyQuaternion(cam.q).add(cam.p); showBird(); }
     eul.setFromQuaternion(cam.q); pose.yaw = chase.yaw = eul.y; chase.pitch = 0; yawVel = 0; vel.set(0, 0, 0); push = 26;
     startBlend(1.5); setMode('fly');
     if (!keepFocus) stage.focus({ preventScroll: true });
@@ -439,14 +448,18 @@
     started = true;
     intro.classList.add('gone'); after(0.7, () => { intro.hidden = true; });
     document.body.classList.add('started');
-    // La hoja de cálculo se pliega y nace el pájaro
-    const born = () => {
-      const yaw = Math.atan2(cam.p.x - perch.x, cam.p.z - perch.z);
-      const fly = () => { pose.pos.copy(perch); pose.yaw = yaw + 0.5; BIRD.show(true); SPARKS.mesh.visible = true; if (!still()) FX.burst(perch, 0.3, 0.12); const S = SND(); if (S) S.ping(9, 1); if (tour) autoplay(i); refresh(); };
-      if (still()) fly(); else tween(2.1, (k) => BIRD.fold(k, perch, yaw), fly);
-    };
-    goTo(i, { tour: asTour, focus, dur: 5, then: born });
+    goTo(i, { tour: asTour, focus, dur: 5 });
   }
+  // La primera vez que se llega a un lugar, la hoja de cálculo se pliega y
+  // nace el pájaro.
+  let hatched = false;
+  function hatch(i) {
+    hatched = true;
+    const yaw = Math.atan2(cam.p.x - perch.x, cam.p.z - perch.z);
+    const fly = () => { if (mode === 'place') { pose.pos.copy(perch); pose.yaw = yaw + 0.5; } showBird(); if (!still()) FX.burst(perch, 0.3, 0.12); const S = SND(); if (S) S.ping(9, 1); if (tour && place === i) autoplay(i); };
+    if (still()) fly(); else tween(2.1, (k) => BIRD.fold(k, perch, yaw), fly);
+  }
+  function showBird() { hatched = true; BIRD.show(true); SPARKS.mesh.visible = true; }
   $('startStory').addEventListener('click', () => begin(0, false, true));
   $('startTour').addEventListener('click', () => begin(0, true, true));
 
@@ -490,8 +503,7 @@
   }
   function startRace() {
     hideFinale(); togglePlaces(false); cancel(autoJob); trip = null; hidePanel(true); setHots(-1); clearLocal(); place = -1; tour = false;
-    if (!BIRD.group.visible) { BIRD.show(true); SPARKS.mesh.visible = true; }
-    flash();
+    showBird(); flash();
     const a = RINGS.list[0], b = RINGS.list[1];
     pose.pos.copy(a.p).add(V(10, 8, -34)); pose.pos.x = clamp(pose.pos.x, -14, 14); pose.pos.z = -291; pose.yaw = chase.yaw = Math.atan2(-(b.p.x - pose.pos.x), -(b.p.z - pose.pos.z)); pose.pitch = chase.pitch = pose.speed = yawVel = push = 0; BIRD.clearTrail();
     setMode('fly'); blend.k = 1;
@@ -557,7 +569,7 @@
   function renderPanel(i) {
     const p = PLACES[i], k = kind(i); ui = { steps: [] }; panelBody.textContent = '';
     ui.state = h('span', 'p-state'); panelBody.append(h('p', 'p-kicker', h('span', null, p.kicker), ui.state));
-    panelBody.append(say(h('h2', 'p-title', p.title), { lang: p.titleLang }));
+    const title = say(h('h2', 'p-title', p.title), { lang: p.titleLang }); title.id = 'panelTitle'; panelBody.append(title);
     if (p.subtitle) panelBody.append(say(h('p', 'p-sub', p.subtitle), { lang: p.subtitleLang }));
     ui.goal = h('p', 'p-goal'); ui.goal.setAttribute('role', 'status'); panelBody.append(ui.goal);
     if (p.links) { const ul = h('ul', 'p-links'); p.links.forEach((l) => { const a = h('a', null, l.label); a.href = localHref(l.href); if (/^https?:/.test(l.href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } ul.append(h('li', null, a)); }); panelBody.append(ul); }
@@ -598,7 +610,7 @@
     ui.bars = lv.to.map((l, j) => {
       const b = h('div', 'p-bar', h('i')); b.tabIndex = 0; b.setAttribute('role', 'slider'); b.setAttribute('aria-orientation', 'vertical'); b.setAttribute('aria-valuemin', '1'); b.setAttribute('aria-valuemax', '5');
       b.setAttribute('aria-label', fmt(p.domain, { n: j + 1 }));
-      b.addEventListener('keydown', (e) => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { setLevel(j, lv.to[j] + d); e.preventDefault(); e.stopPropagation(); } });
+      b.addEventListener('keydown', (e) => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, Home: -9, End: 9 }[e.key]; if (d) { setLevel(j, lv.to[j] + d); e.preventDefault(); e.stopPropagation(); } });
       box.append(b); return b;
     });
     const drag = (e) => { const r = box.getBoundingClientRect(), j = clamp(Math.floor((e.clientX - r.left) / r.width * 9), 0, 8); setLevel(j, Math.ceil(clamp(1 - (e.clientY - r.top) / r.height, 0.01, 1) * 5)); };
@@ -747,7 +759,7 @@
     // En un lugar: sus piezas. Si dos etiquetas se pisan, la más lejana sube.
     const used = [];
     hots.map((q) => ({ q, v: hotAt(q) })).map((o) => Object.assign(o, { d: cam.p.distanceTo(o.v) })).sort((a, b) => a.d - b.d).forEach(({ q, v }) => {
-      proj.copy(v).project(camera); let x = (proj.x + 1) / 2 * w, y = (1 - proj.y) / 2 * hh; const bw = (q.bw = q.bw || q.el.offsetWidth || 60) / 2;
+      proj.copy(v).project(camera); let x = (proj.x + 1) / 2 * w, y = (1 - proj.y) / 2 * hh; const bw = ((q.bw = q.bw || q.el.offsetWidth) || 100) / 2;
       const ok = mode === 'place' && proj.z < 1 && x > -60 && x < w - pw + 60 && !(st[q.i].done[q.j] && kind(q.i) === 'steps'); x = clamp(x, bw + 8, w - pw - bw - 8); y = clamp(y, 104, hh - ph - 10);
       for (let n = 0; n < 5; n++) { const c = used.find((b) => Math.abs(b.x - x) < b.bw + bw + 4 && Math.abs(b.y - y) < 32); if (!c) break; y = c.y - 34; }
       if (y < 60) y = 104; if (ok) used.push({ x, y, bw }); q.el.classList.toggle('show', ok); q.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;

@@ -694,6 +694,7 @@ body:not(.started) .w-map, body[data-mode="finale"] .w-map { opacity: 0; pointer
   .w-hud { padding: 0.35rem 0.8rem; }
   .w-pips i { width: 7px; height: 7px; }
   .w-intro, .w-finale { padding-block: 58px 20px; }
+  .w-intro { background: linear-gradient(80deg, rgba(10,10,15,0.9) 0%, rgba(10,10,15,0.72) 42%, rgba(10,10,15,0) 78%); }
   .w-title, .w-finale .w-title { font-size: 2.7rem; margin: 4px 0 8px; }
   .w-lede, .w-finale .w-lede { margin-bottom: 12px; font-size: 0.95rem; line-height: 1.45; }
   .w-ctas .w-btn { padding: 0.65rem 1.1rem; }
