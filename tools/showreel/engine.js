@@ -124,8 +124,8 @@ window.createEngine = (canvas, W, H) => {
   const copyP = program(QUAD, 'in vec2 uv; out vec4 o; uniform sampler2D t; void main(){ o = texture(t, uv); }');
   // Plano real del mundo 3D (una imagen), en luz lineal
   const picP = program(QUAD, `
-    in vec2 uv; out vec4 o; uniform sampler2D t; uniform float uA, uGain;
-    void main(){ vec3 c = texture(t, vec2(uv.x, 1. - uv.y)).rgb; c = pow(c, vec3(2.2)); c = c / (1.04 - c * .55); o = vec4(c * uGain * uA, uA); }`);
+    in vec2 uv; out vec4 o; uniform sampler2D t; uniform float uA;
+    void main(){ vec3 c = texture(t, vec2(uv.x, 1. - uv.y)).rgb; c = mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); o = vec4(c * uA, uA); }`);
   const downP = program(QUAD, `
     in vec2 uv; out vec4 o; uniform sampler2D t; uniform vec2 px;
     vec3 s(float x, float y){ return min(texture(t, uv + vec2(x, y) * px).rgb, vec3(24.)); }
@@ -142,21 +142,21 @@ window.createEngine = (canvas, W, H) => {
   // Revelado: suma el resplandor, comprime las luces altas y añade un tramado
   // de menos de un nivel para que los degradados oscuros no hagan bandas.
   const postP = program(QUAD, `
-    in vec2 uv; out vec4 o; uniform sampler2D t, b; uniform float uBloom, uExp, uVig, uSeed, uWash, uPaper; uniform vec2 uRes; uniform vec3 uPaperC;
+    in vec2 uv; out vec4 o; uniform sampler2D t, b; uniform float uBloom, uExp, uVig, uSeed, uWash, uPaper, uPic; uniform vec2 uRes; uniform vec3 uPaperC;
     float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     vec3 shoulder(vec3 x){ const float a = .62; return mix(x, a + (1. - a) * (1. - exp(-(x - a) / (1. - a))), step(a, x)); }
     void main(){
       vec3 c = texture(t, uv).rgb;
       vec3 bl = texture(b, uv).rgb;
-      c = c + bl * uBloom;
+      c = c + bl * uBloom * (1. - .8 * uPic);
       vec2 q = (uv - .5) * vec2(max(1., uRes.x / uRes.y), max(1., uRes.y / uRes.x));
+      vec3 flat_ = clamp(c, 0., 1.);              // el papel y el mundo 3D ya vienen revelados
       c *= 1. - uVig * smoothstep(.25, 1.15, length(q));
       c *= uExp;
-      vec3 flat_ = clamp(c, 0., 1.);
       c *= c / (c + .0075);                       // negros limpios
       float l = dot(c, vec3(.3, .59, .11));
       c += max(0., l - .85) * vec3(.10, .16, .30);
-      c = mix(shoulder(c), flat_, uPaper);
+      c = mix(shoulder(c), flat_, max(uPaper, uPic));
       c = mix(c, uPaperC, uWash);
       c = mix(c * 12.92, 1.055 * pow(max(c, vec3(.0031308)), vec3(1. / 2.4)) - .055, step(.0031308, c));
       vec2 f = gl_FragCoord.xy + uSeed * vec2(37.1, 91.7);
@@ -225,7 +225,7 @@ window.createEngine = (canvas, W, H) => {
     into(main, copyP); tex(0, bgT, copyP.u.t); quad();
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (f.picture > 0 && picTex) {
-      into(main, picP); tex(0, picTex, picP.u.t); gl.uniform1f(picP.u.uA, f.picture); gl.uniform1f(picP.u.uGain, f.pictureGain || 1); quad();
+      into(main, picP); tex(0, picTex, picP.u.t); gl.uniform1f(picP.u.uA, f.picture); quad();
     }
     into(main, lineP); gl.uniform2f(lineP.u.uRes, W, H); drawInst(lineB, f.lines, f.nLines);
     into(main, beadP); gl.uniform2f(beadP.u.uRes, W, H); gl.uniform3fv(beadP.u.uLight, f.light); gl.uniform1f(beadP.u.uInk, f.ink || 0);
@@ -241,7 +241,7 @@ window.createEngine = (canvas, W, H) => {
     const P = f.post;
     gl.uniform1f(postP.u.uBloom, P.bloom); gl.uniform1f(postP.u.uExp, P.exposure); gl.uniform1f(postP.u.uVig, P.vignette);
     gl.uniform1f(postP.u.uSeed, P.seed); gl.uniform2f(postP.u.uRes, W, H); 
-    gl.uniform1f(postP.u.uWash, P.wash); gl.uniform1f(postP.u.uPaper, P.paper); gl.uniform3fv(postP.u.uPaperC, P.paperColor);
+    gl.uniform1f(postP.u.uWash, P.wash); gl.uniform1f(postP.u.uPaper, P.paper); gl.uniform3fv(postP.u.uPaperC, P.paperColor); gl.uniform1f(postP.u.uPic, picTex ? f.picture || 0 : 0);
     quad();
     gl.finish();
   }

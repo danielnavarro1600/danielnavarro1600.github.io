@@ -40,8 +40,8 @@ window.createFilm = (V, W, H) => {
     { t: 14.2, az: 3, el: 0, d: 5.4, s: [0, .2], ap: .16, roll: 0 },
     { t: 16, az: 0, el: 0, d: 5.4, s: [0, .2], ap: .1, roll: 9 },
     { t: 17.6, az: 4, el: 3, d: 6.2, s: [0, .2], ap: .1, roll: 4 },
-    { t: 20, az: 90, el: 0, d: 10.5, s: [.32, 0], ap: .35, v: { s: [0, .2], d: 10.5 } },
-    { t: 21, az: 118, el: 14, d: 9.4, s: [.32, 0], ap: .5, v: { s: [0, .2] } },
+    { t: 20, az: 90, el: 0, d: 10.5, s: [.38, 0], ap: .35, v: { s: [0, .2], d: 10.5 } },
+    { t: 21, az: 118, el: 14, d: 9.4, s: [.39, 0], ap: .5, v: { s: [0, .2] } },
     { t: 22, az: 142, el: 10, d: 7, s: [0, .24], ap: .8, v: { s: [0, .16] } },
     { t: 24, az: 160, el: 6, d: 6.4, s: [0, .24], ap: .9, v: { s: [0, .16] } },
     { t: 25.6, az: 176, el: 13, d: 9.6, s: [.42, 0], ap: .3, v: { s: [0, -.37], d: 11 } },
@@ -120,6 +120,7 @@ window.createFilm = (V, W, H) => {
   const NR = 2.75, nodeAt = (k, r = NR) => { const a = nineAz - k * 2 * Math.PI / 9; return [Math.sin(a) * r, Math.cos(a) * r]; };
   const eduCam = camera(40.3), eduC = j => { const k = V ? [-1.62, 3.5 * (1 - j)] : [3.75 * (j - 1), 0]; return [0, 1, 2].map(a => eduCam.look[a] + eduCam.right[a] * k[0] + eduCam.up[a] * k[1]); };
   const cerCam = camera(CLICK.certs), cerAt = (k, r) => { const a = Math.PI / 2 - k * 2 * Math.PI / 34, x = Math.cos(a) * r, y = Math.sin(a) * r; return [0, 1, 2].map(i => cerCam.look[i] + cerCam.right[i] * x + cerCam.up[i] * y); };
+  const cerOpen = t => Math.exp(2.7 * eIn(seg(t, 50.45, 51.7))); // el aro se abre y la cámara pasa por dentro
   const RC = 2.72;
   const topA = t => 2.5 - 4 * smooth(seg(t, 25.95, 26.6)), topB = t => 2.5 - 4.5 * smooth(seg(t, 29.95, 30.6));
   const mix3 = (a, b, p) => [lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)];
@@ -372,19 +373,19 @@ window.createFilm = (V, W, H) => {
   {
     const n34 = 8600, g = glyphs('34', n34, 15), fig = figure(g.p, 2, n34, { t: CLICK.certs, size: 2.35, near: .5, far: 1.8, seed: 15 }), at = Array.from({ length: 34 }, (_, k) => cerAt(k, RC));
     scenes.certs = (t, A) => {
-      const f = smoother(seg(t, CLICK.certs, 49.45)), C = fig.C, open = 1 + 2.6 * eIn(seg(t, 50.5, 51.8)), L = cerCam.look, far = smoother(seg(t, 50.5, 51.8));
+      const f = smoother(seg(t, CLICK.certs, 49.45)), C = fig.C, open = cerOpen(t), L = cerCam.look, far = smoother(seg(t, 50.9, 51.7)), small = 1 - smooth(seg(t, 51.35, 51.75));
       for (let i = 0; i < N; i++) {
         if (i < 34) {
           const tk = 47.4 + i * 1.6 / 34, on = eOut5(seg(t, tk, tk + .35)), fl = Math.exp(-Math.max(0, t - tk) * 4) * (t > tk ? 1 : 0), p = at[i], tw = 1 + .12 * Math.sin(t * 4 + i * 1.7);
           const ai = smooth(seg(t, 49.55 + i * .01, 49.8 + i * .01)) * (i < 20 ? 1 : 0);
-          put(A, i, L[0] + (p[0] - L[0]) * open, L[1] + (p[1] - L[1]) * open, L[2] + (p[2] - L[2]) * open, (.035 + .035 * on + .03 * fl + .035 * ai) * tw, (.1 + .62 * on + 2.6 * fl + (i < 20 ? .22 : -.38) * smooth(seg(t, 49.5, 49.9))) * (1 - far), i < 20 ? 0 : 1);
+          put(A, i, L[0] + (p[0] - L[0]) * open, L[1] + (p[1] - L[1]) * open, L[2] + (p[2] - L[2]) * open, (.035 + .035 * on + .03 * fl + .035 * ai) * tw * small, (.1 + .62 * on + 2.6 * fl + (i < 20 ? .22 : -.38) * smooth(seg(t, 49.5, 49.9))) * (1 - far), i < 20 ? 0 : 1);
         } else if (i < n34 + 34) {
           const k = i - 34, s = 1 + (fig.s[k] - 1) * (1 - f) - .03 * f * rnd[i * 4];
           const x = C[0] + fig.P[k * 3] * s, y = C[1] + fig.P[k * 3 + 1] * s, z = C[2] + fig.P[k * 3 + 2] * s;
-          put(A, i, L[0] + (x - L[0]) * open, L[1] + (y - L[1]) * open, L[2] + (z - L[2]) * open, .0145 * s, (.6 + .35 * rnd[i * 4] + .55 * Math.exp(-Math.max(0, t - 49) * 3) * (t > 49 ? 1 : 0)) * (1 - far), 0);
+          put(A, i, L[0] + (x - L[0]) * open, L[1] + (y - L[1]) * open, L[2] + (z - L[2]) * open, .0145 * s * small, (.6 + .35 * rnd[i * 4] + .55 * Math.exp(-Math.max(0, t - 49) * 3) * (t > 49 ? 1 : 0)) * (1 - far), 0);
         } else {
           const q = (7 + 11 * rnd[i * 4]) * open, tw = .6 + .4 * Math.sin(t * (1 + 2 * rnd[i * 4 + 1]) + wob[i * 4]);
-          put(A, i, L[0] + sph[i * 3] * q, L[1] + sph[i * 3 + 1] * q, L[2] + sph[i * 3 + 2] * q, .008 + .016 * Math.pow(rnd[i * 4 + 2], 5), (.25 + .5 * rnd[i * 4 + 3]) * tw * (1 - far), rnd[i * 4 + 1] > .5 ? 1 : 0);
+          put(A, i, L[0] + sph[i * 3] * q, L[1] + sph[i * 3 + 1] * q, L[2] + sph[i * 3 + 2] * q, (.008 + .016 * Math.pow(rnd[i * 4 + 2], 5)) * small, (.25 + .5 * rnd[i * 4 + 3]) * tw * (1 - far), rnd[i * 4 + 1] > .5 ? 1 : 0);
         }
       }
     };
@@ -557,7 +558,7 @@ window.createFilm = (V, W, H) => {
 
     if (t > 47.6 && t < 51.4) {
       // Las 34 certificaciones, unidas por un hilo
-      const n = clamp((t - 47.4) / 1.6) * 34, op = 1 + 2.6 * eIn(seg(t, 50.5, 51.8)), L = cerCam.look;
+      const n = clamp((t - 47.4) / 1.6) * 34, op = cerOpen(t), L = cerCam.look;
       for (let k = 0; k < Math.min(34, n); k++) {
         const e = Math.min(k + 1, n), a = cerAt(k, RC).map((v, i) => L[i] + (v - L[i]) * op), b = cerAt(e, RC).map((v, i) => L[i] + (v - L[i]) * op), p = project(c, ...a), q = project(c, ...b), g = k < 20 ? GOLD : SILVER;
         lines.set([p[0], p[1], q[0], q[1], 1.6, .5 * (1 - seg(t, 50.4, 51)), g[0], g[1], g[2]], nL++ * 9);

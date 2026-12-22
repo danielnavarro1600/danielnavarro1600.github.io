@@ -34,6 +34,7 @@ em { font-style: italic; color: var(--gold); }
 .c01 { left: 130px; top: 296px; } .c01 .big { font-size: 122px; } .c01 .sub { font-size: 52px; margin-top: 0; } .c01 .big + .sub { margin-top: 34px; }
 .edu { width: 620px; text-align: center; } .edu .g { font-size: 140px; line-height: .9; } .edu .of { font-size: 38px; color: var(--gold); font-weight: 600; }
 .edu-n { width: 620px; text-align: center; } .edu-n .sub { font-size: 46px; white-space: normal; } .edu-n .mute { font-size: 42px; font-weight: 500; }
+.gap { visibility: hidden; }
 .career { left: 130px; top: 96px; } .career .big { font-size: 138px; } .career .sub { font-size: 50px; margin-top: 24px; } .career .sub i { font-style: normal; color: var(--gold); margin-left: 28px; font-weight: 500; }
 .certs { left: 1042px; top: 412px; } .certs .big { font-size: 154px; } .certs .sub { font-size: 54px; margin-top: 28px; }
 .dot { display: inline-block; width: .56em; height: .56em; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff6d8, #f2c94c 42%, #b8860b); box-shadow: 0 0 .7em rgba(242, 201, 76, .8); margin-right: .5em; vertical-align: .02em; }

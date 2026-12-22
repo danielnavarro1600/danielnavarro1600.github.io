@@ -49,7 +49,7 @@ window.createType = (root, film, C, V) => {
 
   // ---- 3 · Del dato de origen a la decisión ----
   shade(13.9, 17.9, c, V ? 1120 : 720, V ? 800 : 1150, V ? 420 : 330, .84);
-  [[14.0, 15.85], [16.05, 17.75], [18.7, 21.4], [22.1, 23.95]].forEach(([a, b], i) => block(`${i === 2 && !V ? '' : 'c '}flow w${i}`, b, [['big', C.flow[i][0], a], ['sub', C.flow[i][1], a + .28]]));
+  [[14.0, 15.85], [16.05, 17.75], [18.7, 21.1], [22.1, 23.95]].forEach(([a, b], i) => block(`${i === 2 && !V ? '' : 'c '}flow w${i}`, b, [['big', C.flow[i][0], a], ['sub', C.flow[i][1], a + .28]]));
 
   // ---- 4 · Caso de cliente ----
   block('c02', 26.0, [...pick(C.c02.title).map((l, i) => ['big', l, 24.15 + i * .11]), ...pick(C.c02.sub).map((l, i) => [i ? 'sub' : 'sub', l, 24.85 + i * .1])]);
@@ -68,16 +68,21 @@ window.createType = (root, film, C, V) => {
   });
 
   // ---- 7 · Trayectoria ----
-  C.career.forEach(([a, b, org, when], k) => block('career', k < 3 ? HOPS[k + 1] - .06 : 47.0, [['big', a, HOPS[k] - .06], ['big', b, HOPS[k]], ['sub', `${org}<i>${when}</i>`, HOPS[k] + .1]]));
+  const leaves = k => k < 3 ? HOPS[k + 1] - .26 : 47.0;
+  C.career.forEach(([a, b, org, when], k) => {
+    // Si el puesto siguiente empieza igual, la primera línea se queda quieta
+    if (!k || C.career[k - 1][0] !== a) { let z = k; while (z < 3 && C.career[z + 1][0] === a) z++; block('career', leaves(z), [['big', a, HOPS[k] - .06]]); }
+    block('career', leaves(k), [['big gap', a, HOPS[k]], ['big', b, HOPS[k]], ['sub', `${org}<i>${when}</i>`, HOPS[k] + .1]]);
+  });
 
   // ---- 8 · Certificaciones ----
-  block('certs', 50.75, [['big', C.certs.unit, 49.05]]).cert = true;
+  block('certs', 50.5, [['big', C.certs.unit, 49.05]]).cert = true;
   const ai = el('div', '', `<span class="dot"></span>${C.certs.ai}`, blocks[blocks.length - 1].e); ai.className = 'sub';
   blocks[blocks.length - 1].parts.push({ at: 49.55, set: p => { const q = eOut(p); ai.style.opacity = q; ai.style.transform = `translateY(${(1 - q) * 26}px)`; } });
 
   // ---- 9 · El mundo 3D ----
-  shade(51.3, 54.5, V ? 500 : 640, V ? 1560 : 960, V ? 900 : 1300, V ? 520 : 420, .7);
-  block('world', 54.35, [...C.world.title.map((l, i) => ['big', l, 51.6 + i * .1]), ['sub', C.world.sub, 51.95]]);
+  shade(51.3, 54.1, V ? 500 : 640, V ? 1560 : 960, V ? 900 : 1300, V ? 520 : 420, .7);
+  block('world', 54.2, [...C.world.title.map((l, i) => ['big', l, 51.6 + i * .1]), ['sub', C.world.sub, 51.95]]);
 
   // ---- 10 · Cierre ----
   const close = block('close', 99, C.close.ask.map((l, i) => ['big', l.replace(/\?$/, '<b id="q">?</b>'), 57.0 + i * .13]));
