@@ -15,7 +15,7 @@ window.CONTENT = {
     ],
     c02: {
       title: { h: ['Uno de los 10 mayores', 'grupos empresariales', 'de España', 'por facturación'], v: ['Uno de los 10', 'mayores grupos', 'empresariales de España', 'por facturación'] },
-      sub: { h: ['Su planificación,', 'en Oracle EPM Cloud'], v: ['Su planificación,', 'en Oracle EPM Cloud'] },
+      sub: { h: ['Su planificación,', 'en Oracle EPM Cloud'], v: ['Su planificación, en Oracle EPM Cloud'] },
       time: 'de tiempo de proceso', cubes: ['Cubo de cálculo 1', 'Cubo de cálculo 2'],
       fte: { h: ['FTE de carga', 'manual *eliminada*'], v: ['FTE de carga', 'manual *eliminada*'] }, fteSub: 'al automatizar las amortizaciones',
     },
@@ -42,7 +42,7 @@ window.CONTENT = {
     ],
     c02: {
       title: { h: ['One of Spain’s ten', 'largest business groups', 'by revenue'], v: ['One of Spain’s ten', 'largest business', 'groups by revenue'] },
-      sub: { h: ['Its planning,', 'on Oracle EPM Cloud'], v: ['Its planning,', 'on Oracle EPM Cloud'] },
+      sub: { h: ['Its planning,', 'on Oracle EPM Cloud'], v: ['Its planning, on Oracle EPM Cloud'] },
       time: 'processing time', cubes: ['Calculation cube 1', 'Calculation cube 2'],
       fte: { h: ['FTE of manual', 'work *removed*'], v: ['FTE of manual', 'work *removed*'] }, fteSub: 'by automating depreciation',
     },

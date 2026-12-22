@@ -50,8 +50,8 @@ em { font-style: italic; color: var(--gold); }
 .v .name-sub { left: 90px; top: 1590px; font-size: 54px; } .v .name-sub .mute { font-size: 48px; }
 .v .flow .big { font-size: 220px; } .v .flow .sub { font-size: 50px; }
 .v .flow.w0, .v .flow.w1 { top: 960px; } .v .flow.w2 { left: 0; width: 100%; text-align: center; top: 1290px; } .v .flow.w3 { top: 1000px; }
-.v .c02 { left: 84px; top: 150px; } .v .c02 .big { font-size: 116px; } .v .c02 .sub { font-size: 52px; }
-.v .pct { left: 0; width: 100%; text-align: center; top: 742px; } .v .pct .big { font-size: 96px; } .v .pct .sub { font-size: 48px; }
+.v .c02 { left: 84px; top: 132px; } .v .c02 .big { font-size: 116px; } .v .c02 .sub { font-size: 50px; margin-top: 32px; }
+.v .pct { left: 0; width: 100%; text-align: center; top: 742px; } .v .pct.uno { top: 786px; } .v .pct .big { font-size: 96px; } .v .pct .sub { font-size: 48px; }
 .v .fte { left: 90px; top: 1240px; } .v .fte .big { font-size: 138px; } .v .fte .sub { font-size: 50px; }
 .v .c01 { left: 90px; top: 1230px; } .v .c01 .big { font-size: 138px; } .v .c01 .sub { font-size: 52px; }
 .v .edu { width: 560px; } .v .edu .g { font-size: 118px; } .v .edu .of { font-size: 36px; }

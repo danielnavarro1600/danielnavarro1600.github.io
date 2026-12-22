@@ -52,9 +52,9 @@ window.createType = (root, film, C, V) => {
   [[14.0, 15.85], [16.05, 17.75], [18.7, 21.1], [22.1, 23.95]].forEach(([a, b], i) => block(`${i === 2 && !V ? '' : 'c '}flow w${i}`, b, [['big', C.flow[i][0], a], ['sub', C.flow[i][1], a + .28]]));
 
   // ---- 4 · Caso de cliente ----
-  block('c02', 26.0, [...pick(C.c02.title).map((l, i) => ['big', l, 24.15 + i * .11]), ...pick(C.c02.sub).map((l, i) => [i ? 'sub' : 'sub', l, 24.85 + i * .1])]);
-  block('pct', 28.25, [['big', C.c02.time, 27.1], ['sub mute', C.c02.cubes[0], 27.3]]);
-  block('pct', 31.75, [['big', C.c02.time, 31.05], ['sub mute', C.c02.cubes[1], 31.2]].map(x => x));
+  block('c02', 26.0, [...pick(C.c02.title).map((l, i) => ['big', l, 24.15 + i * .11]), ...pick(C.c02.sub).map((l, i) => ['sub', l, 24.85 + i * .1])]);
+  block('pct uno', 28.25, [['big', C.c02.time, 27.1], ['sub mute', C.c02.cubes[0], 27.3]]);
+  block('pct', 31.75, [['big', C.c02.time, 31.05], ['sub mute', C.c02.cubes[1], 31.2]]);
   const levels = [[0, 25.35, 26.1, 100, [0, 0]], [0, 26.55, 28.3, 20, [0, 0]], [1, 29.15, 30.1, 100, film.TB], [1, 30.6, 31.8, 10, film.TB]].map(([k, a, b, n, P]) => ({ e: el('div', 'lvl mono', String(n)), a, b, n, P: k ? [P[0], P[2]] : [0, 0] }));
   block('fte', 33.95, [...pick(C.c02.fte).map((l, i) => ['big', l, 32.5 + i * .1]), ['sub mute', C.c02.fteSub, 32.8]]);
 

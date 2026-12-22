@@ -53,16 +53,17 @@ node $S/render.js imagen v $T-v --world $T-mundo-v --fps 30
 # 4. Los textos y el vídeo, por idioma (para el inglés: en, y los nombres con -en)
 node $S/render.js textos es h $T-h $T-h-es
 node $S/render.js textos es v $T-v $T-v-es --fps 30
-node $S/render.js video $T-h-es video/showreel.mp4 --audio $T-musica.wav --crf 20
-node $S/render.js video $T-h-es video/showreel-720.mp4 --audio $T-musica.wav --ancho 1280 --mitad --crf 24
-node $S/render.js video $T-v-es video/showreel-vertical.mp4 --audio $T-musica.wav --fps 30 --ancho 720 --crf 24
+node $S/render.js video $T-h-es video/showreel.mp4 --audio $T-musica.wav --kbps 2800
+node $S/render.js video $T-h-es video/showreel-720.mp4 --audio $T-musica.wav --ancho 1280 --mitad --kbps 900 --ab 128k
+node $S/render.js video $T-v-es video/showreel-vertical.mp4 --audio $T-musica.wav --fps 30 --ancho 720 --kbps 1100 --ab 128k
 
 # 5. Los pósteres (el fotograma del segundo 11)
 ffmpeg -i $T-h-es/0660.jpg -vf scale=1280:-2 -c:v libwebp -quality 82 img/showreel-poster.webp
 ffmpeg -i $T-v-es/0330.jpg -vf scale=720:-2 -c:v libwebp -quality 82 img/showreel-poster-vertical.webp
 ```
 
-Si solo cambia un texto, basta con repetir los pasos 4 y 5: la imagen no cambia.
+Si solo cambia un texto, basta con repetir los pasos 4 y 5, con `--todo` en los
+comandos de textos para que rehagan los fotogramas: la imagen no cambia.
 Los pasos 2, 3 y 4 se pueden cortar y repetir; siguen donde estaban.
 
 ## Si cambia un dato

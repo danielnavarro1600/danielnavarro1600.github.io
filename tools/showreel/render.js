@@ -6,7 +6,7 @@
 //
 //   node tools/showreel/render.js imagen h|v carpeta [--world carpeta]
 //   node tools/showreel/render.js textos es|en h|v carpetaImagen carpeta
-//   node tools/showreel/render.js video carpeta salida.mp4 --audio musica.wav [--ancho 1280] [--mitad] [--crf 21]
+//   node tools/showreel/render.js video carpeta salida.mp4 --audio musica.wav [--ancho 1280] [--mitad] [--kbps 2600]
 //
 // Opciones de los dos primeros pasos: --fps 60 · --jobs 3 (navegadores a la
 // vez) · --from 0 --to 60 (solo un tramo, en segundos). Los fotogramas que ya
@@ -15,7 +15,7 @@
 // Necesita Node con Playwright y ffmpeg instalados (no son parte de la web).
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), os = require('os'), path = require('path');
 
 const args = process.argv.slice(2), flags = {}, pos = [];
 for (let i = 0; i < args.length; i++) {
@@ -24,6 +24,9 @@ for (let i = 0; i < args.length; i++) {
 }
 const fps = +(flags.fps || 60), name = i => String(i).padStart(4, '0') + '.jpg', step = pos.shift();
 const die = m => { console.error(m); process.exit(1); };
+
+// Tramos con más movimiento, o que se miran más rato: [desde, hasta, cuánto peso de más] al comprimir
+const RICH = [[13.6, 18.8, 1.25], [51, 55.2, 1.8], [57, 60, 1.8]];
 
 async function open(lang, fmt) {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
@@ -69,16 +72,26 @@ const steps = {
     await w.p.evaluate(([t, s]) => window.drawType(t, s), [t, 'file://' + path.resolve(plates, name(i))]);
     return (await w.cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 97 })).data;
   }),
-  // --mitad: de 60 a 30 fotogramas por segundo, mezclando cada pareja para que el movimiento siga siendo suave
-  video: ([dir, out]) => new Promise((ok, ko) => {
-    const vf = [];
+  // --mitad: de 60 a 30 fotogramas por segundo, mezclando cada pareja para que el movimiento siga siendo suave.
+  // --kbps: peso fijo. Una primera pasada mide dónde hace falta más detalle y la segunda lo reparte.
+  video: async ([dir, out]) => {
+    const vf = [], r = flags.mitad ? fps / 2 : fps, log = path.join(os.tmpdir(), 'showreel-' + process.pid);
     if (flags.mitad) vf.push('tmix=frames=2', `select='mod(n\\,2)'`, `setpts=N/${fps / 2}/TB`);
-    vf.push(`scale=${flags.ancho || 'iw'}:-2:flags=lanczos+accurate_rnd:out_color_matrix=bt709:out_range=tv`, 'format=yuv420p');
-    const r = flags.mitad ? fps / 2 : fps, ff = ['-y', '-loglevel', 'error', '-framerate', fps, '-i', path.join(dir, '%04d.jpg')];
-    if (flags.audio) ff.push('-i', flags.audio, '-c:a', 'aac', '-b:a', flags.ab || '160k');
-    ff.push('-vf', vf.join(','), '-r', r, '-c:v', 'libx264', '-preset', flags.preset || 'slow', '-crf', flags.crf || 21, '-profile:v', 'high', '-x264-params', `keyint=${r * 4}:aq-mode=3:aq-strength=0.9:deblock=-1,-1`,
-      '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', '-shortest', out);
-    spawn('ffmpeg', ff.map(String), { stdio: 'inherit' }).on('close', c => c ? ko(new Error('ffmpeg ha fallado')) : (console.log('listo:', out, (fs.statSync(out).size / 1e6).toFixed(1), 'MB'), ok()));
-  }),
+    // Pasa por RGB: el cambio directo de color de JPEG a vídeo quita verde al dorado
+    vf.push('format=gbrp', `scale=${flags.ancho || 'iw'}:-2:flags=lanczos+accurate_rnd+full_chroma_int:out_color_matrix=bt709:out_range=tv`, 'format=yuv420p');
+    const zones = RICH.map(([a, b, x]) => `${Math.round(a * r)},${Math.round(b * r)},b=${x}`).join('/');
+    const ff = (quality, tail) => new Promise((ok, ko) => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', fps, '-i', path.join(dir, '%04d.jpg'), ...tail.audio || [],
+      '-vf', vf.join(','), '-r', r, '-c:v', 'libx264', '-preset', flags.preset || 'slow', ...quality, '-profile:v', 'high', '-x264-params', `keyint=${r * 4}:aq-mode=3:aq-strength=0.8:zones=${zones}`,
+      '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', ...tail.out].map(String), { stdio: 'inherit' })
+      .on('close', c => c ? ko(new Error('ffmpeg ha fallado')) : ok()));
+    const end = { audio: flags.audio && ['-i', flags.audio, '-c:a', 'aac', '-b:a', flags.ab || '160k'], out: ['-movflags', '+faststart', '-shortest', out] };
+    if (flags.kbps) {
+      const pass = n => ['-b:v', flags.kbps + 'k', '-pass', n, '-passlogfile', log];
+      await ff(pass(1), { out: ['-an', '-f', 'null', '-'] });
+      await ff(pass(2), end);
+      for (const f of fs.readdirSync(os.tmpdir())) if (f.startsWith(path.basename(log))) fs.unlinkSync(path.join(os.tmpdir(), f));
+    } else await ff(['-crf', flags.crf || 21], end);
+    console.log('listo:', out, (fs.statSync(out).size / 1e6).toFixed(1), 'MB');
+  },
 };
 (steps[step] || (() => die('Uso: node render.js imagen|textos|video … (ver el principio del archivo)')))(pos).catch(e => die(e.message));
